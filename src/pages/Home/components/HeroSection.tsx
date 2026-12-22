@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/common/Button';
 import { MagneticButton } from '@/components/common/MagneticButton';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface HeroSectionProps {
   onOpenQuote?: () => void;
@@ -36,6 +37,14 @@ const heroTrustFeatures = [
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
+  const { getSection } = useCmsContent();
+  const cmsHero = getSection('home', 'hero');
+  const heroSubheading = cmsHero.subheading || 'CORPORATE POLO & UNIFORM SPECIALIST';
+  const heroDescription =
+    cmsHero.description ||
+    'TeesZone helps businesses and institutions create branded apparel with fabric options, custom colours, embroidery and printing, and bulk-order support. Share your requirement to receive a quotation tailored to your quantity and specification.';
+  const heroCtaLabel = cmsHero.ctaLabel || 'Request a Corporate Uniform Quote';
+  const heroImage = cmsHero.heroImage || '/assets/images/hero-models-cutout.webp';
   return (
     <section className="relative w-full overflow-hidden bg-[#FAF6F4]">
       {/* =========================================================================
@@ -156,7 +165,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 <div className="inline-flex items-center gap-2 sm:gap-2.5">
                   <span className="w-4 sm:w-5 h-[1.5px] bg-burgundy-700 rounded-full inline-block" />
                   <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-burgundy-700 block">
-                    CORPORATE POLO &amp; UNIFORM SPECIALIST
+                    {heroSubheading}
                   </span>
                   <span className="w-4 sm:w-5 h-[1.5px] bg-burgundy-700 rounded-full inline-block" />
                 </div>
@@ -169,11 +178,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
               >
                 <h1 className="text-3xl md:text-[36px] lg:text-[45px] xl:text-[52px] font-heading font-bold text-charcoal-900 leading-[1.12] tracking-tight">
-                  <span className="block">Custom Corporate Polo</span>
-                  <span className="block">
-                    T-Shirts &amp; <span className="text-burgundy-700">Uniforms,</span>
-                  </span>
-                  <span className="text-burgundy-700 block">Made for Your Brand.</span>
+                  {cmsHero.heading ? (
+                    <span>{cmsHero.heading}</span>
+                  ) : (
+                    <>
+                      <span className="block">Custom Corporate Polo</span>
+                      <span className="block">
+                        T-Shirts &amp; <span className="text-burgundy-700">Uniforms,</span>
+                      </span>
+                      <span className="text-burgundy-700 block">Made for Your Brand.</span>
+                    </>
+                  )}
                 </h1>
               </motion.div>
 
@@ -184,7 +199,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
               >
                 <p className="text-base md:text-[16.5px] lg:text-[18.5px] xl:text-[19.5px] text-charcoal-700 leading-relaxed font-normal max-w-xl">
-                  TeesZone helps businesses and institutions create branded apparel with fabric options, custom colours, embroidery and printing, and bulk-order support. Share your requirement to receive a quotation tailored to your quantity and specification.
+                  {heroDescription}
                 </p>
               </motion.div>
 
@@ -201,10 +216,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                     size="md"
                     withArrow
                     onClick={onOpenQuote}
-                    to={!onOpenQuote ? '/contact?mode=quote' : undefined}
+                    to={!onOpenQuote ? cmsHero.ctaLink || '/contact?mode=quote' : undefined}
                     className="rounded-full shadow-soft hover:shadow-soft-lg text-sm md:text-[14.5px] lg:text-[16px] py-2.5 md:py-3 px-5 md:px-6 lg:px-7 bg-burgundy-700 hover:bg-burgundy-800 text-white font-medium transition-all whitespace-nowrap inline-flex items-center justify-center border-2 border-transparent"
                   >
-                    Request a Corporate Uniform Quote
+                    {heroCtaLabel}
                   </Button>
                 </MagneticButton>
 
@@ -269,8 +284,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 className="absolute top-[80px] lg:top-[90px] right-0 w-[94%] xl:w-[96%] z-10"
               >
                 <picture className="w-full block">
-                  <source type="image/webp" srcSet="/assets/images/hero-models-cutout.webp" />
-                  <img loading="eager" decoding="async" src="/assets/images/hero-models-cutout.webp"
+                  <source type="image/webp" srcSet={heroImage} />
+                  <img loading="eager" decoding="async" src={heroImage}
                     alt="TeesZone custom apparel models with visible brand logos"
                     className="w-full h-auto max-h-[460px] lg:max-h-[500px] xl:max-h-[530px] object-contain object-right-top"
                   />

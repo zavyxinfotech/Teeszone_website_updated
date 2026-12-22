@@ -3,8 +3,17 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Layers, Award, Truck, ArrowRight } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/animations';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const AboutPreview: React.FC = () => {
+  const { getSection } = useCmsContent();
+  const cmsAbout = getSection('home', 'about_preview');
+  const aboutDesc =
+    cmsAbout.description ||
+    'TeesZone is a custom apparel manufacturing partner dedicated to helping businesses, institutions and brands bring their identity to life. From personalized T-shirts and corporate uniforms to industry-specific apparel, we combine thoughtful customization, quality-focused production and dependable B2B solutions to meet your requirements.';
+  const aboutCtaLabel = cmsAbout.ctaLabel || 'Our Company Story';
+  const aboutCtaLink = cmsAbout.ctaLink || '/about';
+  const aboutImage = cmsAbout.image || '/assets/images/about-office-framed.webp';
   return (
     <section className="pt-4 sm:pt-10 lg:pt-16 pb-8 sm:pb-12 lg:pb-16 bg-[#FAF6F4] relative overflow-hidden">
       {/* Background soft ambient gradient ribbons (Strictly Warm Cream & Burgundy theme - no other colors) */}
@@ -35,16 +44,16 @@ export const AboutPreview: React.FC = () => {
 
             {/* Subtitle Description: Utilizes available horizontal width efficiently without gaps */}
             <p className="text-sm sm:text-base md:text-[18px] lg:text-[19px] text-charcoal-600 leading-relaxed max-w-xl lg:max-w-2xl mt-3 sm:mt-4 font-normal mx-auto lg:mx-0">
-              TeesZone is a custom apparel manufacturing partner dedicated to helping businesses, institutions and brands bring their identity to life. From personalized T-shirts and corporate uniforms to industry-specific apparel, we combine thoughtful customization, quality-focused production and dependable B2B solutions to meet your requirements.
+              {aboutDesc}
             </p>
 
             {/* CTA Button: Our Company Story -> */}
             <div className="mt-4 sm:mt-5 flex justify-center lg:justify-start w-full">
               <Link
-                to="/about"
+                to={aboutCtaLink}
                 className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-bold text-sm sm:text-base transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 group w-fit"
               >
-                <span>Our Company Story</span>
+                <span>{aboutCtaLabel}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
@@ -71,7 +80,7 @@ export const AboutPreview: React.FC = () => {
                   className="relative w-full h-full"
                 >
                   <img
-                    src="/assets/images/about-office-framed.webp"
+                    src={aboutImage}
                     alt="TeesZone corporate showroom and executive office framed"
                     className="w-full h-full object-contain"
                     loading="lazy"

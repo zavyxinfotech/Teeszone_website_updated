@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     `group relative px-2.5 md:px-3 lg:px-4 xl:px-5 py-1.5 lg:py-2.5 rounded-full font-heading text-[14px] md:text-[14.5px] lg:text-[16.5px] xl:text-[17.5px] font-medium transition-all duration-200 whitespace-nowrap ${
                       isActive
                         ? 'text-burgundy-700 bg-burgundy-50 font-semibold'
-                        : 'text-charcoal-800 hover:text-burgundy-700 hover:bg-burgundy-50/50'
+                        : 'text-charcoal-800 hover:text-burgundy-700'
                     }`
                   }
                 >

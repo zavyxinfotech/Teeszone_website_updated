@@ -125,7 +125,7 @@ export function AdminLoginPage() {
                   autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="teeszoneoffice@gmail.com"
+                  placeholder="abc@gmail.com"
                   required
                   className="w-full rounded-lg border border-[#D9C7B8] bg-[#FFFDF9] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#800020] focus:outline-none focus:ring-2 focus:ring-[#800020]/15"
                 />

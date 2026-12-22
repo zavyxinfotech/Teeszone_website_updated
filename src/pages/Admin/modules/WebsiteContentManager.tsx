@@ -56,14 +56,16 @@ const DEFAULT_BLUEPRINTS: Record<string, { sectionKey: string; title: string; fi
       sectionKey: 'hero',
       title: 'Hero Banner & Main CTA',
       fields: {
-        heading: 'Custom Corporate Polo T-Shirts & Uniforms',
-        subheading: 'Direct Tiruppur Apparel Manufacturer',
-        description: 'Direct Tiruppur manufacturer for businesses, institutions, and events.',
-        ctaLabel: 'Request a Bulk Quote',
-        ctaLink: '/contact',
-        heroImage: '/assets/images/home/hero-banner.webp',
+        subheading: 'CORPORATE POLO & UNIFORM SPECIALIST',
+        heading: 'Custom Corporate Polo T-Shirts & Uniforms, Made for Your Brand.',
+        description:
+          'TeesZone helps businesses and institutions create branded apparel with fabric options, custom colours, embroidery and printing, and bulk-order support. Share your requirement to receive a quotation tailored to your quantity and specification.',
+        ctaLabel: 'Request a Corporate Uniform Quote',
+        ctaLink: '/contact?mode=quote',
+        heroImage: '/assets/images/hero-models-cutout.webp',
         seoTitle: 'Custom Corporate Polo T-Shirts & Uniforms | TeesZone',
-        seoDescription: 'Custom corporate polo T-shirts, uniforms and branded apparel for businesses and institutions.',
+        seoDescription:
+          'Custom corporate polo T-shirts, uniforms and branded apparel for businesses and institutions. Explore fabric options and request a bulk quotation from TeesZone.',
       },
     },
     {
@@ -71,21 +73,11 @@ const DEFAULT_BLUEPRINTS: Record<string, { sectionKey: string; title: string; fi
       title: 'About Preview (Built on Quality)',
       fields: {
         heading: 'Built on Quality. Driven by Your Brand.',
-        description: 'Precision apparel manufacturing with consistent GSM, fabric quality, and on-time delivery.',
+        description:
+          'TeesZone is a custom apparel manufacturing partner dedicated to helping businesses, institutions and brands bring their identity to life. From personalized T-shirts and corporate uniforms to industry-specific apparel, we combine thoughtful customization, quality-focused production and dependable B2B solutions to meet your requirements.',
         ctaLabel: 'Our Company Story',
         ctaLink: '/about',
         image: '/assets/images/about-office-framed.webp',
-      },
-    },
-    {
-      sectionKey: 'stats',
-      title: 'Homepage Statistics & Highlights',
-      fields: {
-        clientsCount: '1000+',
-        clientsLabel: 'Happy Clients',
-        qualityPercent: '100%',
-        qualityLabel: 'Quality Checked',
-        deliveryText: 'Pan India Delivery',
       },
     },
     {
@@ -93,7 +85,8 @@ const DEFAULT_BLUEPRINTS: Record<string, { sectionKey: string; title: string; fi
       title: 'Bottom Quote Banner',
       fields: {
         heading: "Let's Create Your Custom T-Shirts",
-        description: 'Partner with TeesZone for high-quality, stylish and affordable T-shirts, uniforms and custom apparel.',
+        description:
+          'Partner with TeesZone for high-quality, stylish and affordable T-shirts, uniforms and custom apparel for your business, team or event.',
         ctaLabel: 'Get a Custom Quote',
         ctaLink: '/contact?mode=quote',
       },
@@ -268,12 +261,18 @@ const DEFAULT_BLUEPRINTS: Record<string, { sectionKey: string; title: string; fi
       sectionKey: 'why_choose_main',
       title: 'Why Choose TeesZone Features',
       fields: {
-        heading: 'Why Businesses Choose TeesZone',
-        description: 'In-house knitting, dyeing, embroidery, and strict quality control.',
-        feature1Title: 'Consistent Fabric GSM',
-        feature1Desc: 'Every batch is tested for shrinkage, colourfastness, and GSM consistency.',
-        feature2Title: 'In-House Branding',
-        feature2Desc: 'Embroidery, screen printing, DTF, and sublimation under one roof.',
+        feature1Title: 'DEDICATED SUPPORT',
+        feature1Desc: 'Round-the-clock responsive support and dedicated apparel guidance whenever needed.',
+        feature2Title: 'STRATEGIC SOLUTIONS',
+        feature2Desc: 'Tailored uniform programs and bulk apparel roadmaps aligned with your goals.',
+        feature3Title: 'EXPERT TEAM',
+        feature3Desc: 'Skilled textile artisans and print engineers focused on flawless craftsmanship.',
+        feature4Title: 'BUSINESS GROWTH',
+        feature4Desc: 'Scalable apparel manufacturing engineered to fuel expanding corporate brands.',
+        feature5Title: 'WIDER REACH',
+        feature5Desc: 'Reliable pan-India delivery network ensuring punctual on-site order arrival.',
+        feature6Title: 'CREATIVE IDEAS',
+        feature6Desc: 'Trendsetting concepts and premium fabrics that make your brand stand out.',
       },
     },
   ],
