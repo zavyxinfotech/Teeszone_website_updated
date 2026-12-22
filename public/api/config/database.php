@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../lib/http.php';
+
+function getAppConfig(): array
+{
+    static $config = null;
+    if ($config !== null) {
+        return $config;
+    }
+
+    $localPath = __DIR__ . '/config.local.php';
+    $fileConfig = [];
+    if (is_file($localPath)) {
+        $loaded = require $localPath;
+        if (is_array($loaded)) {
+            $fileConfig = $loaded;
+        }
+    }
+
+    $config = [
+        'db' => [
+            'host' => getenv('TEESZONE_DB_HOST') ?: ($fileConfig['db']['host'] ?? 'localhost'),
+            'port' => getenv('TEESZONE_DB_PORT') ?: ($fileConfig['db']['port'] ?? '3306'),
+            'name' => getenv('TEESZONE_DB_NAME') ?: ($fileConfig['db']['name'] ?? ''),
+            'user' => getenv('TEESZONE_DB_USER') ?: ($fileConfig['db']['user'] ?? ''),
+            'pass' => getenv('TEESZONE_DB_PASS') ?: ($fileConfig['db']['pass'] ?? ''),
+            'charset' => $fileConfig['db']['charset'] ?? 'utf8mb4',
+        ],
+        'smtp' => [
+            'host' => getenv('TEESZONE_SMTP_HOST') ?: ($fileConfig['smtp']['host'] ?? ''),
+            'port' => (int) (getenv('TEESZONE_SMTP_PORT') ?: ($fileConfig['smtp']['port'] ?? 465)),
+            'encryption' => getenv('TEESZONE_SMTP_ENCRYPTION') ?: ($fileConfig['smtp']['encryption'] ?? 'ssl'),
+            'username' => getenv('TEESZONE_SMTP_USER') ?: ($fileConfig['smtp']['username'] ?? ''),
+            'password' => getenv('TEESZONE_SMTP_PASS') ?: ($fileConfig['smtp']['password'] ?? ''),
+            'from_email' => getenv('TEESZONE_SMTP_FROM_EMAIL') ?: ($fileConfig['smtp']['from_email'] ?? 'noreply@teeszone.in'),
+            'from_name' => getenv('TEESZONE_SMTP_FROM_NAME') ?: ($fileConfig['smtp']['from_name'] ?? 'TeesZone School Uniforms'),
+            'notify_to' => getenv('TEESZONE_NOTIFY_EMAIL') ?: ($fileConfig['smtp']['notify_to'] ?? 'teeszoneoffice@gmail.com'),
+        ],
+        'security' => [
+            'allowed_origins' => $fileConfig['security']['allowed_origins'] ?? [
+                'https://teeszone.in',
+                'https://www.teeszone.in',
+            ],
+            'admin_setup_secret' => getenv('TEESZONE_ADMIN_SETUP_SECRET') ?: ($fileConfig['security']['admin_setup_secret'] ?? ''),
+            'session_idle_timeout' => (int) ($fileConfig['security']['session_idle_timeout'] ?? 1800),
+            'session_max_lifetime' => (int) ($fileConfig['security']['session_max_lifetime'] ?? 28800),
+        ],
+    ];
+
+    return $config;
+}
+
+function getDbConnection(): PDO
+{
+    static $pdo = null;
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
+    $config = getAppConfig()['db'];
+    if (
+        $config['name'] === '' ||
+        $config['user'] === '' ||
+        $config['name'] === 'your_cpanel_db_name' ||
+        $config['user'] === 'your_cpanel_db_user'
+    ) {
+        throw new DatabaseConnectionException(
+            'Database configuration is incomplete on the server. Please enter your real cPanel MySQL credentials in public_html/api/config/config.local.php.'
+        );
+    }
+
+    $dsn = sprintf(
+        'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+        $config['host'],
+        $config['port'],
+        $config['name'],
+        $config['charset']
+    );
+
+    try {
+        $pdo = new PDO($dsn, $config['user'], $config['pass'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+
+        $pdo->exec("SET time_zone = '+05:30'");
+    } catch (PDOException $e) {
+        error_log('[TeesZone DB Connection Error] ' . $e->getMessage());
+        throw new DatabaseConnectionException(
+            'Database connection failed. Please verify your cPanel MySQL database credentials and privileges.'
+        );
+    }
+
+    return $pdo;
+}

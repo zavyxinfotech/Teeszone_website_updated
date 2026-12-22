@@ -1,0 +1,25 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Never intercept API routes with host redirects or React SPA fallback
+  RewriteRule ^api(/|$) - [L]
+
+  # Canonical host redirect: non-www -> www (HTTPS)
+  RewriteCond %{HTTP_HOST} ^teeszone\.in$ [NC]
+  RewriteRule ^(.*)$ https://www.teeszone.in/$1 [R=301,L]
+
+  # Permanent 301 redirects for obsolete/duplicate category paths
+  RewriteRule ^category/promotional/?$ /category/promotional-events [R=301,L]
+  RewriteRule ^category/promo/?$ /category/promotional-events [R=301,L]
+  RewriteRule ^category/sports/?$ /category/sports-academics [R=301,L]
+  RewriteRule ^category/academics/?$ /category/sports-academics [R=301,L]
+  RewriteRule ^categories/(.*)$ /category/$1 [R=301,L]
+
+  # Serve existing files directly (including robots.txt and sitemap.xml)
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-l
+  RewriteRule . /index.html [L]
+</IfModule>

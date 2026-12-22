@@ -1,0 +1,465 @@
+.school-uniforms-landing {
+  --color-primary: #800020;
+  --color-primary-dark: #59061A;
+  --color-primary-light: #A41535;
+  --color-accent: #C9A227;
+  --color-accent-hover: #B28C1A;
+  --color-background: #FFFDF9;
+  --color-surface: #FFFFFF;
+  --color-text: #0F172A;
+  --color-text-muted: #475569;
+  --color-border: #F2DFE3;
+  --color-success: #18A96B;
+
+  /* TeesZone Burgundy, Cream & Subtle Gold Design Tokens */
+  --hero-bg: #FFFDF9;
+  --hero-surface: #FFFFFF;
+  --hero-lavender: #FDF2F4;
+  --hero-navy: #59061A;
+  --hero-deep-navy: #800020;
+  --hero-cta-yellow: #800020;
+  --hero-cta-yellow-hover: #6B021C;
+  --hero-brand-magenta: #800020;
+  --hero-text-secondary: #475569;
+  --hero-eyebrow-bg: #FBF2D8;
+  --hero-curve-blue: #C9A227;
+  --hero-border: #EBD5DA;
+
+  /* Quotation Section Design Tokens */
+  --quote-navy: #6B021C;
+  --quote-deep-navy: #4A0012;
+  --quote-secondary-navy: #800020;
+  --quote-yellow: #D4AF37;
+  --quote-bg-lavender: #FFF7ED;
+  --quote-form-bg: #FFFFFF;
+  --quote-text-primary: #0F172A;
+  --quote-text-secondary: #475569;
+  --quote-input-border: #E8DCD2;
+
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.school-uniforms-landing h1,
+.school-uniforms-landing h2,
+.school-uniforms-landing h3,
+.school-uniforms-landing h4,
+.school-uniforms-landing h5,
+.school-uniforms-landing h6 {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Preserve standard utility font weights for landing page micro-elements */
+.school-uniforms-landing .font-semibold {
+  font-weight: 600 !important;
+}
+
+.school-uniforms-landing .font-bold {
+  font-weight: 700 !important;
+}
+
+.school-uniforms-landing .font-extrabold {
+  font-weight: 800 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .school-uniforms-landing *,
+  .school-uniforms-landing *::before,
+  .school-uniforms-landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-fade-up {
+  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-line {
+  animation: heroLineReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-image {
+  animation: heroImageReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-whatsapp-pulse {
+  animation: whatsappRingPulse 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.animate-whatsapp-nudge {
+  animation: whatsappAttentionNudge 3.6s ease-in-out infinite;
+}
+
+.animate-organic-morph {
+  animation: organicMorphFloat var(--morph-duration, 7s) ease-in-out infinite;
+  animation-delay: var(--morph-delay, 0s);
+}
+
+.animate-phone-ring {
+  animation: phonePeriodicRing 4.2s ease-in-out infinite;
+}
+
+.animate-whatsapp-icon-pulse {
+  animation: whatsappIconPulse 3.8s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-clipboard {
+  animation: floatClipboard 6.2s ease-in-out infinite;
+}
+
+.animate-float-tape {
+  animation: floatTape 4.8s ease-in-out infinite;
+}
+
+.animate-cinematic-cta {
+  animation: cinematicCtaReveal var(--mask-duration, 650ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--mask-delay, 0ms);
+}
+
+.animate-cinematic-mask {
+  animation: schoolCinematicMaskReveal var(--mask-duration, 750ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--mask-delay, 0ms);
+}
+
+.animate-cinematic-cta-mask {
+  animation: cinematicCtaMaskReveal var(--mask-duration, 650ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--mask-delay, 0ms);
+}
+
+.animate-service-text-cycle {
+  animation: serviceTextCycle 3000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroLineReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroImageReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes whatsappRingPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes whatsappAttentionNudge {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  76% {
+    transform: rotate(-8deg) scale(1.05);
+  }
+
+  81% {
+    transform: rotate(8deg) scale(1.05);
+  }
+
+  86% {
+    transform: rotate(-5deg) scale(1.03);
+  }
+
+  91% {
+    transform: rotate(4deg) scale(1.02);
+  }
+}
+
+@keyframes organicMorphFloat {
+  0%,
+  100% {
+    border-radius: 58% 42% 52% 48% / 44% 56% 44% 56%;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+
+  33% {
+    border-radius: 46% 54% 40% 60% / 56% 42% 58% 44%;
+    transform: translate3d(1.5px, -2.5px, 0) rotate(3deg) scale(1.025);
+  }
+
+  66% {
+    border-radius: 54% 46% 60% 40% / 40% 58% 42% 60%;
+    transform: translate3d(-1.5px, 2px, 0) rotate(-2.5deg) scale(0.985);
+  }
+}
+
+@keyframes phonePeriodicRing {
+  0%,
+  76%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  80% {
+    transform: rotate(-12deg);
+  }
+
+  84% {
+    transform: rotate(12deg);
+  }
+
+  88% {
+    transform: rotate(-8deg);
+  }
+
+  92% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes whatsappIconPulse {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+
+  80% {
+    transform: scale(1.12);
+  }
+
+  90% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes floatClipboard {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(1deg);
+  }
+}
+
+@keyframes floatTape {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes cinematicCtaReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 8px, 0) scale(0.97);
+    clip-path: inset(0 100% 0 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(-12px -12px -16px -12px);
+  }
+}
+
+@keyframes schoolCinematicMaskReveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-20px, 0, 0);
+  }
+
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cinematicCtaMaskReveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-14px, 8px, 0) scale(0.97);
+  }
+
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes serviceTextCycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+.animate-start-enquiry-pulse {
+  animation: startEnquiryPulse 2.6s ease-in-out infinite;
+}
+
+.animate-start-enquiry-pulse:hover,
+.animate-start-enquiry-pulse:focus-visible,
+.animate-start-enquiry-pulse:active {
+  animation-play-state: paused;
+  transform: scale(1);
+}
+
+@keyframes startEnquiryPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 6px 18px rgba(128, 0, 32, 0.24), 0 0 0 0 rgba(128, 0, 32, 0.28);
+  }
+  50% {
+    transform: scale(1.025);
+    box-shadow: 0 10px 24px rgba(128, 0, 32, 0.34), 0 0 0 8px rgba(128, 0, 32, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-start-enquiry-pulse {
+    animation: none !important;
+    box-shadow: 0 6px 18px rgba(128, 0, 32, 0.24);
+  }
+}
+
+.animate-toast-slide-down {
+  animation: toastSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-success-check {
+  animation: successCheckPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes successCheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.academic-year-bg {
+  background-image: url('/images/academic-year-bg-mobile.jpg');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .academic-year-bg {
+    background-image: url('/images/academic-year-bg-desktop.jpg');
+    background-size: cover;
+    background-position: right center;
+  }
+}
