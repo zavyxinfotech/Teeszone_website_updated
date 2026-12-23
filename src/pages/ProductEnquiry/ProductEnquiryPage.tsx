@@ -784,12 +784,12 @@ export const ProductEnquiryPage: React.FC<ProductEnquiryPageProps> = ({ category
             </div>
           )}
 
-          <div className="mt-7 flex items-center justify-between gap-3">
+          <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
             {isMobile && mobileStep > (baseConfig.mobileHeroImage ? 0 : 1) && (
               <button
                 type="button"
                 onClick={handlePrevStep}
-                className="inline-flex items-center gap-2 rounded-full bg-[#EFE5DB] px-5 py-3 text-sm font-medium text-[#2A1A1D]"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#EFE5DB] px-5 py-3 text-sm font-medium text-[#2A1A1D]"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Previous
@@ -800,7 +800,7 @@ export const ProductEnquiryPage: React.FC<ProductEnquiryPageProps> = ({ category
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#800020] px-7 py-3 text-sm font-semibold text-white"
+                className="inline-flex w-full sm:w-auto sm:ml-auto items-center justify-center gap-2 rounded-full bg-[#800020] px-7 py-3 text-sm font-semibold text-white"
               >
                 Next
                 <ArrowRight className="h-4 w-4" />
@@ -809,17 +809,17 @@ export const ProductEnquiryPage: React.FC<ProductEnquiryPageProps> = ({ category
               <button
                 type="submit"
                 disabled={submitting}
-                className="mx-auto inline-flex w-full max-w-md items-center justify-center gap-2.5 rounded-full bg-[#800020] px-8 py-3.5 font-heading text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[#66001A] disabled:opacity-60"
+                className="mx-auto inline-flex w-full sm:max-w-md items-center justify-center gap-2 rounded-full bg-[#800020] px-4 sm:px-8 py-3.5 font-heading text-[12.5px] min-[375px]:text-[13px] sm:text-sm font-semibold tracking-wide text-white whitespace-nowrap transition-colors hover:bg-[#66001A] disabled:opacity-60"
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    SUBMITTING...
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    <span>SUBMITTING...</span>
                   </>
                 ) : (
                   <>
-                    <Send className="h-4 w-4" />
-                    {baseConfig.submitLabel}
+                    <Send className="h-4 w-4 shrink-0" />
+                    <span>{baseConfig.submitLabel}</span>
                   </>
                 )}
               </button>

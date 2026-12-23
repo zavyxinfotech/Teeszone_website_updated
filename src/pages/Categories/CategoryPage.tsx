@@ -10,6 +10,10 @@ import { AeroSoftPoloSections } from './components/AeroSoftPoloSections';
 import { CorporateUniformsSections } from './components/CorporateUniformsSections';
 import { BlankApparelSections } from './components/BlankApparelSections';
 import { SpecCardCarousel3D } from './components/SpecCardCarousel3D';
+import {
+  EventFloatingDepthShowcase,
+  SportswearRotating3DShowcase,
+} from './components/Distinct3DShowcases';
 import { CategoryDetails3DSection } from './components/CategoryDetails3DSection';
 import { ScrollReveal } from '@/components/common/animations';
 import {
@@ -493,13 +497,29 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
           {/* 4. 3D SPECIFICATIONS CAROUSEL */}
           <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-t border-burgundy-100/60">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-              <SpecCardCarousel3D
-                slug={slug}
-                badge={category.detailsBadge}
-                heading={category.detailsHeading}
-                subtitle={category.detailsSubtitle}
-                techniques={category.brandingTechniques}
-              />
+              {slug === 'sports-academics' ? (
+                <SportswearRotating3DShowcase
+                  badge={category.detailsBadge}
+                  heading={category.detailsHeading}
+                  subtitle={category.detailsSubtitle}
+                  techniques={category.brandingTechniques}
+                />
+              ) : slug === 'promotional-events' ? (
+                <EventFloatingDepthShowcase
+                  badge={category.detailsBadge}
+                  heading={category.detailsHeading}
+                  subtitle={category.detailsSubtitle}
+                  techniques={category.brandingTechniques}
+                />
+              ) : (
+                <SpecCardCarousel3D
+                  slug={slug}
+                  badge={category.detailsBadge}
+                  heading={category.detailsHeading}
+                  subtitle={category.detailsSubtitle}
+                  techniques={category.brandingTechniques}
+                />
+              )}
             </div>
           </section>
 

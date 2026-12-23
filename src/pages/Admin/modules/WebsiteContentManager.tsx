@@ -56,10 +56,10 @@ const DEFAULT_BLUEPRINTS: Record<string, { sectionKey: string; title: string; fi
       sectionKey: 'hero',
       title: 'Hero Banner & Main CTA',
       fields: {
-        subheading: 'CORPORATE POLO & UNIFORM SPECIALIST',
-        heading: 'Custom Corporate Polo T-Shirts & Uniforms, Made for Your Brand.',
+        subheading: 'Every brand deserves apparel that represents its identity.',
+        heading: 'Customised Apparel Manufacturing & Supply Partner',
         description:
-          'TeesZone helps businesses and institutions create branded apparel with fabric options, custom colours, embroidery and printing, and bulk-order support. Share your requirement to receive a quotation tailored to your quantity and specification.',
+          'We specialise in customised T-shirts, corporate uniforms, institutional apparel and bulk garment solutions for businesses, educational institutions, organisations, events and apparel brands.',
         ctaLabel: 'Request a Corporate Uniform Quote',
         ctaLink: '/contact?mode=quote',
         heroImage: '/assets/images/hero-models-cutout.webp',
@@ -72,9 +72,9 @@ const DEFAULT_BLUEPRINTS: Record<string, { sectionKey: string; title: string; fi
       sectionKey: 'about_preview',
       title: 'About Preview (Built on Quality)',
       fields: {
-        heading: 'Built on Quality. Driven by Your Brand.',
+        heading: 'Every brand deserves apparel that represents its identity.',
         description:
-          'TeesZone is a custom apparel manufacturing partner dedicated to helping businesses, institutions and brands bring their identity to life. From personalized T-shirts and corporate uniforms to industry-specific apparel, we combine thoughtful customization, quality-focused production and dependable B2B solutions to meet your requirements.',
+          'TeesZone Clothing Private Limited is a customised apparel manufacturing and supply company headquartered at Texvalley, Erode, Tamil Nadu, India.',
         ctaLabel: 'Our Company Story',
         ctaLink: '/about',
         image: '/assets/images/about-office-framed.webp',

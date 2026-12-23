@@ -26,59 +26,51 @@ interface FeatureItem {
 
 const leftFeatures: FeatureItem[] = [
   {
-    id: 'dedicated-support',
-    title: 'DEDICATED SUPPORT',
-    description: 'Round-the-clock responsive support and dedicated apparel guidance whenever needed.',
-    icon: Headset,
+    id: 'customisation-focus',
+    title: 'Customisation Focus',
+    description: 'Apparel solutions developed around your brand identity and requirements.',
+    icon: Lightbulb,
     position: 'left',
   },
   {
-    id: 'strategic-solutions',
-    title: 'STRATEGIC SOLUTIONS',
-    description: 'Tailored uniform programs and bulk apparel roadmaps aligned with your goals.',
+    id: 'multiple-categories',
+    title: 'Multiple Product Categories',
+    description: 'From corporate uniforms and school apparel to blank garments and sportswear.',
     icon: Target,
     position: 'left',
   },
   {
-    id: 'expert-team',
-    title: 'EXPERT TEAM',
-    description: 'Skilled textile artisans and print engineers focused on flawless craftsmanship.',
-    icon: Users,
+    id: 'bulk-solutions',
+    title: 'Bulk Apparel Solutions',
+    description: 'Support for institutional, corporate and wholesale garment requirements.',
+    icon: TrendingUp,
     position: 'left',
   },
 ];
 
 const rightFeatures: FeatureItem[] = [
   {
-    id: 'business-growth',
-    title: 'BUSINESS GROWTH',
-    description: 'Scalable apparel manufacturing engineered to fuel expanding corporate brands.',
-    icon: TrendingUp,
+    id: 'product-guidance',
+    title: 'Product-Focused Guidance',
+    description: 'Assistance in selecting suitable fabric, GSM, colours and customisation options.',
+    icon: Users,
     position: 'right',
   },
   {
-    id: 'wider-reach',
-    title: 'WIDER REACH',
-    description: 'Reliable pan-India delivery network ensuring punctual on-site order arrival.',
-    icon: Globe,
-    position: 'right',
-  },
-  {
-    id: 'creative-ideas',
-    title: 'CREATIVE IDEAS',
-    description: 'Trendsetting concepts and premium fabrics that make your brand stand out.',
-    icon: Lightbulb,
+    id: 'customer-approach',
+    title: 'Customer-Oriented Approach',
+    description: 'A structured approach from initial enquiry to order fulfilment.',
+    icon: Headset,
     position: 'right',
   },
 ];
 
 const allFeatures: FeatureItem[] = [
-  leftFeatures[0],  // 1. DEDICATED SUPPORT
-  leftFeatures[1],  // 2. STRATEGIC SOLUTIONS
-  leftFeatures[2],  // 3. EXPERT TEAM
-  rightFeatures[0], // 4. BUSINESS GROWTH
-  rightFeatures[1], // 5. WIDER REACH
-  rightFeatures[2], // 6. CREATIVE IDEAS
+  leftFeatures[0],
+  leftFeatures[1],
+  leftFeatures[2],
+  rightFeatures[0],
+  rightFeatures[1],
 ];
 
 /**
@@ -254,7 +246,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
 
           {isHome ? (
             <p className="text-sm sm:text-base font-heading font-normal text-charcoal-600 mt-2 max-w-2xl mx-auto leading-relaxed">
-              More than an apparel supplier, we&apos;re a dedicated manufacturing partner committed to quality, customization and helping businesses create a consistent brand identity through apparel.
+              Our focus is to understand every customer&apos;s unique apparel requirements and deliver customised garment solutions that reflect their identity, purpose and brand.
             </p>
           ) : (
             <p className="text-xs sm:text-sm font-heading font-extrabold tracking-wider text-[#1B2A4A] mt-1">
@@ -321,9 +313,9 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               markerEnd="url(#arrowMarkerLarge)"
             />
 
-            {/* Line 4: Straight towards BUSINESS GROWTH (Top-Right) */}
+            {/* Line 4: Top-Right */}
             <motion.path
-              d="M 710,150 C 780,140 840,95 910,75"
+              d="M 710,185 C 780,175 840,145 910,125"
               stroke="#80011F"
               strokeWidth="2.8"
               strokeDasharray="7 7"
@@ -332,20 +324,9 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               markerEnd="url(#arrowMarkerLarge)"
             />
 
-            {/* Line 5: Straight Horizontal towards WIDER REACH (Mid-Right) */}
+            {/* Line 5: Bottom-Right */}
             <motion.path
-              d="M 730,240 L 920,240"
-              stroke="#80011F"
-              strokeWidth="2.8"
-              strokeDasharray="7 7"
-              animate={{ strokeDashoffset: [0, -28] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
-              markerEnd="url(#arrowMarkerLarge)"
-            />
-
-            {/* Line 6: Straight towards CREATIVE IDEAS (Bottom-Right) */}
-            <motion.path
-              d="M 710,330 C 780,340 840,385 910,405"
+              d="M 710,295 C 780,305 840,335 910,355"
               stroke="#80011F"
               strokeWidth="2.8"
               strokeDasharray="7 7"
@@ -366,13 +347,16 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
                   transition={{ duration: 3.2 + index * 0.4, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex flex-col items-center justify-center text-center group cursor-default"
                 >
-                  <div className="w-14 h-14 rounded-full bg-white border border-[#80011F]/25 flex items-center justify-center text-[#80011F] group-hover:scale-110 group-hover:border-[#80011F] transition-all duration-300">
-                    <IconComp className="w-7 h-7 stroke-[2.2]" />
+                  <div className="w-12 h-12 rounded-full bg-white border border-[#80011F]/25 flex items-center justify-center text-[#80011F] group-hover:scale-110 group-hover:border-[#80011F] transition-all duration-300">
+                    <IconComp className="w-6 h-6 stroke-[2.2]" />
                   </div>
 
                   <h3 className="font-heading font-black text-sm md:text-base text-[#80011F] tracking-wide mt-2">
                     {getFeatureTitle(item)}
                   </h3>
+                  <p className="text-[11px] text-charcoal-600 leading-snug mt-1 max-w-[220px]">
+                    {item.description}
+                  </p>
                 </motion.div>
               );
             })}
@@ -392,8 +376,8 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </motion.div>
           </div>
 
-          {/* RIGHT 3 FEATURE POINTS */}
-          <div className="absolute right-0 top-0 bottom-0 w-[240px] flex flex-col justify-between py-2 z-20">
+          {/* RIGHT 2 FEATURE POINTS */}
+          <div className="absolute right-0 top-0 bottom-0 w-[240px] flex flex-col justify-around py-10 z-20">
             {rightFeatures.map((item, index) => {
               const IconComp = item.icon;
               return (
@@ -403,13 +387,16 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
                   transition={{ duration: 3.4 + index * 0.4, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex flex-col items-center justify-center text-center group cursor-default"
                 >
-                  <div className="w-14 h-14 rounded-full bg-white border border-[#80011F]/25 flex items-center justify-center text-[#80011F] group-hover:scale-110 group-hover:border-[#80011F] transition-all duration-300">
-                    <IconComp className="w-7 h-7 stroke-[2.2]" />
+                  <div className="w-12 h-12 rounded-full bg-white border border-[#80011F]/25 flex items-center justify-center text-[#80011F] group-hover:scale-110 group-hover:border-[#80011F] transition-all duration-300">
+                    <IconComp className="w-6 h-6 stroke-[2.2]" />
                   </div>
 
                   <h3 className="font-heading font-black text-sm md:text-base text-[#80011F] tracking-wide mt-2">
                     {getFeatureTitle(item)}
                   </h3>
+                  <p className="text-[11px] text-charcoal-600 leading-snug mt-1 max-w-[220px]">
+                    {item.description}
+                  </p>
                 </motion.div>
               );
             })}
@@ -447,7 +434,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </h2>
             {isHome ? (
               <p className="text-xs min-[375px]:text-sm font-heading font-normal text-charcoal-600 leading-snug">
-                More than an apparel supplier, we&apos;re a dedicated manufacturing partner committed to quality, customization and helping businesses create a consistent brand identity through apparel.
+                Our focus is to understand every customer&apos;s unique apparel requirements and deliver customised garment solutions that reflect their identity, purpose and brand.
               </p>
             ) : (
               <p className="text-xs min-[375px]:text-sm font-heading font-extrabold tracking-wider text-[#1B2A4A]">

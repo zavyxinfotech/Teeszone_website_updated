@@ -340,25 +340,25 @@ export const categoryDetails: Record<ProductCategory, CategoryDetail> = {
       'TeesZone supplies promotional and event T-shirts for conferences, brand activations, marathons and corporate gatherings. Share your preferred fabric options, printing methods, quantity requirements and event deadlines so we can confirm availability-dependent production and delivery schedules.',
     mobileOverview:
       'Custom promotional T-shirts for events, conferences, and campaigns. Choose fabrics, colours, and printing methods for bulk event apparel.',
-    detailsBadge: 'EVENT APPAREL OPTIONS',
-    detailsHeading: 'Fabrics, Printing & Event Scheduling',
+    detailsBadge: 'EVENT & PROMOTIONAL APPAREL',
+    detailsHeading: 'Custom Apparel for Events & Promotional Campaigns',
     detailsSubtitle:
-      'Practical promotional apparel options coordinated around print requirements, quantities and target event dates.',
+      'We provide customised apparel solutions for corporate events, exhibitions, conferences, promotional campaigns, college events, sports events and team activities.',
     brandingTechniques: [
       {
-        name: 'Fabric Options & Printing Methods',
+        name: 'Corporate & Business Events',
         description:
-          'Choose from single jersey cotton, poly-cotton blends or fleece options paired with screen printing, DTF or heat-transfer branding across chest, back or sleeves.',
+          'Customised apparel for corporate events, exhibitions and conferences, designed to create a consistent brand identity.',
       },
       {
-        name: 'Quantity Requirements & Event Deadlines',
+        name: 'Promotional Campaigns',
         description:
-          'Minimum quantities depend on the chosen garment style and printing method. Early sharing of event dates and print artwork helps lock suitable production slots.',
+          'Branded promotional apparel for marketing campaigns, product launches and business promotions.',
       },
       {
-        name: 'Availability-Dependent Delivery',
+        name: 'College & Sports Events',
         description:
-          'Production and dispatch timelines are strictly subject to garment stock availability, print complexity, order volume and confirmed schedule.',
+          'Customised T-shirts and team apparel for college events, sports events and group activities.',
       },
     ],
     specsHeading: 'Promotional & Event Apparel Details',
@@ -429,25 +429,22 @@ export const categoryDetails: Record<ProductCategory, CategoryDetail> = {
       'TeesZone provides school and institutional apparel designed for educational campuses, colleges and academies. From house-colour T-shirts and collared polos to institutional branding, multi-age size ranges and repeat-order coordination, specifications are confirmed directly with your institution.',
     mobileOverview:
       'Custom school uniforms, institutional T-shirts, and branded apparel for schools and colleges. Custom colours, sizing, and repeat-order support.',
-    detailsBadge: 'INSTITUTIONAL UNIFORM DETAILS',
-    detailsHeading: 'Uniform Types, Sizing & Repeat Orders',
+    detailsBadge: 'SCHOOL UNIFORMS & INSTITUTIONAL APPAREL',
+    detailsHeading: 'Complete School Uniform & Institutional Apparel Solutions',
     detailsSubtitle:
-      'Consistent campus apparel with coordinated branding and ongoing repeat-order support across academic terms.',
+      'We support educational institutions with customised school apparel solutions designed for comfort, quality, consistency and institutional identity.',
     brandingTechniques: [
       {
-        name: 'Uniform Types & Branding Options',
-        description:
-          'Institutional polo uniforms, house-colour T-shirts and activity tees customized with school crest embroidery, house colour blocking or screen/DTF prints.',
+        name: 'Regular School Uniforms',
+        description: 'Regular School Uniforms · School Polo T-Shirts',
       },
       {
-        name: 'Size Range Coordination',
-        description:
-          'Covers student and adult institutional sizing. Exact size charts and fitting requirements are confirmed with the institution before production.',
+        name: 'Sports & House Uniforms',
+        description: 'Sports Uniforms · House Uniforms',
       },
       {
-        name: 'Repeat-Order Process',
-        description:
-          'We maintain approved institutional artwork, colour references and garment specifications to simplify subsequent term or admission repeat orders.',
+        name: 'Events & Institutional Apparel',
+        description: 'School Event T-Shirts · Customised Institutional Apparel',
       },
     ],
     specsHeading: 'School & Institutional Apparel Details',
@@ -518,25 +515,25 @@ export const categoryDetails: Record<ProductCategory, CategoryDetail> = {
       'TeesZone supplies custom sportswear and team uniforms for sports academies, schools, colleges, clubs and corporate tournaments. Choose breathable performance fabrics, garment types, athletic or relaxed fits and team branding options, with exact GSM and MOQ confirmed upon enquiry.',
     mobileOverview:
       'Custom sportswear, athletic T-shirts, and team uniforms for clubs and tournaments. Performance fabrics with custom branding for bulk team orders.',
-    detailsBadge: 'SPORTSWEAR SPECIFICATIONS',
-    detailsHeading: 'Performance Fabrics, Fit & Team Branding',
+    detailsBadge: 'SPORTSWEAR & ATHLEISURE',
+    detailsHeading: 'Performance Sportswear & Athleisure Apparel',
     detailsSubtitle:
-      'Coordinated team sportswear built around active comfort, fit preferences and custom team identification.',
+      'We offer sportswear and athleisure apparel solutions for active lifestyles, sports teams, academies and businesses.',
     brandingTechniques: [
       {
-        name: 'Performance Fabric Details',
+        name: 'Performance Apparel',
         description:
-          'Breathable, lightweight moisture-wicking polyester and micro-mesh knit options suited for training and match wear (exact GSM confirmed per fabric selection).',
+          'Performance T-Shirts and sportswear designed for active movement, comfort and everyday athletic use.',
       },
       {
-        name: 'Garment Types & Fit',
+        name: 'Sportswear & Team Apparel',
         description:
-          'Custom sports jerseys, athletic T-shirts, warm-up layers and coordinated shorts in athletic or relaxed sports fits.',
+          'Customised sportswear solutions for sports teams, academies, clubs and organised sporting activities.',
       },
       {
-        name: 'Team Branding Options',
+        name: 'Athleisure & Outerwear',
         description:
-          'All-over dye sublimation, club crests, sponsor graphics and player name or squad number customization.',
+          'Athleisure apparel, sports jackets and functional outerwear designed for versatile everyday and active wear.',
       },
     ],
     specsHeading: 'Sportswear Specifications',

@@ -1,12 +1,11 @@
 import React, { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import {
+  Award,
   Briefcase,
-  Building2,
-  Handshake,
-  Headset,
+  Layers,
+  Megaphone,
   Shirt,
-  TrendingUp,
   Users,
 } from 'lucide-react';
 
@@ -18,15 +17,14 @@ interface ApplicationItem {
 }
 
 const LEFT_APPLICATIONS: ApplicationItem[] = [
-  { id: 'corporate-offices', label: 'Corporate Offices', icon: Building2, side: 'left' },
-  { id: 'hospitality-teams', label: 'Hospitality Teams', icon: Users, side: 'left' },
-  { id: 'service-teams', label: 'Service Teams', icon: Headset, side: 'left' },
+  { id: 'corp-polo', label: 'Customised Corporate Polo T-Shirts', icon: Shirt, side: 'left' },
+  { id: 'corp-round', label: 'Corporate Round Neck T-Shirts', icon: Layers, side: 'left' },
+  { id: 'employee-uniforms', label: 'Employee Uniforms', icon: Briefcase, side: 'left' },
 ];
 
 const RIGHT_APPLICATIONS: ApplicationItem[] = [
-  { id: 'business-organizations', label: 'Business Organizations', icon: Handshake, side: 'right' },
-  { id: 'sales-field-staff', label: 'Sales and Field Staff', icon: TrendingUp, side: 'right' },
-  { id: 'workplace-programs', label: 'Workplace Uniform Programs', icon: Shirt, side: 'right' },
+  { id: 'promo-corp', label: 'Promotional Corporate Apparel', icon: Megaphone, side: 'right' },
+  { id: 'team-apparel', label: 'Customised Team Apparel', icon: Users, side: 'right' },
 ];
 
 const ALL_APPLICATIONS: ApplicationItem[] = [...LEFT_APPLICATIONS, ...RIGHT_APPLICATIONS];
@@ -156,14 +154,13 @@ const DesktopInfographic: React.FC<DesktopInfographicProps> = ({
   inView,
   shouldReduceMotion,
 }) => {
-  // Coordinates aligned to a 760x300 box matching the 3-row pill grid + central circle
+  // Coordinates aligned to a 760x300 box matching 3 left pills + 2 right pills + central circle
   const outwardPaths = [
     { d: 'M 294 98 L 260 54 L 224 54', start: [294, 98], end: [224, 54] },
     { d: 'M 278 150 L 224 150', start: [278, 150], end: [224, 150] },
     { d: 'M 294 202 L 260 246 L 224 246', start: [294, 202], end: [224, 246] },
-    { d: 'M 466 98 L 500 54 L 536 54', start: [466, 98], end: [536, 54] },
-    { d: 'M 482 150 L 536 150', start: [482, 150], end: [536, 150] },
-    { d: 'M 466 202 L 500 246 L 536 246', start: [466, 202], end: [536, 246] },
+    { d: 'M 466 112 L 500 92 L 536 92', start: [466, 112], end: [536, 92] },
+    { d: 'M 466 188 L 500 208 L 536 208', start: [466, 188], end: [536, 208] },
   ];
 
   return (
@@ -262,8 +259,8 @@ const DesktopInfographic: React.FC<DesktopInfographicProps> = ({
           </div>
         </motion.div>
 
-        {/* Right 3 Pills */}
-        <div className="flex flex-col gap-6">
+        {/* Right 2 Pills */}
+        <div className="flex flex-col justify-around gap-8 py-4">
           {RIGHT_APPLICATIONS.map((item, idx) => (
             <DesktopPillCard
               key={item.id}
@@ -282,8 +279,8 @@ const DesktopInfographic: React.FC<DesktopInfographicProps> = ({
 export const WorkplaceEcosystem: React.FC = () => {
   const desktopRef = useRef<HTMLDivElement>(null);
   const mobileRef = useRef<HTMLDivElement>(null);
-  const desktopInView = useInView(desktopRef, { once: true, amount: 0.25 });
-  const mobileInView = useInView(mobileRef, { once: true, amount: 0.15 });
+  const desktopInView = useInView(desktopRef, { once: false, amount: 0.25 });
+  const mobileInView = useInView(mobileRef, { once: false, amount: 0.15 });
   const shouldReduceMotion = Boolean(useReducedMotion());
 
   return (
@@ -340,22 +337,20 @@ export const WorkplaceEcosystem: React.FC = () => {
               className="space-y-3"
             >
               <span className="inline-block text-[11.5px] font-heading font-semibold uppercase tracking-wider text-[#800020]">
-                WORKPLACE UNIFORM SOLUTIONS
+                CORPORATE APPAREL &amp; UNIFORMS
               </span>
 
               <h2
                 id="corp-uniform-solutions-heading"
-                className="font-heading font-bold text-[36px] xl:text-[42px] text-[#1E1B18] leading-[1.15] tracking-tight"
+                className="font-heading font-bold text-[34px] xl:text-[40px] text-[#1E1B18] leading-[1.15] tracking-tight"
               >
-                Corporate Uniform Solutions
-                <br />
-                for <span className="text-[#800020]">Every Workplace</span>
+                Customised Corporate Apparel &amp;{' '}
+                <span className="text-[#800020]">Uniform Solutions</span>
               </h2>
 
               <p className="text-[15.5px] xl:text-[16.5px] font-normal text-[#475569] leading-relaxed max-w-lg">
-                From branded polo T-shirts to customized workplace apparel, TeesZone supports
-                businesses with corporate garment manufacturing and brand customization aligned with
-                your organization&apos;s identity.
+                We provide customised corporate apparel solutions for companies, offices, industries
+                and business organisations, combining quality, comfort and professional branding.
               </p>
 
               <div className="w-12 h-[2px] bg-[#800020] rounded-full pt-0.5" />
@@ -403,15 +398,20 @@ export const WorkplaceEcosystem: React.FC = () => {
             className="space-y-2"
           >
             <span className="inline-block text-[11px] font-heading font-semibold uppercase tracking-wider text-[#800020]">
-              WORKPLACE UNIFORM SOLUTIONS
+              CORPORATE APPAREL &amp; UNIFORMS
             </span>
 
             <h2 className="font-heading font-semibold text-[23px] min-[390px]:text-[24px] sm:text-[28px] text-[#1E1B18] leading-[1.2] tracking-tight">
-              <span className="block">Corporate Uniform</span>
+              <span className="block">Customised Corporate Apparel</span>
               <span className="block">
-                Solutions for <span className="text-[#800020]">Every Workplace</span>
+                &amp; <span className="text-[#800020]">Uniform Solutions</span>
               </span>
             </h2>
+
+            <p className="text-[13.5px] text-[#475569] leading-relaxed">
+              We provide customised corporate apparel solutions for companies, offices, industries
+              and business organisations, combining quality, comfort and professional branding.
+            </p>
           </motion.div>
 
           {/* Step 1: Center Circle Pops In */}

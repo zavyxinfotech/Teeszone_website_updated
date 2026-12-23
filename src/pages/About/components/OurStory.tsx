@@ -18,8 +18,8 @@ const MILESTONES: Milestone[] = [
     id: 'chennai',
     indexStr: '01',
     yearOrDate: '2024',
-    title: 'The Beginning in Chennai',
-    description: 'Started our journey in Chennai with custom apparel solutions.',
+    title: 'Started in Chennai',
+    description: 'Launched our custom apparel journey in Chennai.',
     image: '/assets/images/about/milestones/m1_chennai-card.webp',
     leftPct: 5.5,
     curveYPct: 79,
@@ -30,7 +30,7 @@ const MILESTONES: Milestone[] = [
     indexStr: '02',
     yearOrDate: 'NOV 2025',
     title: 'Official Incorporation',
-    description: 'Formally incorporated to scale our operations and reach.',
+    description: 'Formally incorporated to scale operations.',
     image: '/assets/images/about/milestones/m2_incorporation-card.webp',
     leftPct: 17.7,
     curveYPct: 74.5,
@@ -40,8 +40,8 @@ const MILESTONES: Milestone[] = [
     id: 'bengaluru',
     indexStr: '03',
     yearOrDate: '2025',
-    title: 'First Branch in Bengaluru',
-    description: 'Expanded to Bengaluru to serve a wider customer base.',
+    title: 'Bengaluru Branch',
+    description: 'Opened our first branch in Bengaluru.',
     image: '/assets/images/about/milestones/m3_bengaluru-card.webp',
     leftPct: 29.9,
     curveYPct: 69.5,
@@ -51,7 +51,7 @@ const MILESTONES: Milestone[] = [
     id: 'erode',
     indexStr: '04',
     yearOrDate: 'ERODE',
-    title: 'Corporate Office at Texvalley',
+    title: 'Texvalley Corporate Office',
     description: 'Set up our corporate office at Texvalley, Erode.',
     image: '/assets/images/about/milestones/m4_texvalley-card.webp',
     leftPct: 42.1,
@@ -62,8 +62,8 @@ const MILESTONES: Milestone[] = [
     id: 'puducherry',
     indexStr: '05',
     yearOrDate: 'AUG 2026',
-    title: 'Expansion to Puducherry',
-    description: 'Extended our services to Puducherry with more apparel solutions.',
+    title: 'Puducherry Expansion',
+    description: 'Expanded our apparel services to Puducherry.',
     image: '/assets/images/about/milestones/m5_puducherry-card.webp',
     leftPct: 54.3,
     curveYPct: 57.5,
@@ -73,8 +73,8 @@ const MILESTONES: Milestone[] = [
     id: 'kanchipuram',
     indexStr: '06',
     yearOrDate: 'SEP 2026',
-    title: 'Expansion to Kanchipuram',
-    description: 'Grew closer to customers with our branch in Kanchipuram.',
+    title: 'Kanchipuram Expansion',
+    description: 'Opened our branch in Kanchipuram.',
     image: '/assets/images/about/milestones/m6_kanchipuram-card.webp',
     leftPct: 66.5,
     curveYPct: 50.5,
@@ -84,9 +84,9 @@ const MILESTONES: Milestone[] = [
     id: 'ilaiyaraaja',
     indexStr: '07',
     yearOrDate: 'NOV 2026',
-    title: 'Official Apparel Merchandise for Ilaiyaraaja Event',
+    title: 'Ilaiyaraaja Event Merchandise',
     description:
-      'Proudly delivered the official event merchandise for the Ilaiyaraaja live event on Nov 1, 2026.',
+      'Delivered official merchandise for the Ilaiyaraaja live event on Nov 1, 2026.',
     image: '/assets/images/about/event-partnership-stage.webp',
     leftPct: 78.7,
     curveYPct: 43,
@@ -523,15 +523,12 @@ export const OurStory: React.FC = () => {
                 transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.45 }}
                 className="absolute left-[88.8%] right-0 top-[30%] xl:top-[29%] z-30 text-left pr-2"
               >
-                <div className="flex items-start gap-2.5 xl:gap-3">
-                  <JourneyContinuesMotif className="w-9 h-9 xl:w-11 xl:h-11 2xl:w-12 2xl:h-12 shrink-0 mt-0.5 drop-shadow-[0_4px_10px_rgba(128,1,31,0.18)]" />
+                <div className="flex items-center gap-2.5 xl:gap-3">
+                  <JourneyContinuesMotif className="w-9 h-9 xl:w-11 xl:h-11 2xl:w-12 2xl:h-12 shrink-0 drop-shadow-[0_4px_10px_rgba(128,1,31,0.18)]" />
                   <div>
-                    <p className="text-[19px] xl:text-[22px] 2xl:text-[24px] font-serif italic font-semibold text-[#80011F] leading-[1.15] tracking-tight">
+                    <p className="text-[19px] xl:text-[22px] 2xl:text-[24px] font-roboto font-semibold text-[#80011F] leading-[1.15] tracking-tight">
                       The Journey
                       <span className="block">Continues...</span>
-                    </p>
-                    <p className="text-xs xl:text-[14px] 2xl:text-[14.5px] text-charcoal-700 font-serif italic mt-1.5 leading-snug">
-                      More milestones ahead in the coming years.
                     </p>
                   </div>
                 </div>
@@ -737,8 +734,8 @@ export const OurStory: React.FC = () => {
                             />
                           </motion.div>
 
-                          {/* Milestone Heading Aligned Outside Directly Below Image (Larger Size, Unbolded Roboto 500) */}
-                          <h3 className="mt-1 w-[124px] min-[375px]:w-[138px] sm:w-[164px] text-center font-roboto font-medium text-[#80011F] text-xs min-[375px]:text-[13px] sm:text-sm leading-[1.15]">
+                          {/* Milestone Heading Aligned Outside Directly Below Image (Clear of Year Flag) */}
+                          <h3 className="mt-3.5 w-[124px] min-[375px]:w-[138px] sm:w-[164px] text-center font-roboto font-medium text-[#80011F] text-xs min-[375px]:text-[13px] sm:text-sm leading-[1.18]">
                             {m.title}
                           </h3>
                         </div>
@@ -791,27 +788,23 @@ export const OurStory: React.FC = () => {
                     );
                   })}
 
-                  {/* Top-Right Final Element: "The Journey Continues..." (Moves & Enlarges When Ilaiyaraaja Event Is Active) */}
+                  {/* Top-Right Final Element: "The Journey Continues..." */}
                   <motion.div
                     initial={false}
                     animate={{
-                      scale: isJourneyProminent ? 1.12 : 1,
-                      y: shouldReduceMotion ? 0 : isJourneyProminent ? 6 : 0,
-                      x: shouldReduceMotion ? 0 : isJourneyProminent ? -4 : 0,
+                      scale: isJourneyProminent ? 1.08 : 1,
+                      y: shouldReduceMotion ? 0 : isJourneyProminent ? 4 : 0,
                     }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     style={{ transformOrigin: 'top right' }}
-                    className="absolute left-[68%] right-0 top-[1.5%] z-40 text-left pr-1"
+                    className="absolute right-1 top-[2.5%] z-40 text-left"
                   >
-                    <div className="flex items-start gap-1.5">
-                      <JourneyContinuesMotif className="w-6 h-6 min-[375px]:w-7 min-[375px]:h-7 sm:w-8 sm:h-8 shrink-0 mt-0.5 drop-shadow-[0_3px_8px_rgba(128,1,31,0.18)]" />
+                    <div className="flex items-center gap-1.5">
+                      <JourneyContinuesMotif className="w-6 h-6 min-[375px]:w-7 min-[375px]:h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow-[0_3px_8px_rgba(128,1,31,0.18)]" />
                       <div>
-                        <p className="text-xs min-[375px]:text-sm sm:text-base font-serif italic font-semibold text-[#80011F] leading-[1.12]">
+                        <p className="text-xs min-[375px]:text-sm sm:text-base font-roboto font-semibold text-[#80011F] leading-[1.15]">
                           The Journey
                           <span className="block">Continues...</span>
-                        </p>
-                        <p className="text-[10px] min-[375px]:text-[11px] sm:text-xs text-charcoal-700 font-serif italic mt-0.5 leading-snug">
-                          More milestones ahead in the coming years.
                         </p>
                       </div>
                     </div>

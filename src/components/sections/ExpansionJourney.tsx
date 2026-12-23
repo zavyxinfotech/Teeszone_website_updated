@@ -678,7 +678,7 @@ export const ExpansionJourney: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 pb-1 px-1">
+          <div className="hidden">
             {LOCATIONS.map((loc) => {
               const isActive = activeId === loc.id;
               return (

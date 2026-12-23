@@ -1,41 +1,121 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Layers,
-  Package,
-  Truck,
-  CreditCard,
-  Ruler,
-  Sparkles,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import {
+  Shirt,
   ChevronDown,
   ArrowRight,
-  Palette,
+  Award,
+  Layers,
 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
-import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/common/animations';
 import { BlankApparelShowcase3D } from './BlankApparelShowcase3D';
-import {
-  BLANK_WHOLESALE_POLICIES,
-  BLANK_APPAREL_FAQS,
-} from '@/data/blankApparelCatalog';
+import { BLANK_APPAREL_FAQS } from '@/data/blankApparelCatalog';
 
 interface BlankApparelSectionsProps {
   onQuoteClick: () => void;
 }
 
-const POLICY_ICONS = [
-  Package,
-  Sparkles,
-  Ruler,
-  CreditCard,
-  Layers,
-  Truck,
-  Truck,
-  Palette,
+const BLANK_CINEMATIC_CATEGORIES = [
+  {
+    id: 'round-neck',
+    title: 'Blank Round Neck T-Shirts',
+    subtitle: 'Combed cotton & single jersey essentials ready for custom printing.',
+    icon: Shirt,
+    shape: 'rounded-[32px] rounded-tr-[68px]',
+    proportionClass: 'lg:col-span-5 lg:min-h-[250px]',
+  },
+  {
+    id: 'polo',
+    title: 'Blank Polo T-Shirts',
+    subtitle: 'Structured piqué & blend polos built for branding and uniforms.',
+    icon: Award,
+    shape: 'rounded-[40px] rounded-bl-[72px]',
+    proportionClass: 'lg:col-span-4 lg:min-h-[280px] lg:-mt-4',
+  },
+  {
+    id: 'hoodies',
+    title: 'Premium Blank Hoodies',
+    subtitle: 'Heavyweight fleece & loopknit silhouettes for retail and merch.',
+    icon: Layers,
+    shape: 'rounded-[36px] rounded-tl-[68px]',
+    proportionClass: 'lg:col-span-3 lg:min-h-[240px] lg:mt-4',
+  },
 ] as const;
+
+const BlankCinematicCard: React.FC<{
+  item: (typeof BLANK_CINEMATIC_CATEGORIES)[number];
+  index: number;
+  shouldReduceMotion: boolean;
+}> = ({ item, index, shouldReduceMotion }) => {
+  const Icon = item.icon;
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 220, damping: 24 });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 220, damping: 24 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (shouldReduceMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
+  return (
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 28, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: false, amount: 0.2 }}
+      transition={{ duration: 0.6, delay: index * 0.14, ease: [0.22, 1, 0.36, 1] }}
+      style={{ perspective: 1100 }}
+      className={item.proportionClass}
+    >
+      <motion.div
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        whileHover={shouldReduceMotion ? undefined : { y: -6 }}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+        style={shouldReduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        className={`group relative h-full overflow-hidden ${item.shape} bg-white border border-[#E8D8DC] hover:border-[#800020] p-6 sm:p-7 shadow-[0_14px_34px_-14px_rgba(27,42,74,0.14)] hover:shadow-[0_24px_48px_-14px_rgba(128,0,32,0.22)] transition-all duration-300 flex flex-col justify-between`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-[#FAF6F4] border border-[#800020]/10 transition-transform duration-500 group-hover:scale-125"
+        />
+        <div className="relative z-10">
+          <motion.div
+            initial={shouldReduceMotion ? false : { rotate: -12, scale: 0.85 }}
+            whileInView={{ rotate: 0, scale: 1 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.12 + index * 0.12 }}
+            className="w-12 h-12 rounded-2xl bg-[#FAF6F4] border border-[#800020]/15 text-[#800020] flex items-center justify-center mb-5 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
+          >
+            <Icon className="w-5 h-5 stroke-[1.8]" />
+          </motion.div>
+          <h3 className="font-heading font-bold text-lg sm:text-xl text-[#1B2A4A] group-hover:text-[#800020] transition-colors leading-snug">
+            {item.title}
+          </h3>
+          <p className="text-sm text-[#475569] mt-2 leading-relaxed">{item.subtitle}</p>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
 
 export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQuoteClick }) => {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const shouldReduceMotion = Boolean(useReducedMotion());
 
   const toggleFaq = (idx: number) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
@@ -46,50 +126,55 @@ export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQu
       {/* B, C, D & PART 5 — CINEMATIC 3D BLANK APPAREL CATALOGUE */}
       <BlankApparelShowcase3D />
 
-      {/* PART 6 — BLANK APPAREL PACKING, PAYMENT & ORDER INFORMATION */}
+      {/* PART 6 — BLANK APPAREL – WHOLESALE CINEMATIC SHOWCASE */}
       <section
         aria-labelledby="blank-policies-heading"
-        className="py-14 sm:py-18 bg-[#FAF7F2] border-y border-burgundy-100/60"
+        className="py-14 sm:py-18 bg-[#FAF6F4] border-y border-burgundy-100/60"
       >
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <ScrollReveal direction="up" distance={18} className="max-w-3xl">
-            <span className="text-xs font-heading font-bold uppercase tracking-wider text-burgundy-700 bg-burgundy-50 px-3.5 py-1 rounded-full inline-block">
-              CATALOGUE TERMS &amp; ORDERING DETAILS
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl space-y-2.5"
+          >
+            <span className="text-xs font-heading font-bold uppercase tracking-wider text-[#800020] bg-white border border-[#800020]/15 px-3.5 py-1 rounded-full inline-block">
+              BLANK APPAREL – WHOLESALE
             </span>
             <h2
               id="blank-policies-heading"
-              className="text-2xl sm:text-3xl font-heading font-bold text-charcoal-900 mt-2.5"
+              className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-[#1B2A4A]"
             >
-              Blank Apparel Packing, Payment &amp; Order Information
+              Premium Blank Apparel for Wholesale Buyers
             </h2>
-            <p className="text-sm sm:text-base text-charcoal-600 mt-1.5 leading-relaxed">
-              Catalogue guidelines covering packing format, ready-garment customization, sizing
-              tolerance, payment terms, dispatch and production line timelines.
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              We supply blank garments for apparel brands, garment resellers, printing businesses,
+              merchandise companies and wholesale buyers.
             </p>
-          </ScrollReveal>
+          </motion.div>
 
-          <StaggerContainer staggerDelay={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {BLANK_WHOLESALE_POLICIES.map((item, idx) => {
-              const Icon = POLICY_ICONS[idx % POLICY_ICONS.length];
-              return (
-                <StaggerItem
-                  key={item.title}
-                  direction="up"
-                  className="bg-white rounded-2xl p-5 border border-burgundy-100/80 shadow-2xs flex flex-col tz-hover-lift hover:border-burgundy-300"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-burgundy-50 flex items-center justify-center text-burgundy-700 mb-3">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <h3 className="font-heading font-bold text-base text-charcoal-900">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-charcoal-600 mt-1.5 leading-relaxed">
-                    {item.detail}
-                  </p>
-                </StaggerItem>
-              );
-            })}
-          </StaggerContainer>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+            {BLANK_CINEMATIC_CATEGORIES.map((item, idx) => (
+              <BlankCinematicCard
+                key={item.id}
+                item={item}
+                index={idx}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            ))}
+          </div>
+
+          <motion.p
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-sm sm:text-base font-medium text-[#1B2A4A] bg-white/80 border border-[#E8D8DC] rounded-2xl px-5 py-3.5 w-fit"
+          >
+            Our blank apparel collections offer different fabric options, GSM specifications,
+            colours and sizes.
+          </motion.p>
         </div>
       </section>
 

@@ -39,12 +39,16 @@ const heroTrustFeatures = [
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
   const { getSection } = useCmsContent();
   const cmsHero = getSection('home', 'hero');
-  const heroSubheading = cmsHero.subheading || 'CORPORATE POLO & UNIFORM SPECIALIST';
+  const heroSubheading =
+    cmsHero.subheading || 'Every brand deserves apparel that represents its identity.';
   const heroDescription =
     cmsHero.description ||
-    'TeesZone helps businesses and institutions create branded apparel with fabric options, custom colours, embroidery and printing, and bulk-order support. Share your requirement to receive a quotation tailored to your quantity and specification.';
+    'We specialise in customised T-shirts, corporate uniforms, institutional apparel and bulk garment solutions for businesses, educational institutions, organisations, events and apparel brands.';
   const heroCtaLabel = cmsHero.ctaLabel || 'Request a Corporate Uniform Quote';
-  const heroImage = cmsHero.heroImage || '/assets/images/hero-models-cutout.webp';
+  const heroImage =
+    cmsHero.heroImage && cmsHero.heroImage !== '/assets/images/home/hero-banner.webp'
+      ? cmsHero.heroImage
+      : '/assets/images/hero-models-cutout.webp';
   return (
     <section className="relative w-full overflow-hidden bg-[#FAF6F4]">
       {/* =========================================================================
@@ -154,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
           <div className="flex items-center justify-between gap-6 lg:gap-10 w-full h-full">
 
             {/* Left Content Column: Enlarged font sizes with exact weight & color preservation */}
-            <div className="w-[52%] lg:w-[50%] xl:w-[48%] shrink-0 space-y-4 lg:space-y-5 z-20">
+            <div className="w-[56%] lg:w-[53%] xl:w-[51%] shrink-0 space-y-4 lg:space-y-5 z-20">
 
               {/* Standardized Eyebrow */}
               <motion.div
@@ -163,11 +167,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 transition={{ duration: 0.5, ease: 'easeOut' }}
               >
                 <div className="inline-flex items-center gap-2 sm:gap-2.5">
-                  <span className="w-4 sm:w-5 h-[1.5px] bg-burgundy-700 rounded-full inline-block" />
-                  <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-burgundy-700 block">
+                  <span className="w-4 sm:w-5 h-[1.5px] bg-burgundy-700 rounded-full inline-block shrink-0" />
+                  <span className="text-xs md:text-[11px] lg:text-[12px] xl:text-[13px] font-heading font-extrabold uppercase tracking-[0.12em] text-burgundy-700 block md:whitespace-nowrap">
                     {heroSubheading}
                   </span>
-                  <span className="w-4 sm:w-5 h-[1.5px] bg-burgundy-700 rounded-full inline-block" />
+                  <span className="w-4 sm:w-5 h-[1.5px] bg-burgundy-700 rounded-full inline-block shrink-0" />
                 </div>
               </motion.div>
 
@@ -182,11 +186,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                     <span>{cmsHero.heading}</span>
                   ) : (
                     <>
-                      <span className="block">Custom Corporate Polo</span>
-                      <span className="block">
-                        T-Shirts &amp; <span className="text-burgundy-700">Uniforms,</span>
-                      </span>
-                      <span className="text-burgundy-700 block">Made for Your Brand.</span>
+                      <span className="block">Customised Apparel</span>
+                      <span className="text-burgundy-700 block">Manufacturing &amp; Supply Partner</span>
                     </>
                   )}
                 </h1>
@@ -324,21 +325,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
           <div className="inline-flex items-center justify-center gap-2 mx-auto">
             <span className="w-3.5 h-[1.5px] bg-burgundy-700 rounded-full inline-block" />
             <span className="text-[11.5px] xs:text-[12.5px] sm:text-sm font-heading font-extrabold uppercase tracking-widest text-burgundy-700 block">
-              CORPORATE POLO &amp; UNIFORM SPECIALIST
+              {heroSubheading}
             </span>
             <span className="w-3.5 h-[1.5px] bg-burgundy-700 rounded-full inline-block" />
           </div>
 
           <h1 className="text-[24px] xs:text-[26px] sm:text-3xl font-heading font-bold text-charcoal-900 leading-[1.14] tracking-tight">
-            <span className="block">Custom Corporate Polo</span>
-            <span className="block">
-              T-Shirts &amp; <span className="text-burgundy-700">Uniforms,</span>
-            </span>
-            <span className="text-burgundy-700 block">Made for Your Brand.</span>
+            {cmsHero.heading ? (
+              <span>{cmsHero.heading}</span>
+            ) : (
+              <>
+                <span className="block">Customised Apparel</span>
+                <span className="text-burgundy-700 block">Manufacturing &amp; Supply Partner</span>
+              </>
+            )}
           </h1>
 
           <p className="text-[13.5px] xs:text-[14.5px] sm:text-base text-charcoal-700 leading-snug font-normal max-w-md mx-auto">
-            TeesZone helps businesses and institutions create branded apparel with fabric options, custom colours, embroidery and printing, and bulk-order support. Share your requirement to receive a quotation tailored to your quantity and specification.
+            {heroDescription}
           </p>
 
           {/* Dual Action Buttons Centered Side-by-Side on Same Line */}

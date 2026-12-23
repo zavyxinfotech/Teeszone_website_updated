@@ -11,6 +11,15 @@ export const navigationLinks: NavItem[] = [
   { label: 'Contact', path: '/contact' },
 ];
 
+export const productNavCategories: NavItem[] = [
+  { label: 'Corporate Polo T-Shirts', path: '/products/aerosoft-polo-tshirts' },
+  { label: 'Custom Corporate Uniforms', path: '/category/corporate-uniforms' },
+  { label: 'Blank Apparel Wholesale', path: '/category/blank' },
+  { label: 'Promotional & Event T-Shirts', path: '/category/promotional-events' },
+  { label: 'School / Institutional Apparel', path: '/category/school' },
+  { label: 'Sportswear', path: '/category/sports-academics' },
+];
+
 export const companyContact = {
   phone: '+91 75500 67704',
   phoneDisplay: '+91 75500 67704',

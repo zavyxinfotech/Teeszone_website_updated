@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import {
@@ -20,7 +21,6 @@ import {
   Layers,
   Loader2,
   MapPin,
-  Menu,
   PenTool,
   Phone,
   Send,
@@ -31,7 +31,7 @@ import {
   Users,
 } from 'lucide-react';
 import { usePageSEO } from '@/hooks/usePageSEO';
-import { MobileMenu } from '@/components/layout/MobileMenu';
+import { Navbar } from '@/components/layout/Navbar';
 import { TeesZoneDatePicker } from './components/TeesZoneDatePicker';
 import '@/styles/schoolUniforms.css';
 import { trackEvent } from '@/utils/analytics';
@@ -127,11 +127,12 @@ function useIsMobileViewport(): boolean {
 
 export function SchoolUniformEnquiryPage() {
   const isMobile = useIsMobileViewport();
+  const shouldReduceMotion = useReducedMotion();
   const [mobileStep, setMobileStep] = useState<number>(0); // 0 = mobile hero, 1..5 = form steps
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [startInteracted, setStartInteracted] = useState<boolean>(false);
   const [validationToast, setValidationToast] = useState<{ id: number; message: string } | null>(null);
   const [successToast, setSuccessToast] = useState<{ id: number } | null>(null);
+  const [successInfo, setSuccessInfo] = useState<{ referenceNo?: string; message: string } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const successToastTimerRef = useRef<number | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -241,6 +242,12 @@ export function SchoolUniformEnquiryPage() {
 
       if (result.success) {
         showSuccessToast();
+        setSuccessInfo({
+          referenceNo: result.enquiryId ? `TZ-SCH-${String(result.enquiryId).padStart(5, '0')}` : undefined,
+          message:
+            result.message ||
+            'Thank you! Your school uniform proposal request has been saved. Our team will contact you shortly.',
+        });
         reset({
           schoolName: '',
           contactPerson: '',
@@ -368,8 +375,8 @@ export function SchoolUniformEnquiryPage() {
         </div>
       )}
 
-      {/* Mobile Drawer Menu */}
-      <MobileMenu isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      {/* Shared Navbar on Mobile (matches Custom Corporate Polo T-Shirts enquiry form) */}
+      {isMobile && <Navbar sticky forceSolid />}
 
       {/* Top Curved Burgundy Header & Hero Banner */}
       {isMobile ? (
@@ -379,25 +386,6 @@ export function SchoolUniformEnquiryPage() {
             mobileStep === 0 && 'flex flex-1 flex-col'
           )}
         >
-          {/* Top Bar: Logo Left, Hamburger Right */}
-          <div className="relative z-10 flex items-center justify-between bg-[#FFFDF9]/95 px-4 py-2">
-            <Link to="/" aria-label="TeesZone Home" className="inline-flex items-center">
-              <img
-                src="/assets/logo/teeszone-logo.webp"
-                alt="TeesZone — Elevate your style with custom tees"
-                className="h-8 w-auto object-contain"
-              />
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#800020]/10 hover:text-[#800020] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
-            >
-              <Menu className="h-6 w-6 stroke-[2]" aria-hidden="true" />
-            </button>
-          </div>
-
           {/* Curved Burgundy Header Ribbon */}
           <div className="w-full overflow-hidden leading-none" aria-hidden="true">
             <svg
@@ -986,9 +974,11 @@ export function SchoolUniformEnquiryPage() {
                         <div className="grid grid-cols-3 gap-2">
                           <div className="space-y-0.5">
                             <Coins className="h-3.5 w-3.5 stroke-[1.6] text-[#800020]" aria-hidden="true" />
-                            <h3 className="font-heading text-[11.5px] font-semibold text-[#800020]">Payment</h3>
-                            <p className="text-[10.5px] font-normal leading-snug text-[#334155]">
-                              50% advance on order confirmation and 50% before dispatch.
+                            <h3 className="font-heading text-[11.5px] font-semibold text-[#800020]">
+                              Payment Terms
+                            </h3>
+                            <p className="text-[10.5px] font-semibold leading-snug text-[#1E293B]">
+                              50% advance on order confirmation, 50% before dispatch.
                             </p>
                           </div>
 
@@ -1602,9 +1592,11 @@ export function SchoolUniformEnquiryPage() {
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                   <div className="space-y-1.5">
                     <Coins className="h-5 w-5 stroke-[1.6] text-[#800020]" aria-hidden="true" />
-                    <h3 className="font-heading text-[14px] font-semibold text-[#800020]">Payment</h3>
-                    <p className="text-[13px] font-normal leading-relaxed text-[#334155]">
-                      50% advance on order confirmation and 50% before dispatch.
+                    <h3 className="font-heading text-[14px] font-semibold text-[#800020]">
+                      Payment Terms
+                    </h3>
+                    <p className="text-[13px] font-semibold leading-relaxed text-[#1E293B]">
+                      50% advance on order confirmation, 50% before dispatch.
                     </p>
                   </div>
 
@@ -1701,6 +1693,56 @@ export function SchoolUniformEnquiryPage() {
           </svg>
         </div>
       )}
+      {/* Final Submission Confirmation Modal (matches ProductEnquiryPage) */}
+      <AnimatePresence>
+        {successInfo && (
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          >
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-md rounded-3xl bg-white p-6 text-center sm:p-8"
+            >
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                <CheckCircle2 className="h-8 w-8" />
+              </div>
+              <h2 className="mt-4 font-heading text-xl font-semibold text-[#1E1B18]">
+                Proposal Submitted Successfully!
+              </h2>
+              {successInfo.referenceNo && (
+                <p className="mt-2 inline-block rounded-full bg-[#FDF2F4] px-3.5 py-1 text-xs font-medium text-[#800020]">
+                  Reference: {successInfo.referenceNo}
+                </p>
+              )}
+              <p className="mt-3 text-sm leading-relaxed text-[#5C4448]">
+                {successInfo.message}
+              </p>
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+                <button
+                  type="button"
+                  onClick={() => setSuccessInfo(null)}
+                  className="rounded-full bg-[#800020] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#66001A] cursor-pointer"
+                >
+                  Done
+                </button>
+                <Link
+                  to="/products"
+                  className="rounded-full bg-[#FAF4EC] px-6 py-2.5 text-sm font-medium text-[#2A1A1D] transition-colors hover:bg-[#EFE5DB]"
+                >
+                  Explore Products
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

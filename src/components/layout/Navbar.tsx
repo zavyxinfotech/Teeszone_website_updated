@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { navigationLinks } from '@/data/navigation';
+import { navigationLinks, productNavCategories } from '@/data/navigation';
 import { MobileMenu } from './MobileMenu';
-import { Menu } from 'lucide-react';
+import { ChevronDown, Menu } from 'lucide-react';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 import { prefetchRouteResources } from '@/utils/mediaPreload';
 
@@ -44,43 +44,77 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Desktop Navigation Links - Cleanly balanced across header without CTA gap */}
             <nav className="hidden md:flex items-center gap-1 md:gap-2 lg:gap-4 xl:gap-6">
-              {navigationLinks.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onMouseEnter={() => prefetchRouteResources(item.path)}
-                  onFocus={() => prefetchRouteResources(item.path)}
-                  className={({ isActive }) =>
-                    `group relative px-2.5 md:px-3 lg:px-4 xl:px-5 py-1.5 lg:py-2.5 rounded-full font-heading text-[14px] md:text-[14.5px] lg:text-[16.5px] xl:text-[17.5px] font-medium transition-all duration-200 whitespace-nowrap ${
-                      isActive
-                        ? 'text-burgundy-700 bg-burgundy-50 font-semibold'
-                        : 'text-charcoal-800 hover:text-burgundy-700'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span>{item.label}</span>
-                      {isActive ? (
-                        shouldReduceMotion ? (
-                          <span className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#80011F]" />
+              {navigationLinks.map((item) => {
+                const isProducts = item.path === '/products';
+                const navLink = (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onMouseEnter={() => prefetchRouteResources(item.path)}
+                    onFocus={() => prefetchRouteResources(item.path)}
+                    className={({ isActive }) =>
+                      `group relative inline-flex items-center gap-1 px-2.5 md:px-3 lg:px-4 xl:px-5 py-1.5 lg:py-2.5 rounded-full font-heading text-[14px] md:text-[14.5px] lg:text-[16.5px] xl:text-[17.5px] font-medium transition-all duration-200 whitespace-nowrap ${
+                        isActive
+                          ? 'text-burgundy-700 bg-burgundy-50 font-semibold'
+                          : 'text-charcoal-800 hover:text-burgundy-700'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span>{item.label}</span>
+                        {isProducts && (
+                          <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
+                        )}
+                        {isActive ? (
+                          shouldReduceMotion ? (
+                            <span className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#80011F]" />
+                          ) : (
+                            <motion.span
+                              layoutId="navbar-active-underline"
+                              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                              className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#80011F]"
+                            />
+                          )
                         ) : (
-                          <motion.span
-                            layoutId="navbar-active-underline"
-                            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                            className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#80011F]"
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#80011F]/75 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"
                           />
-                        )
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#80011F]/75 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"
-                        />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ))}
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                );
+
+                if (!isProducts) return navLink;
+
+                return (
+                  <div key={item.path} className="relative group/dropdown">
+                    {navLink}
+                    <div className="invisible opacity-0 translate-y-1 group-hover/dropdown:visible group-hover/dropdown:opacity-100 group-hover/dropdown:translate-y-0 group-focus-within/dropdown:visible group-focus-within/dropdown:opacity-100 group-focus-within/dropdown:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 z-50 min-w-[240px]">
+                      <div className="rounded-2xl bg-white border border-burgundy-100/80 shadow-soft-lg py-2 px-1.5">
+                        {productNavCategories.map((cat) => (
+                          <NavLink
+                            key={cat.path}
+                            to={cat.path}
+                            onMouseEnter={() => prefetchRouteResources(cat.path)}
+                            className={({ isActive }) =>
+                              `block px-3.5 py-2 rounded-xl font-heading text-[13.5px] transition-colors ${
+                                isActive
+                                  ? 'text-[#80011F] bg-burgundy-50 font-semibold'
+                                  : 'text-charcoal-800 hover:text-[#80011F] hover:bg-burgundy-50/60'
+                              }`
+                            }
+                          >
+                            {cat.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </nav>
 
             {/* Mobile Hamburger Button */}

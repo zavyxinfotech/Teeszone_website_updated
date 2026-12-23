@@ -8,9 +8,7 @@ import { useCmsContent } from '@/hooks/useCmsContent';
 export const AboutPreview: React.FC = () => {
   const { getSection } = useCmsContent();
   const cmsAbout = getSection('home', 'about_preview');
-  const aboutDesc =
-    cmsAbout.description ||
-    'TeesZone is a custom apparel manufacturing partner dedicated to helping businesses, institutions and brands bring their identity to life. From personalized T-shirts and corporate uniforms to industry-specific apparel, we combine thoughtful customization, quality-focused production and dependable B2B solutions to meet your requirements.';
+  const aboutDesc = cmsAbout.description || '';
   const aboutCtaLabel = cmsAbout.ctaLabel || 'Our Company Story';
   const aboutCtaLink = cmsAbout.ctaLink || '/about';
   const aboutImage = cmsAbout.image || '/assets/images/about-office-framed.webp';
@@ -34,17 +32,29 @@ export const AboutPreview: React.FC = () => {
               <span className="w-5 sm:w-6 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
             </div>
 
-            {/* Main Headline: Exactly two balanced lines on desktop, no orphan "Brand." on mobile */}
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[48px] xl:text-[54px] font-heading font-black leading-[1.12] tracking-tight">
-              <span className="text-charcoal-900 block">Built on Quality.</span>
-              <span className="text-burgundy-700 block whitespace-normal sm:whitespace-nowrap">
-                Driven by Your&nbsp;Brand.
+            {/* Main Headline: Exactly two lines on desktop */}
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[36px] xl:text-[42px] font-heading font-black leading-[1.16] tracking-tight">
+              <span className="text-charcoal-900 block lg:whitespace-nowrap">
+                Every brand deserves apparel
+              </span>
+              <span className="text-burgundy-700 block lg:whitespace-nowrap">
+                that represents its identity.
               </span>
             </h2>
 
-            {/* Subtitle Description: Utilizes available horizontal width efficiently without gaps */}
+            {/* Subtitle Description */}
             <p className="text-sm sm:text-base md:text-[18px] lg:text-[19px] text-charcoal-600 leading-relaxed max-w-xl lg:max-w-2xl mt-3 sm:mt-4 font-normal mx-auto lg:mx-0">
-              {aboutDesc}
+              {aboutDesc ? (
+                aboutDesc
+              ) : (
+                <>
+                  <strong className="font-bold text-charcoal-900">
+                    TeesZone Clothing Private Limited
+                  </strong>{' '}
+                  is a customised apparel manufacturing and supply company headquartered at
+                  Texvalley, Erode, Tamil Nadu, India.
+                </>
+              )}
             </p>
 
             {/* CTA Button: Our Company Story -> */}

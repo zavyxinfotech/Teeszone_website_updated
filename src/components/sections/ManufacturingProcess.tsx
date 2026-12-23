@@ -1,58 +1,68 @@
-import React, { useRef, useState } from 'react';
-import { useScroll, useMotionValueEvent } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  ClipboardList,
+  Cog,
+  CreditCard,
+  FileText,
+  PackageCheck,
+  Shirt,
+  Truck,
+} from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ProcessStepItem {
   number: string;
   title: string;
   subtitle: string;
-  iconImg: string;
-  offsetYClass: string;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
-const steps: ProcessStepItem[] = [
+const PROCESS_STEPS: ProcessStepItem[] = [
   {
     number: '01',
-    title: 'Share requirements',
-    subtitle: '(quantity, style & logo)',
-    iconImg: '/assets/images/process-step-1.webp',
-    offsetYClass: 'lg:-translate-y-7 xl:-translate-y-9',
+    title: 'Share Requirements',
+    subtitle: '(Quantity, style & logo)',
+    icon: ClipboardList,
   },
   {
     number: '02',
-    title: 'Receive free quote',
-    subtitle: '(pricing in 24 hrs)',
-    iconImg: '/assets/images/process-step-2.webp',
-    offsetYClass: 'lg:translate-y-6 xl:translate-y-8',
+    title: 'Receive Free Quote',
+    subtitle: '(Pricing in 24 hours)',
+    icon: FileText,
   },
   {
     number: '03',
-    title: 'Approve mockups',
-    subtitle: '(see before you commit)',
-    iconImg: '/assets/images/process-step-3.webp',
-    offsetYClass: 'lg:-translate-y-2 xl:-translate-y-3',
+    title: 'Approve Mockups',
+    subtitle: '(See before you commit)',
+    icon: Shirt,
   },
   {
     number: '04',
-    title: 'Confirm & pay',
-    subtitle: '(advance locks your slot)',
-    iconImg: '/assets/images/process-step-4.webp',
-    offsetYClass: 'lg:translate-y-6 xl:translate-y-8',
+    title: 'Confirm & Pay',
+    subtitle: '(Advance locks your slot)',
+    icon: CreditCard,
   },
   {
     number: '05',
-    title: 'Delivered to your door',
-    subtitle: '(Pan India delivery)',
-    iconImg: '/assets/images/process-step-5.webp',
-    offsetYClass: 'lg:-translate-y-7 xl:-translate-y-9',
+    title: 'Production & Quality Check',
+    subtitle: '(Manufacturing and inspection)',
+    icon: Cog,
   },
-];
-
-const desktopCoords = [
-  { x: 60, y: 35, rotate: 18 },
-  { x: 280, y: 95, rotate: -16 },
-  { x: 500, y: 50, rotate: 22 },
-  { x: 720, y: 95, rotate: -20 },
-  { x: 940, y: 35, rotate: 0 },
+  {
+    number: '06',
+    title: 'Finishing & Packing',
+    subtitle: '(Final garment preparation)',
+    icon: PackageCheck,
+  },
+  {
+    number: '07',
+    title: 'Delivered to Your Door',
+    subtitle: '(Pan India delivery)',
+    icon: Truck,
+  },
 ];
 
 interface ManufacturingProcessProps {
@@ -61,269 +71,359 @@ interface ManufacturingProcessProps {
 }
 
 export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
-  theme = 'dark',
   className = '',
 }) => {
-  const isDark = theme === 'dark';
-  const sectionRef = useRef<HTMLElement>(null);
-  const [activeStep, setActiveStep] = useState(0);
-  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
+  const desktopSectionRef = useRef<HTMLDivElement>(null);
+  const desktopStepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const desktopNumberRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const desktopProgressPathRef = useRef<SVGPathElement>(null);
 
-  // Scroll-driven step activation - only advances as the user scrolls through the section
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 75%', 'end 25%'],
-  });
+  const mobileSectionRef = useRef<HTMLDivElement>(null);
+  const mobileStepRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const stepIdx = Math.min(4, Math.max(0, Math.floor(latest * 5)));
-    setActiveStep(stepIdx);
-  });
+  const [activeDesktopStep, setActiveDesktopStep] = useState(0);
+  const [activeMobileStep, setActiveMobileStep] = useState(0);
 
-  const currentDisplayStep = hoveredStep !== null ? hoveredStep : activeStep;
+  // Desktop: GSAP ScrollTrigger pinned one-step-at-a-time progression
+  // Keeps ALL 7 steps clearly visible & readable, highlighting one active step per scroll
+  useEffect(() => {
+    const triggerEl = desktopSectionRef.current;
+    if (!triggerEl) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setActiveDesktopStep(0);
+      return;
+    }
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      const ctx = gsap.context(() => {
+        const steps = desktopStepRefs.current.filter(Boolean) as HTMLDivElement[];
+        const numbers = desktopNumberRefs.current.filter(Boolean) as HTMLSpanElement[];
+        const total = steps.length;
+        if (total === 0) return;
+
+        // All 7 steps start clearly visible and readable
+        steps.forEach((el, idx) => {
+          gsap.set(el, {
+            y: idx === 0 ? -8 : 0,
+            opacity: idx === 0 ? 1 : 0.88,
+            scale: idx === 0 ? 1.06 : 0.97,
+          });
+        });
+        numbers.forEach((el, idx) => {
+          gsap.set(el, { scale: idx === 0 ? 0.86 : 1 });
+        });
+
+        const pathEl = desktopProgressPathRef.current;
+        let pathLen = 0;
+        if (pathEl) {
+          pathLen = pathEl.getTotalLength();
+          gsap.set(pathEl, {
+            strokeDasharray: pathLen,
+            strokeDashoffset: pathLen,
+          });
+        }
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: triggerEl,
+            start: 'top 64px',
+            end: '+=1300',
+            pin: true,
+            scrub: 0.55,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            snap: {
+              snapTo: 1 / (total - 1),
+              duration: { min: 0.22, max: 0.45 },
+              delay: 0.04,
+              ease: 'power2.inOut',
+            },
+            onUpdate: (self) => {
+              const idx = Math.min(total - 1, Math.max(0, Math.round(self.progress * (total - 1))));
+              setActiveDesktopStep(idx);
+            },
+          },
+        });
+
+        for (let i = 0; i < total - 1; i++) {
+          const prevEl = steps[i];
+          const nextEl = steps[i + 1];
+          const prevNum = numbers[i];
+          const nextNum = numbers[i + 1];
+          const label = `step-${i + 1}`;
+
+          // Previous step settles cleanly back to resting position (stays clearly visible)
+          tl.addLabel(label)
+            .to(
+              prevEl,
+              {
+                y: 0,
+                opacity: 0.88,
+                scale: 0.97,
+                duration: 1,
+                ease: 'power2.inOut',
+              },
+              label
+            )
+            // Incoming step lifts slightly and enlarges as active step
+            .to(
+              nextEl,
+              {
+                y: -8,
+                opacity: 1,
+                scale: 1.06,
+                duration: 1,
+                ease: 'power2.inOut',
+              },
+              label
+            );
+
+          if (prevNum) {
+            tl.to(prevNum, { scale: 1, duration: 1, ease: 'power2.inOut' }, label);
+          }
+          if (nextNum) {
+            tl.to(nextNum, { scale: 0.86, duration: 1, ease: 'power2.inOut' }, label);
+          }
+
+          if (pathEl && pathLen > 0) {
+            const targetOffset = pathLen * (1 - (i + 1) / (total - 1));
+            tl.to(
+              pathEl,
+              {
+                strokeDashoffset: targetOffset,
+                duration: 1,
+                ease: 'power2.inOut',
+              },
+              label
+            );
+          }
+        }
+      }, desktopSectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  // Mobile: Dedicated vertical flow — tracks active step on scroll without overlapping previous steps
+  useEffect(() => {
+    const mobileEl = mobileSectionRef.current;
+    if (!mobileEl) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(max-width: 1023px)', () => {
+      const ctx = gsap.context(() => {
+        const steps = mobileStepRefs.current.filter(Boolean) as HTMLDivElement[];
+        steps.forEach((el, idx) => {
+          // Each step slides upward from below the mobile viewport into its dedicated slot
+          gsap.fromTo(
+            el,
+            { y: 90, opacity: 0.2, scale: 0.9 },
+            {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.65,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 92%',
+                once: true,
+              },
+            }
+          );
+
+          // Active step highlight trigger (forward & reverse)
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 62%',
+            end: 'bottom 35%',
+            onEnter: () => setActiveMobileStep(idx),
+            onEnterBack: () => setActiveMobileStep(idx),
+          });
+        });
+      }, mobileSectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
-    <div className={`relative w-full overflow-hidden ${className}`}>
-      {/* 1. TOP SECTION DIVIDER (Flows seamlessly from previous section into solid burgundy) */}
-      {isDark && (
-        <div className="w-full leading-none pointer-events-none select-none bg-[#FAF6F4]">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-10 sm:h-16 md:h-24 lg:h-28 block -mb-[1px]"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0,38 C240,86 480,78 760,32 C1040,-10 1240,15 1440,44 L1440,120 L0,120 Z"
-              fill="#59061A"
-            />
-          </svg>
-        </div>
-      )}
+    <section
+      aria-labelledby="manufacturing-process-heading"
+      className={`relative w-full bg-[#FAF6F4] text-[#1B2A4A] overflow-x-clip ${className}`}
+    >
+      {/* Subtle Water-Gel Organic Contour Styles */}
+      <style>{`
+        @keyframes waterGelActive {
+          0%, 100% {
+            border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%;
+          }
+          50% {
+            border-radius: 48% 52% 46% 54% / 53% 47% 52% 48%;
+          }
+        }
+        @keyframes waterGelIdle {
+          0%, 100% {
+            border-radius: 52% 48% 51% 49% / 49% 52% 48% 51%;
+          }
+          50% {
+            border-radius: 49% 51% 48% 52% / 51% 49% 51% 49%;
+          }
+        }
+        .organic-gel-idle {
+          border-radius: 52% 48% 51% 49% / 49% 52% 48% 51%;
+          animation: waterGelIdle 11s ease-in-out infinite;
+        }
+        .organic-gel-active {
+          border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%;
+          animation: waterGelActive 5.5s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .organic-gel-idle,
+          .organic-gel-active {
+            animation: none;
+            border-radius: 52% 48% 51% 49% / 49% 52% 48% 51%;
+          }
+        }
+      `}</style>
 
-      {/* 2. MAIN PROCESS SECTION */}
-      <section
-        ref={sectionRef}
-        className={`relative ${
-          isDark
-            ? 'pt-8 sm:pt-12 md:pt-14 pb-8 sm:pb-10 md:pb-12 text-white bg-[#59061A]'
-            : 'py-16 sm:py-20 bg-white text-charcoal-900 lg:border-t lg:border-burgundy-50'
-        }`}
+      {/* =====================================================================
+          DESKTOP VIEW (lg+): Compact, Balanced 7-Step Horizontal Wavy Timeline
+          ===================================================================== */}
+      <div
+        ref={desktopSectionRef}
+        className="hidden lg:flex flex-col justify-center w-full py-10 xl:py-12 px-6 lg:px-8"
       >
-        {isDark && (
-          <>
-            {/* Desktop Horizontal Cream Silk Ribbon Wave */}
-            <div className="hidden lg:block absolute left-0 right-0 top-[45%] -translate-y-1/2 w-full h-56 sm:h-64 md:h-72 lg:h-80 pointer-events-none select-none overflow-hidden">
-              <svg
-                viewBox="0 0 1440 280"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-full h-full drop-shadow-[0_12px_24px_rgba(40,0,10,0.3)]"
-                preserveAspectRatio="none"
-              >
-                {/* Ribbon soft shadow layer */}
-                <path
-                  d="M -40,110 C 120,60 260,195 440,185 C 620,175 740,120 900,135 C 1080,150 1220,90 1480,50 L 1480,240 C 1260,255 1100,270 920,235 C 740,200 580,265 400,265 C 240,265 100,210 -40,200 Z"
-                  fill="rgba(45, 2, 10, 0.35)"
-                />
-                {/* Main Silk Cream Ribbon with sheen highlights */}
-                <path
-                  d="M -40,100 C 130,50 260,180 430,175 C 610,170 730,110 890,125 C 1070,140 1200,75 1480,40 L 1480,225 C 1270,245 1110,255 930,220 C 750,185 590,250 410,250 C 250,250 110,195 -40,185 Z"
-                  fill="url(#luxCreamSilkGrad)"
-                />
-                <defs>
-                  <linearGradient id="luxCreamSilkGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#FFF9F5" stopOpacity="0.95" />
-                    <stop offset="25%" stopColor="#F9EDE4" stopOpacity="0.98" />
-                    <stop offset="50%" stopColor="#FFF7F2" stopOpacity="0.95" />
-                    <stop offset="75%" stopColor="#F7EBE2" stopOpacity="0.98" />
-                    <stop offset="100%" stopColor="#FFF8F4" stopOpacity="0.95" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
-          </>
-        )}
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Header Section - Clean high-contrast typography, no overlapping elements */}
-          <div className="text-center mb-6 sm:mb-10 lg:mb-12 max-w-3xl mx-auto relative z-20">
-            {/* Standardized Eyebrow */}
-            <div className="inline-flex items-center justify-center gap-2 sm:gap-2.5 mb-2 mx-auto">
-              <span className="w-5 sm:w-6 h-[1.5px] bg-white/60 rounded-full inline-block" />
-              <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-white">
+        <div className="max-w-[1400px] mx-auto w-full space-y-8 xl:space-y-10">
+          {/* Stable Header */}
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <div className="inline-flex items-center justify-center gap-2.5">
+              <span className="w-6 h-[1.5px] bg-[#800020] rounded-full inline-block" />
+              <span className="text-xs xl:text-sm font-heading font-semibold uppercase tracking-widest text-[#800020]">
                 OUR MANUFACTURING PROCESS
               </span>
-              <span className="w-5 sm:w-6 h-[1.5px] bg-white/60 rounded-full inline-block" />
+              <span className="w-6 h-[1.5px] bg-[#800020] rounded-full inline-block" />
             </div>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[48px] font-heading font-black text-white tracking-tight leading-tight">
-              From Your Idea to Your&nbsp;T-Shirts
+            <h2
+              id="manufacturing-process-heading"
+              className="text-3xl xl:text-[40px] font-heading font-normal text-[#1B2A4A] tracking-tight leading-[1.18]"
+            >
+              From Fabric Selection to Finished Apparel
             </h2>
 
-            <p className="text-sm sm:text-base md:text-lg text-rose-100 font-normal mt-2.5 leading-relaxed px-4 max-w-xl mx-auto">
-              A simple and transparent process to get your custom T-shirts, uniforms and apparel.
+            <p className="text-sm xl:text-base text-[#475569] font-normal leading-relaxed max-w-2xl mx-auto">
+              From fabric selection and garment specifications to custom branding, manufacturing,
+              and bulk supply, we provide complete apparel solutions tailored to your business
+              needs.
             </p>
           </div>
 
-          {/* ======================================================== */}
-          {/* A. DESKTOP VIEW - Scroll-driven 3D Arrow Along Track */}
-          {/* ======================================================== */}
-          <div className="hidden lg:block relative mt-6 lg:mt-10">
-            {/* SVG Track with 3D Arrow */}
-            <div className="absolute top-[18%] left-[6%] right-[6%] h-36 pointer-events-none select-none z-0">
-              <svg viewBox="0 0 1000 120" fill="none" className="w-full h-full" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="arrowTopFacetGrad" x1="0" y1="1" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#C41C44" />
-                    <stop offset="60%" stopColor="#FFA6B6" />
-                    <stop offset="100%" stopColor="#FFFFFF" />
-                  </linearGradient>
+          {/* 7-Step Horizontal Wavy Timeline Stage */}
+          <div className="relative w-full pt-6 pb-2">
+            {/* Soft Blush-Pink Flowing Wave Ribbon + Dashed Curved Burgundy Connector (Strictly Behind Icon Frames) */}
+            <svg
+              viewBox="0 0 1400 120"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="pointer-events-none absolute inset-x-0 top-4 w-full h-[108px] xl:h-[116px] z-0"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="blushPinkWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#FCE7EC" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="#FADCE3" stopOpacity="0.72" />
+                  <stop offset="100%" stopColor="#FCE7EC" stopOpacity="0.45" />
+                </linearGradient>
+              </defs>
 
-                  <linearGradient id="arrowBottomFacetGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#4A0010" />
-                    <stop offset="70%" stopColor="#8A0C28" />
-                    <stop offset="100%" stopColor="#B81438" />
-                  </linearGradient>
+              {/* Soft Blush Pink Wave */}
+              <path
+                d="M 0,56 C 160,24 320,88 500,56 C 680,24 860,88 1040,56 C 1180,30 1300,74 1400,52 L 1400,98 C 1280,116 1150,76 1020,98 C 840,124 670,66 490,98 C 310,126 150,72 0,100 Z"
+                fill="url(#blushPinkWaveGrad)"
+              />
 
-                  <radialGradient id="arrowCoreSphere" cx="35%" cy="35%" r="65%">
-                    <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="35%" stopColor="#FF7A95" />
-                    <stop offset="70%" stopColor="#B81438" />
-                    <stop offset="100%" stopColor="#45000E" />
-                  </radialGradient>
+              {/* Base Subtle Dashed Burgundy Guide Line */}
+              <path
+                d="M 100,60 C 170,38 230,82 300,60 C 370,38 430,82 500,60 C 570,38 630,82 700,60 C 770,38 830,82 900,60 C 970,38 1030,82 1100,60 C 1170,38 1230,78 1300,60"
+                stroke="#800020"
+                strokeOpacity="0.24"
+                strokeWidth="1.5"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+              />
 
-                  <linearGradient id="arrowTrailGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-                    <stop offset="60%" stopColor="#FF6B8B" stopOpacity="0.3" />
-                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.8" />
-                  </linearGradient>
+              {/* Animated Progressive Burgundy Dashed Line */}
+              <path
+                ref={desktopProgressPathRef}
+                d="M 100,60 C 170,38 230,82 300,60 C 370,38 430,82 500,60 C 570,38 630,82 700,60 C 770,38 830,82 900,60 C 970,38 1030,82 1100,60 C 1170,38 1230,78 1300,60"
+                stroke="#800020"
+                strokeWidth="1.8"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+              />
+            </svg>
 
-                  <filter id="arrow3DDepth" x="-50%" y="-50%" width="200%" height="200%">
-                    <feDropShadow dx="0" dy="4" stdDeviation="2.5" floodColor="#0D0004" floodOpacity="0.75" />
-                  </filter>
-                </defs>
+            {/* 7 Step Columns */}
+            <div className="relative z-10 grid grid-cols-7 gap-3 xl:gap-5 items-start">
+              {PROCESS_STEPS.map((step, idx) => {
+                const Icon = step.icon;
+                const isActive = idx === activeDesktopStep;
 
-                {/* Subtle base guide line */}
-                <path
-                  d="M 60,35 C 150,35 190,95 280,95 C 370,95 410,50 500,50 C 590,50 630,95 720,95 C 810,95 850,35 940,35"
-                  stroke="rgba(80, 5, 20, 0.4)"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-
-                {/* Base dashed track */}
-                <path
-                  d="M 60,35 C 150,35 190,95 280,95 C 370,95 410,50 500,50 C 590,50 630,95 720,95 C 810,95 850,35 940,35"
-                  stroke="rgba(255, 180, 200, 0.35)"
-                  strokeWidth="2"
-                  strokeDasharray="6 6"
-                />
-
-                {/* 3D ARROW - Positioned strictly at current active step coordinate */}
-                <g
-                  transform={`translate(${desktopCoords[currentDisplayStep].x}, ${desktopCoords[currentDisplayStep].y}) rotate(${desktopCoords[currentDisplayStep].rotate})`}
-                  className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  filter="url(#arrow3DDepth)"
-                >
-                  <polygon
-                    points="-1,0 -20,-1 -20,1"
-                    fill="url(#arrowTrailGrad)"
-                    opacity="0.7"
-                  />
-                  <polygon
-                    points="15,0 -1,0 -4,6.5"
-                    fill="url(#arrowBottomFacetGrad)"
-                  />
-                  <polygon
-                    points="15,0 -4,-6.5 -1,0"
-                    fill="url(#arrowTopFacetGrad)"
-                  />
-                  <line
-                    x1="-1"
-                    y1="0"
-                    x2="15"
-                    y2="0"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    opacity="0.95"
-                  />
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="3.8"
-                    fill="url(#arrowCoreSphere)"
-                    stroke="rgba(255, 255, 255, 0.8)"
-                    strokeWidth="0.8"
-                  />
-                  <circle
-                    cx="15"
-                    cy="0"
-                    r="2"
-                    fill="#FFFFFF"
-                  />
-                </g>
-              </svg>
-            </div>
-
-            {/* 5-Step Desktop Grid */}
-            <div className="grid grid-cols-5 gap-3 xl:gap-5 pb-8 pt-4 px-2 sm:px-4 items-center relative z-10">
-              {steps.map((step, index) => {
-                const isCurrent = currentDisplayStep === index;
                 return (
                   <div
                     key={step.number}
-                    onMouseEnter={() => setHoveredStep(index)}
-                    onMouseLeave={() => setHoveredStep(null)}
-                    className={`flex flex-col items-center text-center cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${step.offsetYClass} ${
-                      isCurrent
-                        ? 'z-30'
-                        : 'z-10 opacity-75 hover:opacity-100'
-                    }`}
-                    style={{
-                      perspective: 1000,
-                      transformStyle: 'preserve-3d',
+                    ref={(el) => {
+                      desktopStepRefs.current[idx] = el;
                     }}
+                    className="flex flex-col items-center text-center pt-2"
                   >
-                    {/* 3D Plinth Icon Container */}
-                    <div
-                      className={`relative w-40 h-40 lg:w-44 lg:h-44 xl:w-48 xl:h-48 flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isCurrent
-                          ? 'scale-[1.28] -translate-y-7'
-                          : 'scale-100 translate-y-0'
-                      }`}
-                    >
-                      <img
-                        src={step.iconImg}
-                        alt={step.title}
-                        className={`w-full h-full object-contain filter transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isCurrent
-                            ? 'drop-shadow-[0_28px_32px_rgba(15,0,4,0.75)]'
-                            : 'drop-shadow-[0_14px_20px_rgba(20,0,6,0.45)]'
+                    {/* Organic Water-Gel Icon Frame + Half-Shaded Top-Left Number */}
+                    <div className="relative flex items-center justify-center mb-4">
+                      <span
+                        ref={(el) => {
+                          desktopNumberRefs.current[idx] = el;
+                        }}
+                        aria-hidden="true"
+                        className={`pointer-events-none select-none absolute -top-5 -left-5 font-heading font-bold text-[32px] xl:text-[36px] leading-none bg-gradient-to-b bg-clip-text text-transparent transition-opacity duration-300 ${
+                          isActive
+                            ? 'from-[#800020]/65 via-[#A63D55]/45 to-transparent'
+                            : 'from-[#800020]/40 via-[#C97B8D]/25 to-transparent'
                         }`}
-                        loading="lazy"
-                      />
+                      >
+                        {step.number}
+                      </span>
+
+                      <div
+                        className={`w-[84px] h-[84px] xl:w-[92px] xl:h-[92px] bg-white flex items-center justify-center transition-colors duration-300 ${
+                          isActive
+                            ? 'organic-gel-active border-[1.75px] border-[#800020]'
+                            : 'organic-gel-idle border-[1.25px] border-[#800020]/65'
+                        }`}
+                      >
+                        <Icon className="w-7 h-7 xl:w-8 xl:h-8 text-[#800020] stroke-[1.5]" />
+                      </div>
                     </div>
 
-                    {/* Step Title */}
                     <h3
-                      className={`font-heading font-extrabold text-base sm:text-lg mt-3 mb-1 leading-snug transition-all duration-500 ${
-                        isCurrent
-                          ? 'text-white font-black scale-105'
-                          : 'text-white/80'
+                      className={`font-heading text-[14px] xl:text-[15.5px] leading-snug transition-colors ${
+                        isActive ? 'font-semibold text-[#800020]' : 'font-medium text-[#1B2A4A]'
                       }`}
                     >
                       {step.title}
                     </h3>
-
-                    {/* Step Subtitle */}
-                    <p
-                      className={`text-xs sm:text-sm font-medium leading-normal max-w-[210px] transition-all duration-500 ${
-                        isCurrent ? 'text-rose-100 font-semibold' : 'text-rose-100/70'
-                      }`}
-                    >
+                    <p className="text-[12.5px] xl:text-[13px] text-[#334155] font-normal mt-1 leading-snug">
                       {step.subtitle}
                     </p>
                   </div>
@@ -331,126 +431,124 @@ export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
               })}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* ======================================================== */}
-          {/* B. MOBILE VIEW - 100% Scroll-Driven with Visible 3D Arrow */}
-          {/* ======================================================== */}
-          <div className="block lg:hidden relative mt-4 sm:mt-6 max-w-md mx-auto">
-            {/* Dedicated Left Column Timeline with Spine and Directional 3D Arrow */}
-            <div className="relative pl-8 xs:pl-10 sm:pl-14">
-              {/* Continuous Vertical Connecting Spine Line */}
-              <div className="absolute left-3 xs:left-4 sm:left-5 top-8 bottom-12 w-[2px] bg-rose-200/25">
-                <div
-                  className="w-full bg-[#FFA6B6] transition-all duration-500 ease-out"
-                  style={{ height: `${(currentDisplayStep / 4) * 100}%` }}
-                />
-              </div>
-
-              {/* Vertical Stack of Steps */}
-              <div className="flex flex-col gap-3.5 sm:gap-5 relative z-10">
-                {steps.map((step, index) => {
-                  const isCurrent = currentDisplayStep === index;
-                  const isPast = currentDisplayStep > index;
-
-                  return (
-                    <div
-                      key={step.number}
-                      onClick={() => setHoveredStep(index)}
-                      className="relative flex items-center"
-                    >
-                      {/* Left Track Node: 3D Directional Arrow for Current Step, Number / Check for others */}
-                      <div className="absolute -left-8 xs:-left-10 sm:-left-14 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center">
-                        {isCurrent ? (
-                          <div className="w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#E62852] to-[#8A0024] border-2 border-white text-white flex items-center justify-center shadow-[0_4px_16px_rgba(230,40,82,0.6)] transition-transform scale-105 xs:scale-110">
-                            {/* Directional 3D Arrow pointing to current card */}
-                            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white" viewBox="0 0 24 24">
-                              <path d="M13.025 1l-2.847 2.828 6.176 6.176h-16.354v3.992h16.354l-6.176 6.176 2.847 2.828 10.975-11z" />
-                            </svg>
-                          </div>
-                        ) : isPast ? (
-                          <div className="w-5 h-5 xs:w-6 xs:h-6 rounded-full bg-[#8A0024] border border-rose-300 text-white flex items-center justify-center text-[11px] font-bold shadow-sm">
-                            ✓
-                          </div>
-                        ) : (
-                          <div className="w-5 h-5 xs:w-6 xs:h-6 rounded-full bg-[#3B020E] border border-rose-200/40 text-rose-200/80 flex items-center justify-center text-[11px] font-bold">
-                            {step.number}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Step Card */}
-                      <div
-                        className={`w-full flex flex-row items-center gap-2.5 xs:gap-3 sm:gap-4 p-2 xs:p-2.5 sm:p-3 rounded-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isCurrent
-                            ? 'bg-[#FFF9F6] border border-rose-200 shadow-[0_12px_28px_rgba(15,0,4,0.45)] scale-[1.01] sm:scale-[1.03]'
-                            : 'bg-[#FFF9F6]/90 border border-white/20 opacity-80 scale-100'
-                        }`}
-                      >
-                        {/* 3D Plinth Icon */}
-                        <div
-                          className={`relative w-14 h-14 xs:w-18 xs:h-18 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center transition-all duration-500 ${
-                            isCurrent ? 'scale-[1.12] -translate-y-0.5' : 'scale-100 translate-y-0'
-                          }`}
-                        >
-                          <img
-                            src={step.iconImg}
-                            alt={step.title}
-                            className={`w-full h-full object-contain filter transition-all duration-500 ${
-                              isCurrent
-                                ? 'drop-shadow-[0_16px_22px_rgba(15,0,4,0.65)]'
-                                : 'drop-shadow-[0_8px_14px_rgba(20,0,6,0.35)]'
-                            }`}
-                            loading="lazy"
-                          />
-                        </div>
-
-                        {/* Typography */}
-                        <div className="flex flex-col justify-center text-left min-w-0">
-                          <span className="text-xs font-heading font-black uppercase tracking-wider text-[#8A0024]">
-                            Step {step.number}
-                          </span>
-                          <h3
-                            className={`font-heading font-black text-base xs:text-[17px] sm:text-lg leading-snug tracking-tight transition-colors ${
-                              isCurrent ? 'text-[#59061A]' : 'text-[#4A0010]'
-                            }`}
-                          >
-                            {step.title}
-                          </h3>
-                          <p
-                            className={`text-xs xs:text-sm font-semibold mt-0.5 leading-tight transition-colors ${
-                              isCurrent ? 'text-[#82132C]' : 'text-[#7A1B30]'
-                            }`}
-                          >
-                            {step.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+      {/* =====================================================================
+          MOBILE & TABLET VIEW (< lg): Dedicated Vertical Wavy 7-Step Flow
+          - Each step has its own document-flow space (zero overlap)
+          - Larger, comfortable mobile typography
+          ===================================================================== */}
+      <div
+        ref={mobileSectionRef}
+        className="lg:hidden relative w-full py-10 sm:py-14 px-4 sm:px-6"
+      >
+        <div className="max-w-md mx-auto space-y-7">
+          {/* Header */}
+          <div className="text-center space-y-2">
+            <div className="inline-flex items-center justify-center gap-2">
+              <span className="w-4 h-[1.5px] bg-[#800020] rounded-full inline-block" />
+              <span className="text-[11px] sm:text-xs font-heading font-semibold uppercase tracking-widest text-[#800020]">
+                OUR MANUFACTURING PROCESS
+              </span>
+              <span className="w-4 h-[1.5px] bg-[#800020] rounded-full inline-block" />
             </div>
+
+            <h2 className="text-2xl sm:text-3xl font-heading font-normal text-[#1B2A4A] leading-tight">
+              From Fabric Selection to Finished Apparel
+            </h2>
+
+            <p className="text-[13px] sm:text-sm text-[#475569] font-normal leading-relaxed">
+              From fabric selection and garment specifications to custom branding, manufacturing,
+              and bulk supply, we provide complete apparel solutions tailored to your business
+              needs.
+            </p>
+          </div>
+
+          {/* Vertical Wavy Connector + 7 Dedicated Flow Steps */}
+          <div className="relative pl-3 sm:pl-5 space-y-6">
+            {/* Vertical Pale Blush-Pink Wave & Burgundy Dashed Line */}
+            <svg
+              viewBox="0 0 80 700"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="pointer-events-none absolute left-3 sm:left-5 top-6 bottom-6 w-16 h-[calc(100%-48px)] z-0"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 24,0 C 52,80 4,170 28,250 C 52,330 4,420 28,500 C 52,580 12,640 28,700 L 54,700 C 38,640 76,580 54,500 C 30,420 76,330 54,250 C 30,170 76,80 50,0 Z"
+                fill="#FADCE3"
+                fillOpacity="0.45"
+              />
+              <path
+                d="M 38,8 C 56,90 18,175 38,255 C 58,335 18,420 38,500 C 58,580 22,640 38,692"
+                stroke="#800020"
+                strokeOpacity="0.5"
+                strokeWidth="1.5"
+                strokeDasharray="5 5"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {PROCESS_STEPS.map((step, idx) => {
+              const Icon = step.icon;
+              const isActive = idx === activeMobileStep;
+
+              return (
+                <div
+                  key={`mob-${step.number}`}
+                  ref={(el) => {
+                    mobileStepRefs.current[idx] = el;
+                  }}
+                  className={`relative z-10 flex items-center gap-4 sm:gap-5 transition-transform duration-300 ${
+                    isActive ? 'scale-[1.03]' : 'scale-100'
+                  }`}
+                >
+                  {/* Top-Left Half-Shaded Number + Organic Water-Gel Icon Frame */}
+                  <div className="relative shrink-0 ml-3">
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none select-none absolute -top-4 -left-5 font-heading font-bold text-[26px] leading-none bg-gradient-to-b bg-clip-text text-transparent transition-transform duration-300 ${
+                        isActive
+                          ? 'scale-115 from-[#800020]/70 via-[#A63D55]/45 to-transparent'
+                          : 'scale-100 from-[#800020]/40 via-[#C97B8D]/25 to-transparent'
+                      }`}
+                    >
+                      {step.number}
+                    </span>
+                    <div
+                      className={`w-[66px] h-[66px] sm:w-[74px] sm:h-[74px] bg-white flex items-center justify-center transition-all duration-300 ${
+                        isActive
+                          ? 'scale-110 organic-gel-active border-[1.75px] border-[#800020]'
+                          : 'scale-100 organic-gel-idle border-[1.25px] border-[#800020]/70'
+                      }`}
+                    >
+                      <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#800020] stroke-[1.5]" />
+                    </div>
+                  </div>
+
+                  {/* Step Title & Subtitle (Comfortable Mobile Readability) */}
+                  <div className="min-w-0 flex-1">
+                    <h3
+                      className={`font-heading text-[15.5px] sm:text-[17px] leading-snug transition-colors ${
+                        isActive ? 'font-semibold text-[#800020]' : 'font-medium text-[#1B2A4A]'
+                      }`}
+                    >
+                      {step.title}
+                    </h3>
+                    <p className="text-[13.5px] sm:text-sm text-[#334155] font-normal mt-0.5 leading-snug">
+                      {step.subtitle}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </section>
-
-      {/* 3. BOTTOM SECTION DIVIDER */}
-      {isDark && (
-        <div className="w-full leading-none pointer-events-none select-none bg-[#FAF6F4]">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-6 sm:h-10 md:h-14 lg:h-16 block -mt-[1px]"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0,0 L1440,0 L1440,65 C1200,100 920,90 620,44 C320,0 140,30 0,68 Z"
-              fill="#59061A"
-            />
-          </svg>
-        </div>
-      )}
-    </div>
+      </div>
+    </section>
   );
 };
+
+export default ManufacturingProcess;

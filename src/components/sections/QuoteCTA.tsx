@@ -162,31 +162,30 @@ export const QuoteCTA: React.FC<QuoteCTAProps> = ({ variant, onOpenQuote }) => {
 
               {/* Trust Proof Micro-Strip for non-home pages */}
               {!isHome && (
-                <div className="pt-4 flex items-center justify-center lg:justify-start gap-3.5">
-                  <div className="flex -space-x-2">
+                <div className="pt-4 flex flex-nowrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5">
+                  <div className="flex items-center -space-x-1.5 sm:-space-x-2 shrink-0">
                     <img
                       src="/assets/images/reviews/client-maheswaran.png"
                       alt="Maheswaran"
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
+                      className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
                     />
                     <img
                       src="/assets/images/reviews/client-ravikumar.png"
                       alt="Ravikumar"
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
+                      className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
                     />
                     <img
                       src="/assets/images/reviews/client-prabhu.png"
                       alt="Prabhu"
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
+                      className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
                     />
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#4285F4] border-2 border-[#73011c] flex items-center justify-center text-xs font-heading font-black text-white shadow-sm">
+                    <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-[#4285F4] border-2 border-[#73011c] flex items-center justify-center text-[9px] sm:text-xs font-heading font-black text-white shadow-sm shrink-0">
                       <CountUpNumber end={500} suffix="+" />
                     </div>
                   </div>
-                  <div className="text-left">
-                    <span className="font-heading font-normal text-white text-sm sm:text-base tracking-wide">
-                      <CountUpNumber end={500} suffix="+" /> Happy Brands &amp; Clients across{' '}
-                      <span className="whitespace-nowrap">Tamil Nadu &amp; India</span>
+                  <div className="text-left min-w-0">
+                    <span className="font-heading font-normal text-white text-[11px] min-[375px]:text-xs sm:text-base tracking-wide whitespace-nowrap block truncate sm:whitespace-normal">
+                      <CountUpNumber end={500} suffix="+" /> Happy Brands &amp; Clients across Tamil Nadu &amp; India
                     </span>
                   </div>
                 </div>

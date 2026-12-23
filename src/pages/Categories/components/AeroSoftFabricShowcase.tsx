@@ -653,13 +653,6 @@ export const AeroSoftFabricShowcase: React.FC = () => {
                   >
                     <img
                       src="/assets/images/products/aerosoft-polo-white-3d.webp"
-                      alt="TeesZone White AeroSoft Polo Shirt"
-                      loading="lazy"
-                      decoding="async"
-                      className="relative w-full h-auto object-contain drop-shadow-[0_14px_24px_rgba(68,6,21,0.26)]"
-                    />
-                    <img
-                      src="/assets/images/products/aerosoft-polo-white-3d.webp"
                       alt="TeesZone White AeroSoft 100% Micro Polyester Polo Shirt"
                       loading="lazy"
                       decoding="async"

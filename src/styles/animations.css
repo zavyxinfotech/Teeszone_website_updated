@@ -108,7 +108,7 @@
 .animate-clients-ltr-mobile {
   display: flex;
   width: max-content;
-  animation: reviews-marquee-ltr 36s linear infinite;
+  animation: reviews-marquee-ltr 85s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -118,7 +118,7 @@
 .animate-clients-rtl-mobile {
   display: flex;
   width: max-content;
-  animation: clients-marquee-rtl 36s linear infinite;
+  animation: clients-marquee-rtl 85s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
