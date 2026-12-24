@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePageSEO } from '@/hooks/usePageSEO';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { companyContact } from '@/data/navigation';
 import { HeroSection } from './components/HeroSection';
 import { ProductCategories } from './components/ProductCategories';
@@ -14,8 +15,20 @@ interface HomeProps {
   onOpenQuote?: () => void;
 }
 
+const DEFAULT_HOME_ORDER = [
+  'hero',
+  'product_categories',
+  'about_preview',
+  'manufacturing_process',
+  'sector_showcase',
+  'why_choose',
+  'reviews_cta',
+];
+
 export const Home: React.FC<HomeProps> = ({ onOpenQuote }) => {
+  const { isSectionEnabled, getSectionOrder } = useCmsContent();
   usePageSEO({
+    pageKey: 'home',
     title: 'Custom Corporate Polo T-Shirts & Uniforms | TeesZone',
     description:
       'Custom corporate polo T-shirts, uniforms and branded apparel for businesses and institutions. Explore fabric options and request a bulk quotation from TeesZone.',
@@ -56,43 +69,55 @@ export const Home: React.FC<HomeProps> = ({ onOpenQuote }) => {
     ],
   });
 
-  return (
-    <div className="flex flex-col min-h-screen">
-      {/* 1. Hero with Factory & Workforce Collage */}
-      <HeroSection onOpenQuote={onOpenQuote} />
+  const orderedSections = getSectionOrder('home', DEFAULT_HOME_ORDER);
 
-      {/* 2. Product Categories Horizontal Showcase */}
-      <RevealAnimation direction="up" duration={0.55}>
-        <ProductCategories />
-      </RevealAnimation>
+  const renderSection = (key: string) => {
+    if (!isSectionEnabled('home', key)) return null;
+    switch (key) {
+      case 'hero':
+        return <HeroSection key={key} onOpenQuote={onOpenQuote} />;
+      case 'product_categories':
+        return (
+          <RevealAnimation key={key} direction="up" duration={0.55}>
+            <ProductCategories />
+          </RevealAnimation>
+        );
+      case 'about_preview':
+        return <AboutPreview key={key} />;
+      case 'manufacturing_process':
+        return (
+          <RevealAnimation key={key} direction="up" duration={0.55}>
+            <ManufacturingPreview />
+          </RevealAnimation>
+        );
+      case 'sector_showcase':
+        return (
+          <RevealAnimation key={key} direction="up" duration={0.55}>
+            <SectorShowcase />
+          </RevealAnimation>
+        );
+      case 'why_choose':
+        return (
+          <RevealAnimation key={key} direction="up" duration={0.55}>
+            <WhyChooseUs theme="light" variant="home" />
+          </RevealAnimation>
+        );
+      case 'reviews_cta':
+        return (
+          <QuoteCTA
+            key={key}
+            variant="home"
+            title="Let's Create Your Custom T-Shirts"
+            subtitle="Partner with TeesZone for high-quality, stylish and affordable T-shirts, uniforms and custom apparel for your business, team or event."
+            onOpenQuote={onOpenQuote}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
-      {/* 3. About Preview: More Than Just T-Shirts */}
-      <AboutPreview />
-
-      {/* 4. Manufacturing Process with Exact Section Divider & Background Theme */}
-      <RevealAnimation direction="up" duration={0.55}>
-        <ManufacturingPreview />
-      </RevealAnimation>
-
-      {/* 5. Custom T-Shirts for Every Sector */}
-      <RevealAnimation direction="up" duration={0.55}>
-        <SectorShowcase />
-      </RevealAnimation>
-
-      {/* 6. Why Choose TeesZone Strengths Section */}
-      <RevealAnimation direction="up" duration={0.55}>
-        <WhyChooseUs theme="light" variant="home" />
-      </RevealAnimation>
-
-      {/* 7. Bottom Banner CTA */}
-      <QuoteCTA
-        variant="home"
-        title="Let's Create Your Custom T-Shirts"
-        subtitle="Partner with TeesZone for high-quality, stylish and affordable T-shirts, uniforms and custom apparel for your business, team or event."
-        onOpenQuote={onOpenQuote}
-      />
-    </div>
-  );
+  return <div className="flex flex-col min-h-screen">{orderedSections.map(renderSection)}</div>;
 };
 
 export default Home;

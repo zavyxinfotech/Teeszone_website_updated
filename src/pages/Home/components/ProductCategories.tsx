@@ -4,6 +4,7 @@ import { useReducedMotion } from 'framer-motion';
 import { productsData, type ProductCategory } from '@/data/products';
 import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/animations';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 const HOMEPAGE_CARD_TITLES: Record<ProductCategory, string> = {
   corporate: 'Corporate Polo T-shirts',
@@ -24,8 +25,23 @@ const HOMEPAGE_CARD_IMAGES: Partial<Record<ProductCategory, string>> = {
 };
 
 export const ProductCategories: React.FC = () => {
+  const { getSectionText, products } = useCmsContent();
+  const eyebrow = getSectionText('home', 'product_categories', 'eyebrow', 'EXPLORE OUR APPAREL COLLECTIONS');
+  const heading = getSectionText('home', 'product_categories', 'heading', '');
+  const description = getSectionText(
+    'home',
+    'product_categories',
+    'description',
+    "Discover TeesZone's complete range of customizable apparel, including corporate uniforms, promotional T-shirts, school uniforms, sportswear and blank garments, manufactured to meet your brand, business and bulk-order requirements."
+  );
+  const sourceItems = products.length > 0 ? products.map((p) => ({
+    id: p.slug || String(p.id),
+    category: p.category_slug as ProductCategory,
+    name: p.name,
+    image: p.image,
+  })) : productsData;
   // Quadruple array to provide a seamless, rich infinite loop across all desktop screens
-  const marqueeItems = [...productsData, ...productsData, ...productsData, ...productsData];
+  const marqueeItems = [...sourceItems, ...sourceItems, ...sourceItems, ...sourceItems];
   const trackRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
   const shouldReduceMotion = useReducedMotion();
@@ -73,20 +89,26 @@ export const ProductCategories: React.FC = () => {
           <div className="inline-flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 mb-2.5 sm:mb-3 mx-auto sm:mx-0">
             <span className="w-5 sm:w-6 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
             <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-[#80011F]">
-              EXPLORE OUR APPAREL COLLECTIONS
+              {eyebrow}
             </span>
             <span className="w-5 sm:w-6 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
           </div>
 
           {/* Section Title */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-heading font-black tracking-tight text-charcoal-900 leading-[1.12]">
-            <span className="block">Custom Apparel Solutions</span>
-            <span className="text-[#80011F] block">For Every Industry</span>
+            {heading ? (
+              <span>{heading}</span>
+            ) : (
+              <>
+                <span className="block">Custom Apparel Solutions</span>
+                <span className="text-[#80011F] block">For Every Industry</span>
+              </>
+            )}
           </h2>
 
           {/* Subtitle: Extended naturally across desktop width, eliminating empty space */}
           <p className="text-sm sm:text-base md:text-[18px] lg:text-[19px] text-charcoal-600 font-normal mt-3 max-w-2xl lg:max-w-4xl xl:max-w-5xl leading-relaxed mx-auto sm:mx-0">
-            Discover TeesZone&apos;s complete range of customizable apparel, including corporate uniforms, promotional T-shirts, school uniforms, sportswear and blank garments, manufactured to meet your brand, business and bulk-order requirements.
+            {description}
           </p>
         </ScrollReveal>
       </div>

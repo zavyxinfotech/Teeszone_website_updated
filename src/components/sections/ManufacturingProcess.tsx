@@ -1,3 +1,4 @@
+import { useCmsContent } from '@/hooks/useCmsContent';
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -73,6 +74,22 @@ interface ManufacturingProcessProps {
 export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
   className = '',
 }) => {
+  const { getSectionText, getSectionList } = useCmsContent();
+  const cmsEyebrow = getSectionText('home', 'manufacturing_process', 'eyebrow', 'OUR MANUFACTURING PROCESS');
+  const cmsHeading = getSectionText('home', 'manufacturing_process', 'heading', 'From Fabric Selection to Finished Apparel');
+  const cmsDescription = getSectionText(
+    'home',
+    'manufacturing_process',
+    'description',
+    'From fabric selection and garment specifications to custom branding, manufacturing, and bulk supply, we provide complete apparel solutions tailored to your business needs.'
+  );
+  const cmsSteps = getSectionList<{ title: string; subtitle: string }>('home', 'manufacturing_process', 'steps', []);
+  const steps: ProcessStepItem[] = PROCESS_STEPS.map((step, idx) => ({
+    ...step,
+    title: cmsSteps[idx]?.title || step.title,
+    subtitle: cmsSteps[idx]?.subtitle || step.subtitle,
+  }));
+
   const desktopSectionRef = useRef<HTMLDivElement>(null);
   const desktopStepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const desktopNumberRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -310,7 +327,7 @@ export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
             <div className="inline-flex items-center justify-center gap-2.5">
               <span className="w-6 h-[1.5px] bg-[#800020] rounded-full inline-block" />
               <span className="text-xs xl:text-sm font-heading font-semibold uppercase tracking-widest text-[#800020]">
-                OUR MANUFACTURING PROCESS
+                {cmsEyebrow}
               </span>
               <span className="w-6 h-[1.5px] bg-[#800020] rounded-full inline-block" />
             </div>
@@ -319,13 +336,11 @@ export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
               id="manufacturing-process-heading"
               className="text-3xl xl:text-[40px] font-heading font-normal text-[#1B2A4A] tracking-tight leading-[1.18]"
             >
-              From Fabric Selection to Finished Apparel
+              {cmsHeading}
             </h2>
 
             <p className="text-sm xl:text-base text-[#475569] font-normal leading-relaxed max-w-2xl mx-auto">
-              From fabric selection and garment specifications to custom branding, manufacturing,
-              and bulk supply, we provide complete apparel solutions tailored to your business
-              needs.
+              {cmsDescription}
             </p>
           </div>
 
@@ -377,7 +392,7 @@ export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
 
             {/* 7 Step Columns */}
             <div className="relative z-10 grid grid-cols-7 gap-3 xl:gap-5 items-start">
-              {PROCESS_STEPS.map((step, idx) => {
+              {steps.map((step, idx) => {
                 const Icon = step.icon;
                 const isActive = idx === activeDesktopStep;
 
@@ -449,19 +464,17 @@ export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
             <div className="inline-flex items-center justify-center gap-2">
               <span className="w-4 h-[1.5px] bg-[#800020] rounded-full inline-block" />
               <span className="text-[11px] sm:text-xs font-heading font-semibold uppercase tracking-widest text-[#800020]">
-                OUR MANUFACTURING PROCESS
+                {cmsEyebrow}
               </span>
               <span className="w-4 h-[1.5px] bg-[#800020] rounded-full inline-block" />
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-heading font-normal text-[#1B2A4A] leading-tight">
-              From Fabric Selection to Finished Apparel
+              {cmsHeading}
             </h2>
 
             <p className="text-[13px] sm:text-sm text-[#475569] font-normal leading-relaxed">
-              From fabric selection and garment specifications to custom branding, manufacturing,
-              and bulk supply, we provide complete apparel solutions tailored to your business
-              needs.
+              {cmsDescription}
             </p>
           </div>
 
@@ -491,7 +504,7 @@ export const ManufacturingProcess: React.FC<ManufacturingProcessProps> = ({
               />
             </svg>
 
-            {PROCESS_STEPS.map((step, idx) => {
+            {steps.map((step, idx) => {
               const Icon = step.icon;
               const isActive = idx === activeMobileStep;
 

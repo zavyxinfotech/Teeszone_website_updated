@@ -1,7 +1,7 @@
 import { contactConfig } from '@/data/schoolUniforms/contact';
 
 export function WhatsAppButton() {
-  const whatsappNumber = contactConfig.whatsappNumber || '917550067704';
+  const whatsappNumber = contactConfig.whatsappNumber || '917550067721';
   const encodedMessage = encodeURIComponent(contactConfig.whatsappPrefill);
   const href = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
 

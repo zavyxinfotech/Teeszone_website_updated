@@ -1,9 +1,13 @@
+import { useCmsContent } from '@/hooks/useCmsContent';
+
 export function MobileHeroImage() {
+  const { getSectionText } = useCmsContent();
+  const mobileImg = getSectionText('school-uniforms', 'hero', 'mobileHeroImage', '/images/hero-school-students.jpg');
   return (
     <div className="mt-6 w-full lg:hidden">
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#FDF2F4] shadow-soft">
         <img
-          src="/images/hero-school-students.jpg"
+          src={mobileImg}
           alt="School students wearing customised white and navy school uniforms on campus"
           className="h-full w-full object-cover object-[50%_18%]"
           width={1200}

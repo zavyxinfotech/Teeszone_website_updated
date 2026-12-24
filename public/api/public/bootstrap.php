@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../lib/http.php';
+require_once __DIR__ . '/../lib/rbac.php';
 require_once __DIR__ . '/../lib/bootstrapV2.php';
 
 $config = getAppConfig();
@@ -15,30 +16,49 @@ try {
     ensureV2Schema($pdo);
 
     $page = cleanText($_GET['page'] ?? '', 60);
+    $wantsPreview = ($_GET['preview'] ?? '') === '1';
+    $isPreview = false;
+    if ($wantsPreview) {
+        $admin = getAuthenticatedAdmin();
+        if ($admin !== null && (hasPermission($admin, '*') || hasPermission($admin, 'content.view'))) {
+            $isPreview = true;
+        }
+    }
 
     if ($page !== '') {
         $secStmt = $pdo->prepare(
-            'SELECT page_key, section_key, title, content_json, is_enabled, sort_order
+            'SELECT page_key, section_key, title, content_json, draft_json, is_enabled, sort_order
              FROM cms_sections
-             WHERE page_key = :page AND is_enabled = 1
+             WHERE page_key = :page
              ORDER BY sort_order ASC, id ASC'
         );
         $secStmt->execute([':page' => $page]);
     } else {
         $secStmt = $pdo->query(
-            'SELECT page_key, section_key, title, content_json, is_enabled, sort_order
+            'SELECT page_key, section_key, title, content_json, draft_json, is_enabled, sort_order
              FROM cms_sections
-             WHERE is_enabled = 1
              ORDER BY page_key ASC, sort_order ASC, id ASC'
         );
     }
 
     $sections = [];
     foreach ($secStmt->fetchAll() as $row) {
-        $row['content'] = json_decode((string) $row['content_json'], true) ?: [];
-        unset($row['content_json']);
-        $row['is_enabled'] = (bool) $row['is_enabled'];
-        $sections[] = $row;
+        $enabled = (bool) $row['is_enabled'];
+        if (!$enabled) {
+            $content = [];
+        } elseif ($isPreview && !empty($row['draft_json'])) {
+            $content = json_decode((string) $row['draft_json'], true) ?: [];
+        } else {
+            $content = json_decode((string) $row['content_json'], true) ?: [];
+        }
+        $sections[] = [
+            'page_key' => $row['page_key'],
+            'section_key' => $row['section_key'],
+            'title' => $row['title'],
+            'content' => $content,
+            'is_enabled' => $enabled,
+            'sort_order' => (int) $row['sort_order'],
+        ];
     }
 
     $products = $pdo->query(
@@ -56,6 +76,10 @@ try {
 
     $categories = $pdo->query(
         'SELECT id, slug, name, description, sort_order FROM product_categories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC'
+    )->fetchAll();
+
+    $galleryCategories = $pdo->query(
+        'SELECT id, slug, name, sort_order FROM gallery_categories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC'
     )->fetchAll();
 
     $gallery = $pdo->query(
@@ -83,9 +107,11 @@ try {
 
     sendJson(200, [
         'success' => true,
+        'isPreview' => $isPreview,
         'sections' => $sections,
         'products' => $products,
         'productCategories' => $categories,
+        'galleryCategories' => $galleryCategories,
         'gallery' => $gallery,
         'reviews' => $reviews,
         'settings' => $settings,

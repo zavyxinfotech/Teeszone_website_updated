@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Shirt, Layers, GraduationCap, Calendar, Trophy } from 'lucide-react';
 import { ProductCategoryCard, CategoryCardData } from './ProductCategoryCard';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 const CATEGORIES: CategoryCardData[] = [
   {
@@ -60,6 +61,30 @@ interface ProductGridProps {
 
 export const ProductGrid: React.FC<ProductGridProps> = ({ onRequestQuote }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { products: cmsProducts, getSectionText } = useCmsContent();
+  const eyebrow = getSectionText('products', 'products_hero', 'eyebrow', 'OUR APPAREL COLLECTION');
+  const gridHeading = getSectionText('products', 'products_hero', 'heading', '');
+  const gridDesc = getSectionText(
+    'products',
+    'products_hero',
+    'description',
+    'Discover branded apparel and custom clothing for corporate teams, institutions, promotional campaigns and sports.'
+  );
+
+  const displayCategories: CategoryCardData[] =
+    cmsProducts.length > 0
+      ? cmsProducts.map((p) => {
+          const fallback = CATEGORIES.find((c) => c.id === p.category_slug) || CATEGORIES[0];
+          return {
+            id: p.slug || String(p.id),
+            title: p.name || fallback.title,
+            description: p.tagline || p.description || fallback.description,
+            image: p.image || fallback.image,
+            icon: fallback.icon,
+            link: `/category/${p.category_slug || fallback.id}`,
+          };
+        })
+      : CATEGORIES;
 
   return (
     <section
@@ -87,26 +112,31 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ onRequestQuote }) => {
           <div className="flex items-center justify-center gap-3">
             <span className="w-8 h-[1.5px] bg-burgundy-700/35 rounded-full" />
             <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-burgundy-700 block">
-              OUR APPAREL COLLECTION
+              {eyebrow}
             </span>
             <span className="w-8 h-[1.5px] bg-burgundy-700/35 rounded-full" />
           </div>
 
           {/* Main Headline matching Home Page */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[48px] font-heading font-black tracking-tight text-charcoal-900 leading-[1.12]">
-            Explore Custom Apparel <span className="text-burgundy-700">for Every Need</span>
+            {gridHeading ? (
+              gridHeading
+            ) : (
+              <>
+                Explore Custom Apparel <span className="text-burgundy-700">for Every Need</span>
+              </>
+            )}
           </h2>
 
           {/* Subtitle Description matching Home Page */}
           <p className="text-base sm:text-lg text-charcoal-600 leading-relaxed max-w-xl mx-auto font-normal">
-            Discover branded apparel and custom clothing for corporate teams, institutions,
-            promotional campaigns and sports.
+            {gridDesc}
           </p>
         </motion.div>
 
         {/* Editorial Product Cards Showcase: 2 columns on mobile, 3 columns on desktop */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 items-stretch">
-          {CATEGORIES.map((card, idx) => (
+          {displayCategories.map((card, idx) => (
             <ProductCategoryCard
               key={card.id}
               card={card}

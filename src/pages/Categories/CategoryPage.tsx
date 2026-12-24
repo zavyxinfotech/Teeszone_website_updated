@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { usePageSEO } from '@/hooks/usePageSEO';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { trackEvent } from '@/utils/analytics';
 import { categoryDetails, CategoryDetail } from '@/data/categoryDetails';
 import { ProductCategory } from '@/data/products';
@@ -95,7 +96,27 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
               ? 'sports-academics'
               : rawSlug;
   const slug = (normalizedSlug in categoryDetails ? normalizedSlug : 'corporate') as ProductCategory;
-  const category: CategoryDetail = categoryDetails[slug];
+  const baseCategory: CategoryDetail = categoryDetails[slug];
+
+  const cmsKeyMap: Record<ProductCategory, string> = {
+    corporate: 'corporate-polo',
+    'corporate-uniforms': 'corporate',
+    blank: 'blank',
+    school: 'school',
+    'promotional-events': 'promotional',
+    'sports-academics': 'sportswear',
+  };
+  const cmsPageKey = cmsKeyMap[slug];
+  const { getSection } = useCmsContent();
+  const cmsHero = getSection<Record<string, string>>(cmsPageKey, 'hero');
+  const category: CategoryDetail = {
+    ...baseCategory,
+    badge: cmsHero.eyebrow || baseCategory.badge,
+    h1: cmsHero.heading || baseCategory.h1,
+    tagline: cmsHero.description || baseCategory.tagline,
+    primaryCtaText: cmsHero.ctaLabel || baseCategory.primaryCtaText,
+    heroImage: cmsHero.heroImage || baseCategory.heroImage,
+  };
 
   const categorySeoMap: Record<ProductCategory, { title: string; description: string }> = {
     corporate: {
@@ -134,6 +155,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
     slug === 'corporate' ? '/products/aerosoft-polo-tshirts' : `/category/${slug}`;
 
   usePageSEO({
+    pageKey: cmsPageKey,
     title: categorySeoMap[slug].title,
     description: categorySeoMap[slug].description,
     canonicalPath: pageCanonicalPath,

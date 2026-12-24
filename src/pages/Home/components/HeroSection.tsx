@@ -37,18 +37,49 @@ const heroTrustFeatures = [
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
-  const { getSection } = useCmsContent();
-  const cmsHero = getSection('home', 'hero');
+  const { getSection, getSectionList } = useCmsContent();
+  const cmsHero = getSection<Record<string, unknown>>('home', 'hero');
   const heroSubheading =
-    cmsHero.subheading || 'Every brand deserves apparel that represents its identity.';
+    (typeof cmsHero.subheading === 'string' && cmsHero.subheading) ||
+    'Every brand deserves apparel that represents its identity.';
+  const heroHeading =
+    (typeof cmsHero.heading === 'string' && cmsHero.heading) ||
+    'Customised Apparel Manufacturing & Supply Partner';
   const heroDescription =
-    cmsHero.description ||
+    (typeof cmsHero.description === 'string' && cmsHero.description) ||
     'We specialise in customised T-shirts, corporate uniforms, institutional apparel and bulk garment solutions for businesses, educational institutions, organisations, events and apparel brands.';
-  const heroCtaLabel = cmsHero.ctaLabel || 'Request a Corporate Uniform Quote';
+  const heroCtaLabel =
+    (typeof cmsHero.ctaLabel === 'string' && cmsHero.ctaLabel) ||
+    'Request a Corporate Uniform Quote';
+  const heroSecondaryCtaLabel =
+    (typeof cmsHero.secondaryCtaLabel === 'string' && cmsHero.secondaryCtaLabel) ||
+    'Explore Products';
+  const heroSecondaryCtaLink =
+    (typeof cmsHero.secondaryCtaLink === 'string' && cmsHero.secondaryCtaLink) ||
+    '/products';
   const heroImage =
-    cmsHero.heroImage && cmsHero.heroImage !== '/assets/images/home/hero-banner.webp'
+    typeof cmsHero.heroImage === 'string' &&
+    cmsHero.heroImage &&
+    cmsHero.heroImage !== '/assets/images/home/hero-banner.webp'
       ? cmsHero.heroImage
       : '/assets/images/hero-models-cutout.webp';
+  const mobileHeroImage =
+    (typeof cmsHero.mobileHeroImage === 'string' && cmsHero.mobileHeroImage) ||
+    '/assets/images/hero-models-mobile.webp';
+  const factoryImage =
+    (typeof cmsHero.factoryImage === 'string' && cmsHero.factoryImage) ||
+    '/assets/images/hero-factory-clean.webp';
+  const cmsBadges = getSectionList<{ title: string; subtitle: string }>(
+    'home',
+    'hero',
+    'trustBadges',
+    []
+  );
+  const activeTrustFeatures = heroTrustFeatures.map((item, idx) => ({
+    ...item,
+    title: cmsBadges[idx]?.title || item.title,
+    subtitle: cmsBadges[idx]?.subtitle || item.subtitle,
+  }));
   return (
     <section className="relative w-full overflow-hidden bg-[#FAF6F4]">
       {/* =========================================================================
@@ -182,8 +213,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
               >
                 <h1 className="text-3xl md:text-[36px] lg:text-[45px] xl:text-[52px] font-heading font-bold text-charcoal-900 leading-[1.12] tracking-tight">
-                  {cmsHero.heading ? (
-                    <span>{cmsHero.heading}</span>
+                  {typeof cmsHero.heading === 'string' && cmsHero.heading ? (
+                    <span>{heroHeading}</span>
                   ) : (
                     <>
                       <span className="block">Customised Apparel</span>
@@ -217,7 +248,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                     size="md"
                     withArrow
                     onClick={onOpenQuote}
-                    to={!onOpenQuote ? cmsHero.ctaLink || '/contact?mode=quote' : undefined}
+                    to={!onOpenQuote ? (typeof cmsHero.ctaLink === 'string' && cmsHero.ctaLink) || '/contact?mode=quote' : undefined}
                     className="rounded-full shadow-soft hover:shadow-soft-lg text-sm md:text-[14.5px] lg:text-[16px] py-2.5 md:py-3 px-5 md:px-6 lg:px-7 bg-burgundy-700 hover:bg-burgundy-800 text-white font-medium transition-all whitespace-nowrap inline-flex items-center justify-center border-2 border-transparent"
                   >
                     {heroCtaLabel}
@@ -301,8 +332,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
                 className="relative z-20 w-[82%] lg:w-[80%] xl:w-[78%] mb-1 lg:mb-2 mr-0"
               >
                 <picture className="w-full block">
-                  <source type="image/webp" srcSet="/assets/images/hero-factory-clean.webp" />
-                  <img loading="eager" decoding="async" src="/assets/images/hero-factory-clean.webp"
+                  <source type="image/webp" srcSet={factoryImage} />
+                  <img loading="eager" decoding="async" src={factoryImage}
                     alt="TeesZone Tiruppur factory showroom and delivery fleet"
                     className="w-full h-auto object-contain object-right-bottom drop-shadow-md"
                   />
@@ -331,8 +362,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
           </div>
 
           <h1 className="text-[24px] xs:text-[26px] sm:text-3xl font-heading font-bold text-charcoal-900 leading-[1.14] tracking-tight">
-            {cmsHero.heading ? (
-              <span>{cmsHero.heading}</span>
+            {typeof cmsHero.heading === 'string' && cmsHero.heading ? (
+              <span>{heroHeading}</span>
             ) : (
               <>
                 <span className="block">Customised Apparel</span>
@@ -352,20 +383,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
               size="sm"
               withArrow
               onClick={onOpenQuote}
-              to={!onOpenQuote ? '/contact?mode=quote' : undefined}
+              to={!onOpenQuote ? (typeof cmsHero.ctaLink === 'string' && cmsHero.ctaLink) || '/contact?mode=quote' : undefined}
               className="rounded-full shadow-soft text-[13px] xs:text-[13.5px] sm:text-sm py-2 px-3.5 xs:px-4 sm:px-5 bg-burgundy-700 hover:bg-burgundy-800 text-white font-medium whitespace-nowrap inline-flex items-center justify-center border-2 border-transparent"
             >
-              Request a Corporate Uniform Quote
+              {heroCtaLabel}
             </Button>
 
             <Button
               variant="outline"
               size="sm"
-              to="/products"
+              to={heroSecondaryCtaLink}
               withArrow
               className="rounded-full bg-white hover:bg-burgundy-50 border-2 border-burgundy-700 text-burgundy-700 hover:!text-burgundy-900 text-[13px] xs:text-[13.5px] sm:text-sm py-2 px-3.5 xs:px-4 sm:px-5 font-semibold whitespace-nowrap inline-flex items-center justify-center"
             >
-              Explore Products
+              {heroSecondaryCtaLabel}
             </Button>
           </div>
         </div>
@@ -386,9 +417,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
             {/* Layer 1: Workers (Noticeably enlarged, visually prominent) */}
             <div className="relative z-10 w-[84%] xs:w-[82%] sm:w-[80%] -mb-8 xs:-mb-10 sm:-mb-12 flex justify-center">
               <picture className="w-full block">
-                <source type="image/webp" srcSet="/assets/images/hero-models-mobile.webp" />
+                <source type="image/webp" srcSet={mobileHeroImage} />
                 <img
-                  src="/assets/images/hero-models-mobile.webp"
+                  src={mobileHeroImage}
                   alt="TeesZone workforce models with custom branded apparel"
                   className="w-full h-auto max-h-[160px] xs:max-h-[185px] sm:max-h-[225px] object-contain object-bottom drop-shadow-md"
                   loading="eager"
@@ -399,9 +430,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenQuote }) => {
             {/* Layer 2: TEESZONE Factory Showroom Building (Clean base, balanced width) */}
             <div className="relative z-20 w-[96%] xs:w-[94%] sm:w-[92%] max-w-[370px] xs:max-w-[410px] sm:max-w-[450px]">
               <picture className="w-full block">
-                <source type="image/webp" srcSet="/assets/images/hero-factory-clean.webp" />
+                <source type="image/webp" srcSet={factoryImage} />
                 <img
-                  src="/assets/images/hero-factory-clean.webp"
+                  src={factoryImage}
                   alt="TeesZone Tiruppur factory showroom and delivery fleet"
                   className="w-full h-auto object-contain object-bottom drop-shadow-lg"
                   loading="eager"

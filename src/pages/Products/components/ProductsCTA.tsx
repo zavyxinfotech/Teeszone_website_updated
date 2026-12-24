@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/animations';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface ProductsCTAProps {
   onOpenQuote?: () => void;
@@ -9,6 +10,16 @@ interface ProductsCTAProps {
 
 export const ProductsCTA: React.FC<ProductsCTAProps> = ({ onOpenQuote }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+  const ctaHeading = getSectionText('products', 'products_cta', 'heading', '');
+  const ctaDesc = getSectionText(
+    'products',
+    'products_cta',
+    'description',
+    'Get customized clothing for your organization, event or team with professional branding and bulk apparel solutions from TeesZone.'
+  );
+  const ctaLabel = getSectionText('products', 'products_cta', 'ctaLabel', 'Request a Bulk Apparel Quote');
+  const ctaImage = getSectionText('products', 'products_cta', 'image', '/assets/images/products/products-cta-tshirts.webp');
 
   return (
     <section
@@ -44,7 +55,7 @@ export const ProductsCTA: React.FC<ProductsCTAProps> = ({ onOpenQuote }) => {
               <div className="absolute inset-0 bg-white/15 rounded-full blur-3xl -z-10" />
 
               <motion.img
-                src="/assets/images/products/products-cta-tshirts.webp"
+                src={ctaImage}
                 alt="Folded premium custom polo T-shirts stack with Teeszone branding"
                 whileHover={shouldReduceMotion ? {} : { scale: 1.05, y: -4 }}
                 transition={{ duration: 0.4 }}
@@ -61,13 +72,16 @@ export const ProductsCTA: React.FC<ProductsCTAProps> = ({ onOpenQuote }) => {
             </span>
 
             <h2 className="text-3xl sm:text-4xl lg:text-[46px] xl:text-[52px] font-heading font-black text-white tracking-tight leading-[1.12]">
-              Looking for a Reliable <br className="hidden sm:inline" />
-              Custom Apparel Manufacturer?
+              {ctaHeading || (
+                <>
+                  Looking for a Reliable <br className="hidden sm:inline" />
+                  Custom Apparel Manufacturer?
+                </>
+              )}
             </h2>
 
             <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
-              Get customized clothing for your organization, event or team with professional
-              branding and bulk apparel solutions from TeesZone.
+              {ctaDesc}
             </p>
 
             <div className="pt-2">
@@ -75,7 +89,7 @@ export const ProductsCTA: React.FC<ProductsCTAProps> = ({ onOpenQuote }) => {
                 onClick={onOpenQuote}
                 className="group inline-flex items-center gap-3 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full bg-white hover:bg-warm-50 text-burgundy-700 hover:text-burgundy-900 font-heading font-bold text-base sm:text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
               >
-                <span>Request a Bulk Apparel Quote</span>
+                <span>{ctaLabel}</span>
                 <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
               </button>
             </div>

@@ -8,6 +8,7 @@ import {
   Shirt,
   Users,
 } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface ApplicationItem {
   id: string;

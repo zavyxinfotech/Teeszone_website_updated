@@ -7,7 +7,8 @@ import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const AboutPreview: React.FC = () => {
   const { getSection } = useCmsContent();
-  const cmsAbout = getSection('home', 'about_preview');
+  const cmsAbout = getSection<Record<string, string>>('home', 'about_preview');
+  const aboutEyebrow = cmsAbout.eyebrow || 'ABOUT TEESZONE';
   const aboutDesc = cmsAbout.description || '';
   const aboutCtaLabel = cmsAbout.ctaLabel || 'Our Company Story';
   const aboutCtaLink = cmsAbout.ctaLink || '/about';

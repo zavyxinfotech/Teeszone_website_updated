@@ -1,9 +1,25 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const GalleryHeroCinematic: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+  const eyebrow = getSectionText('gallery', 'gallery_hero', 'eyebrow', 'OUR PRODUCTION FACILITY');
+  const heading = getSectionText('gallery', 'gallery_hero', 'heading', '');
+  const description = getSectionText(
+    'gallery',
+    'gallery_hero',
+    'description',
+    'Explore our customised corporate polo T-shirts, corporate uniforms, branding techniques and bulk apparel projects tailored for businesses and institutions across India.'
+  );
+  const heroImage = getSectionText(
+    'gallery',
+    'gallery_hero',
+    'heroImage',
+    '/assets/images/gallery/gallery-hero-facility.webp'
+  );
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -61,7 +77,7 @@ export const GalleryHeroCinematic: React.FC = () => {
           className="absolute inset-0 w-full h-full pointer-events-none will-change-transform z-0 opacity-12 mix-blend-multiply"
         >
           <img
-            src="/assets/images/gallery/gallery-hero-facility.webp"
+            src={heroImage}
             alt="TeesZone Tiruppur Facility"
             className="w-full h-full object-cover object-center"
             loading="eager"
@@ -107,20 +123,23 @@ export const GalleryHeroCinematic: React.FC = () => {
         {/* Eyebrow Label matching Home Page */}
         <div>
           <span className="text-sm sm:text-base font-heading font-semibold uppercase tracking-wider text-burgundy-700 block mb-2 sm:mb-3">
-            OUR PRODUCTION FACILITY
+            {eyebrow}
           </span>
         </div>
 
         {/* Main Headline matching Home Page */}
         <h1 className="text-4xl sm:text-5xl lg:text-[56px] xl:text-[62px] font-heading font-bold text-charcoal-900 leading-[1.08] tracking-tight">
-          Our Production Facility &amp;{' '}
-          <span className="text-burgundy-700">Apparel Gallery</span>
+          {heading || (
+            <>
+              Our Production Facility &amp;{' '}
+              <span className="text-burgundy-700">Apparel Gallery</span>
+            </>
+          )}
         </h1>
 
         {/* Description matching Home Page */}
         <p className="mt-4 sm:mt-5 text-lg sm:text-xl lg:text-[20px] text-charcoal-700 max-w-2xl mx-auto leading-relaxed font-normal">
-          Explore our customised corporate polo T-shirts, corporate uniforms, branding techniques
-          and bulk apparel projects tailored for businesses and institutions across India.
+          {description}
         </p>
 
         {/* Quick Capabilities Bar - Refined Glassmorphism */}

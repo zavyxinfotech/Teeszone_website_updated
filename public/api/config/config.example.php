@@ -33,4 +33,12 @@ return [
         'session_idle_timeout' => 1800, // 30 minutes
         'session_max_lifetime' => 28800, // 8 hours
     ],
+    'aws' => [
+        'use_s3' => false, // Set to true on cPanel after entering real IAM key/secret
+        'region' => 'ap-southeast-2',
+        'bucket' => 'teeszone-website-images-2026',
+        'cloudfront_domain' => 'https://d1lymt5blgmc4h.cloudfront.net',
+        'key' => 'YOUR_IAM_ACCESS_KEY_ID',
+        'secret' => 'YOUR_IAM_SECRET_ACCESS_KEY',
+    ],
 ];

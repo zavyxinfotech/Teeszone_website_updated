@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { Link } from 'react-router-dom';
 import { companyContact } from '@/data/navigation';
 import { trackEvent } from '@/utils/analytics';
@@ -62,6 +63,18 @@ export const Footer: React.FC = () => {
   const [policyModal, setPolicyModal] = useState<'privacy' | 'terms' | null>(null);
   const [openQuickLinks, setOpenQuickLinks] = useState(false);
   const [openCategories, setOpenCategories] = useState(false);
+  const { getSectionText, getSetting } = useCmsContent();
+  const footerBio = getSectionText(
+    'navigation-footer',
+    'footer_main',
+    'bio',
+    'TeesZone is a custom apparel manufacturer in Tiruppur, specializing in customized T-shirts, corporate uniforms and bulk apparel solutions for businesses, institutions, events and brands across India.'
+  );
+  const footerGstin = getSectionText('navigation-footer', 'footer_main', 'gstin', getSetting('company_gstin', '33AAMCT4535C1ZI'));
+  const socialInstagram = getSectionText('navigation-footer', 'footer_main', 'instagram', getSetting('social_instagram', companyContact.socials.instagram));
+  const socialFacebook = getSectionText('navigation-footer', 'footer_main', 'facebook', getSetting('social_facebook', companyContact.socials.facebook));
+  const socialYoutube = getSectionText('navigation-footer', 'footer_main', 'youtube', getSetting('social_youtube', companyContact.socials.youtube));
+  const socialLinkedin = getSectionText('navigation-footer', 'footer_main', 'linkedin', getSetting('social_linkedin', companyContact.socials.linkedin));
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -128,18 +141,18 @@ export const Footer: React.FC = () => {
               />
             </Link>
             <p className="text-sm md:text-[15px] lg:text-base text-charcoal-600 font-normal leading-relaxed max-w-sm mx-auto md:mx-0">
-              TeesZone is a custom apparel manufacturer in Tiruppur, specializing in customized T-shirts, corporate uniforms and bulk apparel solutions for businesses, institutions, events and brands across India.
+              {footerBio}
             </p>
 
             {/* GSTIN Number */}
             <p className="text-xs md:text-sm font-mono font-semibold text-charcoal-700">
-              GSTIN: 33AAMCT4535C1ZI
+              GSTIN: {footerGstin}
             </p>
 
             {/* Social Icons: Exact original logo colors and adjusted compact sizes */}
             <div className="flex items-center justify-center md:justify-start gap-3 pt-1">
               <a
-                href={companyContact.socials.instagram}
+                href={socialInstagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition-transform p-1 inline-flex items-center justify-center"
@@ -148,7 +161,7 @@ export const Footer: React.FC = () => {
                 <InstagramIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </a>
               <a
-                href={companyContact.socials.facebook}
+                href={socialFacebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition-transform p-1 inline-flex items-center justify-center"
@@ -157,7 +170,7 @@ export const Footer: React.FC = () => {
                 <FacebookIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </a>
               <a
-                href={companyContact.socials.youtube}
+                href={socialYoutube}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition-transform p-1 inline-flex items-center justify-center"
@@ -166,7 +179,7 @@ export const Footer: React.FC = () => {
                 <YoutubeIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </a>
               <a
-                href={companyContact.socials.linkedin}
+                href={socialLinkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:scale-110 transition-transform p-1 inline-flex items-center justify-center"

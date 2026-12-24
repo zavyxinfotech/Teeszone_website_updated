@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Users, Layers, MapPin } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface StatItemProps {
   endVal: number;
@@ -127,11 +128,47 @@ const statsList = [
 ];
 
 export const AboutStatsSection: React.FC = () => {
+  const { getSection } = useCmsContent();
+  const cmsStats = getSection<Record<string, string>>('about', 'stats');
+  const activeStats = statsList.map((st) => {
+    if (st.id === 'clients') {
+      const raw = cmsStats.clientsCount || '400+';
+      const num = parseInt(raw, 10);
+      return {
+        ...st,
+        endVal: Number.isFinite(num) ? num : st.endVal,
+        suffix: raw.replace(/[0-9]/g, '') || st.suffix,
+        label: cmsStats.clientsLabel || st.label,
+      };
+    }
+    if (st.id === 'output') {
+      const raw = cmsStats.monthlyOutput || '100K+';
+      const num = parseInt(raw, 10);
+      return {
+        ...st,
+        endVal: Number.isFinite(num) ? num : st.endVal,
+        suffix: raw.replace(/[0-9]/g, '') || st.suffix,
+        label: cmsStats.monthlyOutputLabel || st.label,
+      };
+    }
+    if (st.id === 'wash-cycles') {
+      const raw = cmsStats.washCycles || '100+';
+      const num = parseInt(raw, 10);
+      return {
+        ...st,
+        endVal: Number.isFinite(num) ? num : st.endVal,
+        suffix: raw.replace(/[0-9]/g, '') || st.suffix,
+        label: cmsStats.washCyclesLabel || st.label,
+      };
+    }
+    return st;
+  });
+
   const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.2, once: false });
 
   // Infinite Marquee looping set for mobile view
-  const marqueeStats = [...statsList, ...statsList];
+  const marqueeStats = [...activeStats, ...activeStats];
 
   return (
     <section

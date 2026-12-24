@@ -16,7 +16,7 @@ export const contactConfig = {
     { display: '7550067723', href: 'tel:+917550067723' },
     { display: '7550067707', href: 'tel:+917550067707' },
   ] as PhoneContact[],
-  whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, ''),
+  whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '917550067721').replace(/\D/g, ''),
   whatsappPrefill:
     'Hello TeesZone team, we would like to discuss customised school uniform requirements for the 2027-28 academic year.',
   socialLinks: {

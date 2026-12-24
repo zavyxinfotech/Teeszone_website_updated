@@ -8,6 +8,7 @@ import {
   Globe,
   Lightbulb,
 } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface WhyChooseUsProps {
   theme?: 'light' | 'dark';
@@ -181,8 +182,32 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
   variant = 'default',
 }) => {
   const isHome = variant === 'home';
-  const getFeatureTitle = (item: FeatureItem) =>
-    isHome ? (homeFeatureTitleOverrides[item.id] ?? item.title) : item.title;
+  const { getSectionText, getSectionList } = useCmsContent();
+  const cmsEyebrow = getSectionText('home', 'why_choose', 'eyebrow', 'THE TEESZONE ADVANTAGE');
+  const cmsHeading = getSectionText('home', 'why_choose', 'heading', 'Why Businesses Choose TeesZone');
+  const cmsDescription = getSectionText(
+    'home',
+    'why_choose',
+    'description',
+    "Our focus is to understand every customer's unique apparel requirements and deliver customised garment solutions that reflect their identity, purpose and brand."
+  );
+  const cmsCenterImage = getSectionText(
+    'home',
+    'why_choose',
+    'centerImage',
+    '/assets/images/why-choose/question-man-center.webp'
+  );
+  const cmsFeatures = getSectionList<{ title: string; description: string }>(
+    'home',
+    'why_choose',
+    'features',
+    []
+  );
+  const getFeatureTitle = (item: FeatureItem) => {
+    const idx = allFeatures.findIndex((f) => f.id === item.id);
+    if (idx >= 0 && cmsFeatures[idx]?.title) return cmsFeatures[idx].title;
+    return isHome ? (homeFeatureTitleOverrides[item.id] ?? item.title) : item.title;
+  };
   // Mobile pinned scroll container
   const mobileContainerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: mobileScrollProgress } = useScroll({
@@ -235,18 +260,18 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
           <div className="inline-flex items-center justify-center gap-2 sm:gap-2.5 mb-2 mx-auto">
             <span className="w-5 sm:w-6 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
             <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-[#80011F]">
-              {isHome ? 'THE TEESZONE ADVANTAGE' : 'WHY CHOOSE'}
+              {isHome ? cmsEyebrow : 'WHY CHOOSE'}
             </span>
             <span className="w-5 sm:w-6 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
           </div>
 
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-black tracking-tight text-[#80011F] leading-tight my-2 select-none">
-            {isHome ? 'Why Businesses Choose TeesZone' : 'TEESZONE?'}
+            {isHome ? cmsHeading : 'TEESZONE?'}
           </h2>
 
           {isHome ? (
             <p className="text-sm sm:text-base font-heading font-normal text-charcoal-600 mt-2 max-w-2xl mx-auto leading-relaxed">
-              Our focus is to understand every customer&apos;s unique apparel requirements and deliver customised garment solutions that reflect their identity, purpose and brand.
+              {cmsDescription}
             </p>
           ) : (
             <p className="text-xs sm:text-sm font-heading font-extrabold tracking-wider text-[#1B2A4A] mt-1">
@@ -369,7 +394,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut' }}
               className="relative w-full h-full flex items-center justify-center"
             >
-              <img loading="lazy" decoding="async" src="/assets/images/why-choose/question-man-center.webp"
+              <img loading="lazy" decoding="async" src={cmsCenterImage}
                 alt="Why Choose TeesZone"
                 className="w-full h-full object-contain filter drop-shadow-[0_14px_28px_rgba(20,0,5,0.18)]"
               />
@@ -456,7 +481,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               }}
               className="relative w-full h-[170px] min-[375px]:h-[195px] sm:h-[235px] flex items-center justify-center pointer-events-none select-none z-10 shrink-0 origin-center"
             >
-              <img loading="lazy" decoding="async" src="/assets/images/why-choose/question-man-center.webp"
+              <img loading="lazy" decoding="async" src={cmsCenterImage}
                 alt="Why Choose TeesZone"
                 className="h-full w-auto object-contain filter drop-shadow-[0_14px_28px_rgba(20,0,5,0.22)]"
               />

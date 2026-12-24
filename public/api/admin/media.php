@@ -7,14 +7,41 @@ require_once __DIR__ . '/../lib/http.php';
 require_once __DIR__ . '/../lib/rbac.php';
 require_once __DIR__ . '/../lib/audit.php';
 require_once __DIR__ . '/../lib/bootstrapV2.php';
+require_once __DIR__ . '/../lib/imageWebp.php';
+require_once __DIR__ . '/../lib/s3Client.php';
 
 $config = getAppConfig();
 applyCorsHeaders($config['security']['allowed_origins']);
 requireMethod(['GET', 'POST']);
 
+function deleteStoredMediaObject(string $url, array $awsConfig): void
+{
+    if ($url === '') {
+        return;
+    }
+
+    if (str_starts_with($url, '/uploads/media/')) {
+        $full = dirname(__DIR__, 2) . $url;
+        if (is_file($full)) {
+            @unlink($full);
+        }
+        return;
+    }
+
+    $cloudfrontDomain = (string) ($awsConfig['cloudfront_domain'] ?? '');
+    $s3Key = s3KeyFromCloudFrontUrl($url, $cloudfrontDomain);
+    if ($s3Key !== null && !empty($awsConfig['key']) && !empty($awsConfig['secret'])) {
+        $del = s3DeleteObject($awsConfig, $s3Key);
+        if (!$del['success']) {
+            error_log('[TeesZone S3 Delete Warning] ' . ($del['error'] ?? 'Unknown error'));
+        }
+    }
+}
+
 try {
     $pdo = getDbConnection();
     ensureV2Schema($pdo);
+    $awsConfig = $config['aws'] ?? [];
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         requirePermission('media.view');
@@ -64,15 +91,15 @@ try {
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mime = $finfo->file($file['tmp_name']) ?: '';
-        $extMap = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-            'image/gif' => 'gif',
-            'image/svg+xml' => 'svg',
-            'image/x-icon' => 'ico',
+        $allowedMimes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+            'image/svg+xml',
+            'image/x-icon',
         ];
-        if (!isset($extMap[$mime])) {
+        if (!in_array($mime, $allowedMimes, true)) {
             sendJson(422, ['success' => false, 'message' => 'Unsupported image type. Allowed: JPG, PNG, WebP, GIF, SVG, ICO.']);
         }
 
@@ -82,59 +109,117 @@ try {
         $variant = cleanText($_POST['variant'] ?? 'desktop', 20);
         $replaceId = (int) ($_POST['replaceId'] ?? 0);
 
-        $uploadDir = dirname(__DIR__, 2) . '/uploads/media/' . $folder;
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
-            sendJson(500, ['success' => false, 'message' => 'Unable to create upload directory.']);
-        }
-
-        $filename = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $extMap[$mime];
-        $destPath = $uploadDir . '/' . $filename;
-        if (!move_uploaded_file($file['tmp_name'], $destPath)) {
-            sendJson(500, ['success' => false, 'message' => 'Failed to save uploaded image.']);
-        }
-
-        $publicUrl = '/uploads/media/' . $folder . '/' . $filename;
-        $dims = @getimagesize($destPath);
-        $width = is_array($dims) ? (int) $dims[0] : null;
-        $height = is_array($dims) ? (int) $dims[1] : null;
-
+        $col = $variant === 'mobile' ? 'mobile_file_path' : 'file_path';
+        $oldPath = '';
         if ($replaceId > 0) {
-            $col = $variant === 'mobile' ? 'mobile_file_path' : 'file_path';
-            $pdo->prepare("UPDATE media_assets SET $col = :url, alt_text = :alt, width = COALESCE(:w, width), height = COALESCE(:h, height), file_size = :sz, mime_type = :mt WHERE id = :id")
-                ->execute([
-                    ':url' => $publicUrl,
-                    ':alt' => $altText,
-                    ':w' => $width,
-                    ':h' => $height,
-                    ':sz' => (int) $file['size'],
-                    ':mt' => $mime,
-                    ':id' => $replaceId,
-                ]);
-            logAdminAction($pdo, $admin, 'media_replace', 'media_asset', (string) $replaceId, ['variant' => $variant]);
-            sendJson(200, ['success' => true, 'message' => 'Image replaced.', 'url' => $publicUrl]);
+            $oldStmt = $pdo->prepare("SELECT id, $col FROM media_assets WHERE id = :id LIMIT 1");
+            $oldStmt->execute([':id' => $replaceId]);
+            $existingRow = $oldStmt->fetch();
+            if (!$existingRow) {
+                sendJson(404, ['success' => false, 'message' => 'Target media asset not found for replacement.']);
+            }
+            $oldPath = (string) ($existingRow[$col] ?? '');
         }
 
-        $stmt = $pdo->prepare(
-            'INSERT INTO media_assets (folder, title, file_path, alt_text, width, height, file_size, mime_type, uploaded_by)
-             VALUES (:folder, :title, :path, :alt, :w, :h, :sz, :mt, :uid)'
-        );
-        $stmt->execute([
-            ':folder' => $folder,
-            ':title' => $title,
-            ':path' => $publicUrl,
-            ':alt' => $altText,
-            ':w' => $width,
-            ':h' => $height,
-            ':sz' => (int) $file['size'],
-            ':mt' => $mime,
-            ':uid' => $admin['id'],
-        ]);
-        $newId = (int) $pdo->lastInsertId();
-        logAdminAction($pdo, $admin, 'media_upload', 'media_asset', (string) $newId, ['path' => $publicUrl]);
-        sendJson(201, ['success' => true, 'message' => 'Image uploaded.', 'id' => $newId, 'url' => $publicUrl]);
+        try {
+            $processed = processUploadedImageForStorage($file['tmp_name'], $mime, 86);
+        } catch (InvalidArgumentException $imgErr) {
+            sendJson(422, ['success' => false, 'message' => $imgErr->getMessage()]);
+        }
+
+        $filename = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $processed['ext'];
+
+        $useS3 = !empty($awsConfig['use_s3'])
+            && trim((string) ($awsConfig['key'] ?? '')) !== ''
+            && trim((string) ($awsConfig['secret'] ?? '')) !== '';
+
+        $uploadedS3Key = null;
+        $localDestPath = null;
+
+        if ($useS3) {
+            $uploadedS3Key = 'uploads/' . $folder . '/' . $filename;
+            $uploadRes = s3PutObject($awsConfig, $uploadedS3Key, $processed['data'], $processed['mime']);
+            if (!$uploadRes['success']) {
+                error_log('[TeesZone S3 Upload Error] ' . ($uploadRes['error'] ?? 'Unknown S3 error'));
+                sendJson(502, [
+                    'success' => false,
+                    'message' => 'Failed to upload image to cloud storage. Please try again.',
+                ]);
+            }
+            $cloudfrontDomain = rtrim((string) ($awsConfig['cloudfront_domain'] ?? ''), '/');
+            $publicUrl = $cloudfrontDomain . '/' . $uploadedS3Key;
+        } else {
+            $uploadDir = dirname(__DIR__, 2) . '/uploads/media/' . $folder;
+            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+                sendJson(500, ['success' => false, 'message' => 'Unable to create upload directory.']);
+            }
+            $localDestPath = $uploadDir . '/' . $filename;
+            if (file_put_contents($localDestPath, $processed['data']) === false) {
+                sendJson(500, ['success' => false, 'message' => 'Failed to save uploaded image.']);
+            }
+            $publicUrl = '/uploads/media/' . $folder . '/' . $filename;
+        }
+
+        $width = $processed['width'];
+        $height = $processed['height'];
+        $storedSize = $processed['size'];
+        $storedMime = $processed['mime'];
+
+        try {
+            if ($replaceId > 0) {
+                $pdo->prepare("UPDATE media_assets SET $col = :url, alt_text = :alt, width = COALESCE(:w, width), height = COALESCE(:h, height), file_size = :sz, mime_type = :mt WHERE id = :id")
+                    ->execute([
+                        ':url' => $publicUrl,
+                        ':alt' => $altText,
+                        ':w' => $width,
+                        ':h' => $height,
+                        ':sz' => $storedSize,
+                        ':mt' => $storedMime,
+                        ':id' => $replaceId,
+                    ]);
+
+                // Delete old replaced asset only after new upload and DB update both succeeded
+                if ($oldPath !== '' && $oldPath !== $publicUrl) {
+                    deleteStoredMediaObject($oldPath, $awsConfig);
+                }
+
+                logAdminAction($pdo, $admin, 'media_replace', 'media_asset', (string) $replaceId, ['variant' => $variant, 'storage' => $useS3 ? 's3' : 'local']);
+                sendJson(200, ['success' => true, 'message' => 'Image replaced.', 'url' => $publicUrl]);
+            }
+
+            $stmt = $pdo->prepare(
+                'INSERT INTO media_assets (folder, title, file_path, alt_text, width, height, file_size, mime_type, uploaded_by)
+                 VALUES (:folder, :title, :path, :alt, :w, :h, :sz, :mt, :uid)'
+            );
+            $stmt->execute([
+                ':folder' => $folder,
+                ':title' => $title,
+                ':path' => $publicUrl,
+                ':alt' => $altText,
+                ':w' => $width,
+                ':h' => $height,
+                ':sz' => $storedSize,
+                ':mt' => $storedMime,
+                ':uid' => $admin['id'],
+            ]);
+            $newId = (int) $pdo->lastInsertId();
+            logAdminAction($pdo, $admin, 'media_upload', 'media_asset', (string) $newId, ['path' => $publicUrl, 'storage' => $useS3 ? 's3' : 'local']);
+            sendJson(201, ['success' => true, 'message' => 'Image uploaded.', 'id' => $newId, 'url' => $publicUrl]);
+        } catch (Throwable $dbErr) {
+            // Roll back newly uploaded object if DB persistence failed
+            if ($uploadedS3Key !== null) {
+                $rollback = s3DeleteObject($awsConfig, $uploadedS3Key);
+                if (!$rollback['success']) {
+                    error_log('[TeesZone S3 Rollback Warning] Failed to delete orphaned key ' . $uploadedS3Key . ': ' . ($rollback['error'] ?? 'Unknown error'));
+                }
+            } elseif ($localDestPath !== null && is_file($localDestPath)) {
+                @unlink($localDestPath);
+            }
+            throw $dbErr;
+        }
     }
 
-    // JSON POST actions (update metadata, register existing asset, delete)
+    // JSON POST actions (update metadata, delete)
     $input = readJsonInput();
     $action = cleanText($input['action'] ?? '', 30);
 
@@ -153,19 +238,63 @@ try {
     if ($action === 'delete') {
         $admin = requirePermission('media.manage');
         $id = (int) ($input['id'] ?? 0);
+        $force = !empty($input['force']);
         $stmt = $pdo->prepare('SELECT file_path, mobile_file_path FROM media_assets WHERE id = :id LIMIT 1');
         $stmt->execute([':id' => $id]);
         $asset = $stmt->fetch();
         if (!$asset) {
             sendJson(404, ['success' => false, 'message' => 'Media asset not found.']);
         }
+
+        if (!$force) {
+            $references = [];
+            foreach (array_filter([$asset['file_path'] ?? '', $asset['mobile_file_path'] ?? '']) as $targetUrl) {
+                $like = '%' . addcslashes((string) $targetUrl, '%_\\') . '%';
+
+                $cmsRef = $pdo->prepare('SELECT page_key, section_key FROM cms_sections WHERE content_json LIKE :u1 OR draft_json LIKE :u2 LIMIT 5');
+                $cmsRef->execute([':u1' => $like, ':u2' => $like]);
+                foreach ($cmsRef->fetchAll() as $r) {
+                    $references[] = 'CMS: ' . $r['page_key'] . ' / ' . $r['section_key'];
+                }
+
+                $prodRef = $pdo->prepare('SELECT name FROM products WHERE image LIKE :u1 OR images_json LIKE :u2 LIMIT 5');
+                $prodRef->execute([':u1' => $like, ':u2' => $like]);
+                foreach ($prodRef->fetchAll() as $r) {
+                    $references[] = 'Product: ' . $r['name'];
+                }
+
+                $galRef = $pdo->prepare('SELECT title FROM gallery_items WHERE image_url LIKE :u1 LIMIT 5');
+                $galRef->execute([':u1' => $like]);
+                foreach ($galRef->fetchAll() as $r) {
+                    $references[] = 'Gallery: ' . $r['title'];
+                }
+
+                $revRef = $pdo->prepare('SELECT client_name FROM client_reviews WHERE avatar_url LIKE :u1 LIMIT 5');
+                $revRef->execute([':u1' => $like]);
+                foreach ($revRef->fetchAll() as $r) {
+                    $references[] = 'Review: ' . $r['client_name'];
+                }
+
+                $setRef = $pdo->prepare('SELECT setting_key FROM site_settings WHERE setting_value LIKE :u1 LIMIT 5');
+                $setRef->execute([':u1' => $like]);
+                foreach ($setRef->fetchAll() as $r) {
+                    $references[] = 'Setting: ' . $r['setting_key'];
+                }
+            }
+            $references = array_values(array_unique($references));
+            if (count($references) > 0) {
+                sendJson(409, [
+                    'success' => false,
+                    'message' => 'This image is currently used in: ' . implode(', ', $references) . '. Replace those references before deleting.',
+                    'references' => $references,
+                ]);
+            }
+        }
+
         $pdo->prepare('DELETE FROM media_assets WHERE id = :id')->execute([':id' => $id]);
         foreach ([$asset['file_path'], $asset['mobile_file_path']] as $relPath) {
-            if ($relPath && str_starts_with($relPath, '/uploads/media/')) {
-                $full = dirname(__DIR__, 2) . $relPath;
-                if (is_file($full)) {
-                    @unlink($full);
-                }
+            if ($relPath) {
+                deleteStoredMediaObject((string) $relPath, $awsConfig);
             }
         }
         logAdminAction($pdo, $admin, 'media_delete', 'media_asset', (string) $id);

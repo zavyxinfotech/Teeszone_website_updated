@@ -87,13 +87,15 @@ try {
         $org = cleanText($input['organization'] ?? '', 200);
         $rating = min(5, max(1, (int) ($input['rating'] ?? 5)));
         $reviewText = cleanText($input['reviewText'] ?? '', 2000);
+        $avatarUrl = cleanText($input['avatarUrl'] ?? '', 500);
+        $sortOrder = (int) ($input['sortOrder'] ?? 0);
         $isEnabled = isset($input['isEnabled']) ? ($input['isEnabled'] ? 1 : 0) : 1;
         if ($id > 0) {
-            $pdo->prepare('UPDATE client_reviews SET client_name=:cn, organization=:org, rating=:rt, review_text=:rt2, is_enabled=:en WHERE id=:id')
-                ->execute([':cn' => $clientName, ':org' => $org, ':rt' => $rating, ':rt2' => $reviewText, ':en' => $isEnabled, ':id' => $id]);
+            $pdo->prepare('UPDATE client_reviews SET client_name=:cn, organization=:org, rating=:rt, review_text=:rt2, avatar_url=:av, sort_order=:so, is_enabled=:en WHERE id=:id')
+                ->execute([':cn' => $clientName, ':org' => $org, ':rt' => $rating, ':rt2' => $reviewText, ':av' => $avatarUrl, ':so' => $sortOrder, ':en' => $isEnabled, ':id' => $id]);
         } else {
-            $pdo->prepare('INSERT INTO client_reviews (client_name, organization, rating, review_text, is_enabled) VALUES (:cn, :org, :rt, :rt2, :en)')
-                ->execute([':cn' => $clientName, ':org' => $org, ':rt' => $rating, ':rt2' => $reviewText, ':en' => $isEnabled]);
+            $pdo->prepare('INSERT INTO client_reviews (client_name, organization, rating, review_text, avatar_url, sort_order, is_enabled) VALUES (:cn, :org, :rt, :rt2, :av, :so, :en)')
+                ->execute([':cn' => $clientName, ':org' => $org, ':rt' => $rating, ':rt2' => $reviewText, ':av' => $avatarUrl, ':so' => $sortOrder, ':en' => $isEnabled]);
         }
         sendJson(200, ['success' => true, 'message' => 'Client review saved.']);
     }

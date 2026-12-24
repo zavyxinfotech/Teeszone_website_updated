@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePageSEO } from '@/hooks/usePageSEO';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { useQuoteModal } from '@/app/providers';
 import { ProductsHero } from './components/ProductsHero';
 import { ProductAdvantages } from './components/ProductAdvantages';
@@ -11,8 +12,12 @@ interface ProductsProps {
   onOpenQuote?: (productName?: string) => void;
 }
 
+const DEFAULT_PRODUCTS_ORDER = ['products_hero', 'advantages', 'product_grid', 'products_cta'];
+
 export const Products: React.FC<ProductsProps> = ({ onOpenQuote }) => {
+  const { isSectionEnabled, getSectionOrder } = useCmsContent();
   usePageSEO({
+    pageKey: 'products',
     title: 'Custom Apparel Products | Polo, Uniforms & Blank Tees | TeesZone',
     description:
       'Explore TeesZone apparel solutions including corporate polos, uniforms, blank apparel, event T-shirts and sportswear. Enquire for bulk orders.',
@@ -40,22 +45,28 @@ export const Products: React.FC<ProductsProps> = ({ onOpenQuote }) => {
     }
   };
 
+  const ordered = getSectionOrder('products', DEFAULT_PRODUCTS_ORDER);
+
   return (
     <div className="flex flex-col min-h-screen bg-[#FAF6F4] text-[#211D20] selection:bg-[#80011F] selection:text-white">
-      {/* 1. Hero Section: Cinematic 3D Floating Apparel Showcase on Pedestal */}
-      <ProductsHero onExploreClick={() => {
-        const el = document.getElementById('our-products');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }} />
-
-      {/* 2. Key Advantages Horizontal Feature Strip */}
-      <ProductAdvantages />
-
-      {/* 3. Our Products: 5 Premium Fashion Category Cards with Models */}
-      <ProductGrid onRequestQuote={handleOpenQuote} />
-
-      {/* 4. Final CTA Section: Flowing Burgundy Banner with Folded Tees Stack */}
-      <ProductsCTA onOpenQuote={() => handleOpenQuote()} />
+      {ordered.map((key) => {
+        if (!isSectionEnabled('products', key)) return null;
+        if (key === 'products_hero') {
+          return (
+            <ProductsHero
+              key={key}
+              onExploreClick={() => {
+                const el = document.getElementById('our-products');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
+          );
+        }
+        if (key === 'advantages') return <ProductAdvantages key={key} />;
+        if (key === 'product_grid') return <ProductGrid key={key} onRequestQuote={handleOpenQuote} />;
+        if (key === 'products_cta') return <ProductsCTA key={key} onOpenQuote={() => handleOpenQuote()} />;
+        return null;
+      })}
     </div>
   );
 };

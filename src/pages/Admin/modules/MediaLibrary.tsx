@@ -79,10 +79,14 @@ export const MediaLibrary: React.FC = () => {
 
   const handleDelete = async (asset: MediaAssetRecord) => {
     if (!window.confirm(`Delete "${asset.title}"?`)) return;
-    await deleteMediaAsset(asset.id);
-    setMessage('Image deleted.');
-    if (selected?.id === asset.id) setSelected(null);
-    await load();
+    try {
+      await deleteMediaAsset(asset.id);
+      setMessage('Image deleted.');
+      if (selected?.id === asset.id) setSelected(null);
+      await load();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Unable to delete image.');
+    }
   };
 
   return (

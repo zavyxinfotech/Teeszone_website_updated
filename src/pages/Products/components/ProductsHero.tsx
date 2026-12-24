@@ -1,12 +1,23 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Play, Pause } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface ProductsHeroProps {
   onExploreClick?: () => void;
 }
 
 export const ProductsHero: React.FC<ProductsHeroProps> = ({ onExploreClick }) => {
+  const { getSectionText } = useCmsContent();
+  const cmsEyebrow = getSectionText('products', 'products_hero', 'eyebrow', 'CUSTOM APPAREL COLLECTION');
+  const cmsHeading = getSectionText('products', 'products_hero', 'heading', '');
+  const cmsDesc = getSectionText(
+    'products',
+    'products_hero',
+    'description',
+    'Explore custom T-shirts, corporate uniforms, hoodies and branded apparel for businesses, institutions, events and teams. Personalize your apparel with professional printing and embroidery.'
+  );
+  const cmsVideo = getSectionText('products', 'products_hero', 'videoUrl', '/assets/videos/products-hero-bg.mp4');
   const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -139,7 +150,7 @@ export const ProductsHero: React.FC<ProductsHeroProps> = ({ onExploreClick }) =>
         {/* Hero Section Background Video in Clear Quality (Responsive in Desktop & Mobile) */}
         <video
           ref={videoRef}
-          src="/assets/videos/products-hero-bg.mp4"
+          src={cmsVideo}
           autoPlay
           loop
           muted
@@ -196,21 +207,25 @@ export const ProductsHero: React.FC<ProductsHeroProps> = ({ onExploreClick }) =>
             {/* Eyebrow Tag matching Home Page */}
             <div>
               <span className="text-sm sm:text-base font-heading font-semibold uppercase tracking-wider text-burgundy-700 block">
-                CUSTOM APPAREL COLLECTION
+                {cmsEyebrow}
               </span>
             </div>
 
             {/* Main Headline matching Home Page */}
             <h1 className="text-4xl sm:text-5xl lg:text-[56px] xl:text-[62px] font-heading font-bold text-charcoal-900 leading-[1.08] tracking-tight">
-              Custom Apparel Manufacturing <br />
-              <span className="text-burgundy-700">for Every Business</span>
+              {cmsHeading ? (
+                cmsHeading
+              ) : (
+                <>
+                  Custom Apparel Manufacturing <br />
+                  <span className="text-burgundy-700">for Every Business</span>
+                </>
+              )}
             </h1>
 
             {/* Subtitle Description matching Home Page */}
             <p className="text-lg sm:text-xl lg:text-[20px] text-charcoal-700 leading-relaxed max-w-xl font-normal">
-              Explore custom T-shirts, corporate uniforms, hoodies and branded apparel for
-              businesses, institutions, events and teams. Personalize your apparel with
-              professional printing and embroidery.
+              {cmsDesc}
             </p>
 
             {/* CTA Button matching Home Page */}

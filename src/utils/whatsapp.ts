@@ -1,4 +1,4 @@
-export const QUOTE_WHATSAPP_NUMBER = '917550067704';
+export const QUOTE_WHATSAPP_NUMBER = '917550067721';
 
 export interface QuoteWhatsappPayload {
   sourceLabel: string;
@@ -14,9 +14,12 @@ export interface QuoteWhatsappPayload {
 }
 
 /**
- * Builds a structured WhatsApp prefill URL targeting +91 75500 67704.
+ * Builds a structured WhatsApp prefill URL targeting +91 75500 67721.
  */
-export function buildQuoteWhatsappUrl(payload: QuoteWhatsappPayload): string {
+export function buildQuoteWhatsappUrl(
+  payload: QuoteWhatsappPayload,
+  targetNumber: string = QUOTE_WHATSAPP_NUMBER
+): string {
   const lines = [
     `*${payload.sourceLabel}*`,
     `Name: ${payload.name.trim()}`,
@@ -43,7 +46,7 @@ export function buildQuoteWhatsappUrl(payload: QuoteWhatsappPayload): string {
     lines.push(`Page: ${payload.sourcePage.trim()}`);
   }
 
-  return `https://wa.me/${QUOTE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return `https://wa.me/${targetNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 /**

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles, Layers, Palette, Truck } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 const ADVANTAGES = [
   { icon: Sparkles, title: 'Quality Apparel & Fabric' },
@@ -11,6 +12,12 @@ const ADVANTAGES = [
 
 export const ProductAdvantages: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionList } = useCmsContent();
+  const cmsItems = getSectionList<{ title: string }>('products', 'advantages', 'items', []);
+  const items = ADVANTAGES.map((adv, idx) => ({
+    ...adv,
+    title: cmsItems[idx]?.title || adv.title,
+  }));
 
   return (
     <div className="relative mt-3 lg:-mt-8 z-20 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,7 +31,7 @@ export const ProductAdvantages: React.FC = () => {
         {/* Mobile: Continuous single-row auto-scroll without card border or background */}
         <div className="lg:hidden w-full overflow-hidden flex [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
           <div className="animate-clients-ltr-mobile items-center shrink-0" style={{ animationDuration: '28s' }}>
-            {[...ADVANTAGES, ...ADVANTAGES].map((item, index) => {
+            {[...items, ...items].map((item, index) => {
               const Icon = item.icon;
               return (
                 <div key={`mob-adv-${item.title}-${index}`} className="pr-8 shrink-0">
@@ -42,7 +49,7 @@ export const ProductAdvantages: React.FC = () => {
 
         {/* Desktop: Preserved 4-column horizontal layout */}
         <div className="hidden lg:flex lg:items-center lg:justify-between gap-6">
-          {ADVANTAGES.map((item, index) => {
+          {items.map((item, index) => {
             const Icon = item.icon;
             return (
               <React.Fragment key={item.title}>
@@ -53,7 +60,7 @@ export const ProductAdvantages: React.FC = () => {
                   </h2>
                 </div>
 
-                {index < ADVANTAGES.length - 1 && (
+                {index < items.length - 1 && (
                   <div className="w-[1px] h-7 bg-[#80011F]/15 shrink-0" />
                 )}
               </React.Fragment>

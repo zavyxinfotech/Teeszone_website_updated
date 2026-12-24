@@ -6,6 +6,7 @@ import { MobileMenu } from './MobileMenu';
 import { ChevronDown, Menu } from 'lucide-react';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 import { prefetchRouteResources } from '@/utils/mediaPreload';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface NavbarProps {
   onOpenQuote?: () => void;
@@ -22,6 +23,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isScrolled } = useScrollProgress();
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+  const logoImage = getSectionText('navigation-footer', 'navbar', 'logoImage', '/assets/logo/teeszone-logo.webp');
+  const navLabelMap: Record<string, string> = {
+    '/': getSectionText('navigation-footer', 'navbar', 'homeLabel', 'Home'),
+    '/about': getSectionText('navigation-footer', 'navbar', 'aboutLabel', 'About'),
+    '/products': getSectionText('navigation-footer', 'navbar', 'productsLabel', 'Products'),
+    '/gallery': getSectionText('navigation-footer', 'navbar', 'galleryLabel', 'Gallery'),
+    '/contact': getSectionText('navigation-footer', 'navbar', 'contactLabel', 'Contact'),
+  };
 
   return (
     <>
@@ -36,7 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center justify-between">
             {/* Brand Logo - Larger on Desktop only */}
             <Link to="/" className="flex items-center group shrink-0" aria-label="TeesZone Home">
-              <img loading="eager" decoding="async" src="/assets/logo/teeszone-logo.webp"
+              <img loading="eager" decoding="async" src={logoImage}
                 alt="TeesZone - elevate your style with custom tees"
                 className="h-9 xs:h-10 sm:h-11 md:h-12 lg:h-[58px] xl:h-[62px] w-auto object-contain transition-transform duration-300 group-hover:scale-102"
               />
@@ -62,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     {({ isActive }) => (
                       <>
-                        <span>{item.label}</span>
+                        <span>{navLabelMap[item.path] || item.label}</span>
                         {isProducts && (
                           <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
                         )}

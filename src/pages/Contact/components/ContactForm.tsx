@@ -2,7 +2,9 @@ import React, { useState, useRef } from 'react';
 import { Button } from '@/components/common/Button';
 import { CheckCircle2, AlertCircle, MessageCircle, RefreshCw } from 'lucide-react';
 import { trackEvent } from '@/utils/analytics';
-import { QUOTE_WHATSAPP_NUMBER, buildQuoteWhatsappUrl } from '@/utils/whatsapp';
+import { buildQuoteWhatsappUrl } from '@/utils/whatsapp';
+
+const CONTACT_WHATSAPP_NUMBER = '917550067704';
 import { submitUnifiedEnquiry } from '@/services/unifiedEnquiryService';
 
 interface ContactFormProps {
@@ -104,18 +106,21 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     setSubmitError(null);
 
     const sourcePage = typeof window !== 'undefined' ? window.location.pathname : '/contact';
-    const whatsappUrl = buildQuoteWhatsappUrl({
-      sourceLabel: 'Corporate Apparel Enquiry - TeesZone',
-      name: formData.name,
-      phone: formData.phone,
-      email: formData.email,
-      company: formData.company,
-      preferredContact: formData.preferredContact,
-      requirementType: formData.requirementType,
-      quantity: `${formData.quantity.trim()} pcs`,
-      notes: formData.message,
-      sourcePage,
-    });
+    const whatsappUrl = buildQuoteWhatsappUrl(
+      {
+        sourceLabel: 'Corporate Apparel Enquiry - TeesZone',
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        company: formData.company,
+        preferredContact: formData.preferredContact,
+        requirementType: formData.requirementType,
+        quantity: `${formData.quantity.trim()} pcs`,
+        notes: formData.message,
+        sourcePage,
+      },
+      CONTACT_WHATSAPP_NUMBER
+    );
 
     try {
       const res = await submitUnifiedEnquiry({
@@ -153,7 +158,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     void submitEnquiry();
   };
 
-  const whatsappPrefillUrl = `https://wa.me/${QUOTE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  const whatsappPrefillUrl = `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent(
     `Hi TeesZone, I would like a quote for ${formData.requirementType}${
       formData.quantity ? ` (Approx. Qty: ${formData.quantity})` : ''
     }.${formData.company ? ` Company: ${formData.company}.` : ''} ${formData.message}`.trim()

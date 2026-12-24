@@ -8,6 +8,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { CLIENT_REVIEWS_DATA, ClientReviewItem } from '@/data/clientReviewsData';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface ClientReviews3DGalleryProps {
   onOpenQuote?: () => void;
@@ -49,8 +50,32 @@ const FiveStarRating = () => (
 );
 
 export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () => {
+  const { getSectionText, reviews: cmsReviews, gallery: cmsGallery } = useCmsContent();
+  const eyebrow = getSectionText('gallery', 'reviews_section', 'eyebrow', 'VERIFIED CLIENT EXPERIENCES');
   const [selectedReview, setSelectedReview] = useState<ClientReviewItem | null>(null);
   const [showAllReviews, setShowAllReviews] = useState<boolean>(false);
+
+  const dynamicGalleryReviews: ClientReviewItem[] = [
+    ...cmsGallery.map((g, i) => ({
+      id: 10000 + g.id,
+      clientName: g.title,
+      category: g.category_slug || 'Apparel Showcase',
+      image: g.image_url,
+      imagePng: g.image_url,
+      rating: 5,
+      featured: i === 0,
+    })),
+    ...cmsReviews.map((r, i) => ({
+      id: 20000 + r.id,
+      clientName: r.client_name,
+      category: r.organization || 'Verified Client',
+      image: r.avatar_url || CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.image || '/assets/images/logo/teeszone-logo.webp',
+      imagePng: r.avatar_url || CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.imagePng || '/assets/images/logo/teeszone-logo.webp',
+      rating: r.rating || 5,
+    })),
+  ];
+
+  const reviewsList = dynamicGalleryReviews.length > 0 ? [...dynamicGalleryReviews, ...CLIENT_REVIEWS_DATA] : CLIENT_REVIEWS_DATA;
 
   return (
     <section
@@ -86,7 +111,7 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
       {/* 1. TOP HEADER matching Reference Hierarchy */}
       <div className="relative z-20 text-center max-w-4xl mx-auto px-4 sm:px-6 pt-2 mb-10 sm:mb-12">
         <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-burgundy-700 mb-1.5 block">
-          VERIFIED CLIENT EXPERIENCES
+          {eyebrow}
         </span>
         <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[48px] font-heading font-black text-charcoal-900 tracking-tight leading-[1.12]">
           Trusted by Businesses Across India for{' '}

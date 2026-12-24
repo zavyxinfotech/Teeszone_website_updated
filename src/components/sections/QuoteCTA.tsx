@@ -4,6 +4,7 @@ import { RevealAnimation } from '@/components/common/RevealAnimation';
 import { CountUpNumber } from '@/components/common/CountUpNumber';
 import { ExternalLink } from 'lucide-react';
 import { Cinematic3DReviews } from './Cinematic3DReviews';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface QuoteCTAProps {
   title?: string;
@@ -49,6 +50,11 @@ const StarRating = () => (
 export const QuoteCTA: React.FC<QuoteCTAProps> = ({ variant, onOpenQuote }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const isHome = variant === 'home';
+  const { getSectionText } = useCmsContent();
+  const cmsPageKey = isHome ? 'home' : 'about';
+  const cmsSectionKey = isHome ? 'reviews_cta' : 'bottom_cta';
+  const cmsHeading = getSectionText(cmsPageKey, cmsSectionKey, 'heading', '');
+  const cmsDesc = getSectionText(cmsPageKey, cmsSectionKey, 'description', '');
 
   return (
     <section
@@ -117,7 +123,9 @@ export const QuoteCTA: React.FC<QuoteCTAProps> = ({ variant, onOpenQuote }) => {
                 id="customer-reviews-heading"
                 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold tracking-tight text-white leading-tight"
               >
-                {isHome ? (
+                {cmsHeading ? (
+                  cmsHeading
+                ) : isHome ? (
                   <>
                     Brands Trust Us. <br />
                     Their Experiences Speak.
@@ -129,9 +137,11 @@ export const QuoteCTA: React.FC<QuoteCTAProps> = ({ variant, onOpenQuote }) => {
 
               {/* Concise Single-Point Semantic Description: Hidden on mobile as requested */}
               <p className="hidden md:block mt-4 sm:mt-5 text-base sm:text-lg md:text-xl text-burgundy-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
-                {isHome
-                  ? 'Every order represents a brand, a team and a vision. Discover how businesses, institutions and organizations choose TeesZone for customized apparel, quality-focused manufacturing and dependable service.'
-                  : "From premium corporate uniforms to high-volume event merchandise, discover how 500+ businesses and teams bring their apparel vision to life with TeesZone's trusted quality, custom finishes, and reliable on-time delivery."}
+                {cmsDesc
+                  ? cmsDesc
+                  : isHome
+                    ? 'Every order represents a brand, a team and a vision. Discover how businesses, institutions and organizations choose TeesZone for customized apparel, quality-focused manufacturing and dependable service.'
+                    : "From premium corporate uniforms to high-volume event merchandise, discover how 500+ businesses and teams bring their apparel vision to life with TeesZone's trusted quality, custom finishes, and reliable on-time delivery."}
               </p>
             </RevealAnimation>
 

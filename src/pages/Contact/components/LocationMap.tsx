@@ -1,7 +1,16 @@
 import React from 'react';
 import { MapPin, ExternalLink } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const LocationMap: React.FC = () => {
+  const { getSectionText } = useCmsContent();
+  const cmsAddress = getSectionText(
+    'contact',
+    'contact_details',
+    'address',
+    'NH 544 Bengaluru–Cochin National Highway, Chithode, Erode – 638 102, Tamil Nadu, India.'
+  );
+  const cmsHours = getSectionText('contact', 'contact_details', 'hours', '');
   const googleMapsUrl =
     'https://www.google.com/maps/search/?api=1&query=TeesZone+Clothing+Private+Limited,+Texvalley,+Chithode,+Erode,+Tamil+Nadu+638102';
   const googleMapsEmbedUrl =
@@ -55,11 +64,17 @@ export const LocationMap: React.FC = () => {
                 #2155, Fortune City, Global Market – Texvalley,
               </p>
               <p className="text-sm sm:text-base text-charcoal-700 leading-relaxed font-normal">
-                NH 544 Bengaluru–Cochin National Highway, Chithode, Erode – 638 102, Tamil Nadu, India.
+                {cmsAddress}
               </p>
               <div className="text-xs sm:text-sm text-charcoal-700 font-normal pt-1 flex flex-col space-y-0.5">
-                <span>Office hours: Mon – Fri, 9:00 AM – 6:00 PM IST</span>
-                <span>Sat, 9:00 AM – 3:30 PM IST</span>
+                {cmsHours ? (
+                  <span>{cmsHours}</span>
+                ) : (
+                  <>
+                    <span>Office hours: Mon – Fri, 9:00 AM – 6:00 PM IST</span>
+                    <span>Sat, 9:00 AM – 3:30 PM IST</span>
+                  </>
+                )}
               </div>
               <a
                 href={googleMapsUrl}

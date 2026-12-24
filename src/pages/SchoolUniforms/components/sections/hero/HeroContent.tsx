@@ -2,10 +2,13 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, GraduationCap } from 'lucide-react';
 import { useScrollToSection } from '@/hooks/useScrollToSection';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { MobileHeroImage } from './HeroImage';
 
 export function HeroContent() {
   const scrollToSection = useScrollToSection();
+  const { getSectionText } = useCmsContent();
+  const academicYear = getSectionText('school-uniforms', 'hero', 'academicYear', 'SCHOOL UNIFORMS 2027–28');
   const [animationCompleted, setAnimationCompleted] = useState(() => {
     if (typeof window === 'undefined') return true;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,7 +45,7 @@ export function HeroContent() {
           className={`eyebrow-text inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#6B021C] sm:text-[12.5px] ${maskClass()}`}
         >
           <GraduationCap className="h-3.5 w-3.5 stroke-[1.75] text-[#800020]" aria-hidden="true" />
-          <span>SCHOOL UNIFORMS 2027–28</span>
+          <span>{academicYear}</span>
         </div>
       </div>
 

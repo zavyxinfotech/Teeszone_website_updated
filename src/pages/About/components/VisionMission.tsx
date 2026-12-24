@@ -1,8 +1,34 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const VisionMission: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+  const visionText = getSectionText(
+    'about',
+    'vision_mission',
+    'visionText',
+    'Leading Custom Apparel Manufacturer for Quality, Innovation & Customization.'
+  );
+  const visionImage = getSectionText(
+    'about',
+    'vision_mission',
+    'visionImage',
+    '/assets/images/about/vision-binoculars.webp'
+  );
+  const missionText = getSectionText(
+    'about',
+    'vision_mission',
+    'missionText',
+    'Delivering Quality Custom Apparel that Strengthens Brands and Builds Lasting Identity.'
+  );
+  const missionImage = getSectionText(
+    'about',
+    'vision_mission',
+    'missionImage',
+    '/assets/images/about/mission-target.webp'
+  );
 
   return (
     <section
@@ -29,7 +55,7 @@ export const VisionMission: React.FC = () => {
               className="w-28 xl:w-36 shrink-0 pointer-events-none select-none"
             >
               <img
-                src="/assets/images/about/vision-binoculars.webp"
+                src={visionImage}
                 alt="TeesZone Vision 3D Model"
                 className="w-full h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(128,1,31,0.18)]"
                 loading="eager"
@@ -42,7 +68,7 @@ export const VisionMission: React.FC = () => {
                 Our <span className="text-[#80011F]">Vision</span>
               </h2>
               <p className="text-base xl:text-lg text-charcoal-600 font-normal leading-relaxed">
-                Leading Custom Apparel Manufacturer for Quality, Innovation &amp; Customization.
+                {visionText}
               </p>
             </div>
           </div>
@@ -59,7 +85,7 @@ export const VisionMission: React.FC = () => {
               className="w-28 xl:w-36 shrink-0 pointer-events-none select-none"
             >
               <img
-                src="/assets/images/about/mission-target.webp"
+                src={missionImage}
                 alt="TeesZone Mission 3D Model"
                 className="w-full h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(128,1,31,0.18)]"
                 loading="eager"
@@ -72,7 +98,7 @@ export const VisionMission: React.FC = () => {
                 Our <span className="text-[#80011F]">Mission</span>
               </h2>
               <p className="text-base xl:text-lg text-charcoal-600 font-normal leading-relaxed">
-                Delivering Quality Custom Apparel that Strengthens Brands and Builds Lasting Identity.
+                {missionText}
               </p>
             </div>
           </div>
@@ -94,7 +120,7 @@ export const VisionMission: React.FC = () => {
               className="w-20 min-[375px]:w-24 sm:w-28 shrink-0 pointer-events-none select-none"
             >
               <img
-                src="/assets/images/about/vision-binoculars.webp"
+                src={visionImage}
                 alt="TeesZone Vision 3D Model"
                 className="w-full h-auto object-contain filter drop-shadow-[0_10px_20px_rgba(128,1,31,0.16)]"
                 loading="eager"
@@ -105,7 +131,7 @@ export const VisionMission: React.FC = () => {
                 Our <span className="text-[#80011F]">Vision</span>
               </h2>
               <p className="text-sm min-[375px]:text-base sm:text-lg text-charcoal-600 font-normal leading-relaxed">
-                Leading Custom Apparel Manufacturer for Quality, Innovation &amp; Customization.
+                {visionText}
               </p>
             </div>
           </div>
@@ -117,7 +143,7 @@ export const VisionMission: React.FC = () => {
                 Our <span className="text-[#80011F]">Mission</span>
               </h2>
               <p className="text-sm min-[375px]:text-base sm:text-lg text-charcoal-600 font-normal leading-relaxed">
-                Delivering Quality Custom Apparel that Strengthens Brands and Builds Lasting Identity.
+                {missionText}
               </p>
             </div>
             <motion.div
@@ -126,7 +152,7 @@ export const VisionMission: React.FC = () => {
               className="w-20 min-[375px]:w-24 sm:w-28 shrink-0 pointer-events-none select-none"
             >
               <img
-                src="/assets/images/about/mission-target.webp"
+                src={missionImage}
                 alt="TeesZone Mission 3D Model"
                 className="w-full h-auto object-contain filter drop-shadow-[0_10px_20px_rgba(128,1,31,0.16)]"
                 loading="eager"

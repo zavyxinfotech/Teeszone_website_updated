@@ -48,6 +48,22 @@ function getAppConfig(): array
             'session_idle_timeout' => (int) ($fileConfig['security']['session_idle_timeout'] ?? 1800),
             'session_max_lifetime' => (int) ($fileConfig['security']['session_max_lifetime'] ?? 28800),
         ],
+        'aws' => [
+            'use_s3' => filter_var(
+                getenv('TEESZONE_AWS_USE_S3') !== false
+                    ? getenv('TEESZONE_AWS_USE_S3')
+                    : ($fileConfig['aws']['use_s3'] ?? false),
+                FILTER_VALIDATE_BOOLEAN
+            ),
+            'region' => getenv('TEESZONE_AWS_REGION') ?: ($fileConfig['aws']['region'] ?? 'ap-southeast-2'),
+            'bucket' => getenv('TEESZONE_AWS_BUCKET') ?: ($fileConfig['aws']['bucket'] ?? 'teeszone-website-images-2026'),
+            'cloudfront_domain' => rtrim(
+                (string) (getenv('TEESZONE_CLOUDFRONT_DOMAIN') ?: ($fileConfig['aws']['cloudfront_domain'] ?? 'https://d1lymt5blgmc4h.cloudfront.net')),
+                '/'
+            ),
+            'key' => getenv('TEESZONE_AWS_KEY') ?: ($fileConfig['aws']['key'] ?? ''),
+            'secret' => getenv('TEESZONE_AWS_SECRET') ?: ($fileConfig['aws']['secret'] ?? ''),
+        ],
     ];
 
     return $config;

@@ -14,9 +14,12 @@ import { ScrollProgressBar } from '@/components/common/animations';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const App: React.FC = () => {
   const { isOpen, productPrefill, openQuote, closeQuote } = useQuoteModal();
+  const { isPreview, getSetting } = useCmsContent();
+  const globalWhatsapp = getSetting('company_whatsapp', companyContact.whatsapp).replace(/\D/g, '') || companyContact.whatsapp;
 
   useEffect(() => scheduleIdleMediaPrefetch(), []);
   const [modalSubmitted, setModalSubmitted] = useState(false);
@@ -92,8 +95,8 @@ export const App: React.FC = () => {
     } catch (err) {
       setModalError(
         err instanceof Error
-          ? `${err.message} Or message us directly on WhatsApp (+91 75500 67704).`
-          : 'Unable to submit quote request right now. Please message us on +91 75500 67704.'
+          ? `${err.message} Or message us directly on WhatsApp (+91 75500 67721).`
+          : 'Unable to submit quote request right now. Please message us on +91 75500 67721.'
       );
     } finally {
       setModalSubmitting(false);
@@ -120,15 +123,20 @@ export const App: React.FC = () => {
       <Footer />
 
       {/* Floating WhatsApp Action Button with Alert Pulse Animation */}
+      {isPreview && (
+        <div className="fixed bottom-4 left-4 z-50 rounded-full bg-[#800020] px-4 py-1.5 text-xs font-semibold text-white shadow-lg">
+          CMS Draft Preview Mode
+        </div>
+      )}
       <aside aria-label="WhatsApp quick chat" className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] right-[max(1rem,env(safe-area-inset-right,1rem))] sm:bottom-6 sm:right-6 z-40">
         <a
-          href={`https://wa.me/${companyContact.whatsapp}?text=Hi%20TeesZone,%20I%20would%20like%20to%20inquire%20about%20custom%20bulk%20t-shirts.`}
+          href={`https://wa.me/${globalWhatsapp}?text=Hi%20TeesZone,%20I%20would%20like%20to%20inquire%20about%20custom%20bulk%20t-shirts.`}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent('whatsapp_click', { cta_location: 'floating_whatsapp' })}
           className="group relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full shadow-[0_8px_24px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_28px_rgba(37,211,102,0.6)] transition-all duration-300 hover:scale-110 active:scale-95 animate-bounce [animation-duration:2.6s]"
           aria-label="Chat with Our Apparel Team on WhatsApp"
-          title="Chat with Our Apparel Team (+91 75500 67704)"
+          title="Chat with Our Apparel Team (+91 75500 67721)"
         >
           {/* Alert Ping Ring */}
           <span

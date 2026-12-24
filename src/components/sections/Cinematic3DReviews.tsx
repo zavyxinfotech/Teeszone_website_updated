@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, useVelocity, useSpring } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CheckCircle2, ExternalLink } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export interface GoogleReviewItem {
   id: string;
@@ -131,11 +132,28 @@ const GoogleStars = () => (
 );
 
 export const Cinematic3DReviews: React.FC = () => {
+  const { reviews: cmsReviews } = useCmsContent();
+  const activeReviews: GoogleReviewItem[] =
+    cmsReviews.length > 0
+      ? cmsReviews.map((r, i) => ({
+          id: `cms-review-${r.id}`,
+          name: r.client_name,
+          role: r.organization || 'Verified Client',
+          avatarImage: r.avatar_url || REVIEWS[i % REVIEWS.length]?.avatarImage,
+          initial: r.client_name.charAt(0).toUpperCase(),
+          avatarBg: REVIEWS[i % REVIEWS.length]?.avatarBg || 'bg-[#4285F4]',
+          rating: r.rating || 5,
+          text: r.review_text,
+          badge: 'Verified Client',
+          googleReviewUrl: REVIEWS[0].googleReviewUrl,
+        }))
+      : REVIEWS;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartY = useRef<number | null>(null);
   const touchStartX = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const total = REVIEWS.length;
+  const total = activeReviews.length;
   const shouldReduceMotion = useReducedMotion();
 
   // Bulletproof continuous auto-slider: advances every 3 seconds reliably
@@ -222,7 +240,7 @@ export const Cinematic3DReviews: React.FC = () => {
               className="flex items-stretch shrink-0"
               aria-hidden={copyIdx === 1 ? 'true' : undefined}
             >
-              {REVIEWS.map((review) => (
+              {activeReviews.map((review) => (
                 <div
                   key={`${copyIdx}-${review.id}`}
                   className="shrink-0 pr-3.5"
@@ -336,7 +354,7 @@ export const Cinematic3DReviews: React.FC = () => {
           }}
           className="relative w-full h-full flex items-center justify-center"
         >
-          {REVIEWS.map((review, index) => {
+          {activeReviews.map((review, index) => {
             const slot = getSlot(index);
             const isActive = slot === 0;
             const isNearTop = slot === -1;
@@ -543,7 +561,7 @@ export const Cinematic3DReviews: React.FC = () => {
 
                         {/* Slider Progress Dots */}
                         <div className="flex items-center gap-1 ml-1" aria-hidden="true">
-                          {REVIEWS.map((_, dotIdx) => (
+                          {activeReviews.map((_, dotIdx) => (
                             <button
                               key={dotIdx}
                               type="button"
