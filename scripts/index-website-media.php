@@ -1,8 +1,8 @@
 <?php
 /**
- * CLI-only script to index unique WebP-preferred TeesZone website images into `media_assets`
- * (eliminating redundant JPG/PNG/AVIF sibling duplicates when a WebP version exists)
- * and optionally migrate them to AWS S3 (`--migrate-s3`) once credentials are verified.
+ * CLI-only script to index unique WebP-preferred TeesZone website images into `media_assets`,
+ * migrate them to AWS S3 (`--migrate-s3`), update local MySQL & CMS references,
+ * and verify every CloudFront URL (`--verify-cf`).
  */
 
 declare(strict_types=1);
@@ -19,6 +19,7 @@ require_once $root . '/public/api/lib/imageWebp.php';
 require_once $root . '/public/api/lib/s3Client.php';
 
 $migrateS3 = in_array('--migrate-s3', $argv, true);
+$verifyCf = in_array('--verify-cf', $argv, true);
 $config = getAppConfig();
 $awsConfig = $config['aws'] ?? [];
 $pdo = getDbConnection();
@@ -69,142 +70,223 @@ function classifyFolder(string $webPath): string
     return 'general';
 }
 
-$scanRoots = [
-    $root . '/public/assets',
-    $root . '/public/images',
-];
+function buildUniqueS3Key(string $folder, string $webPath, string $ext, array &$usedKeys): string
+{
+    $s3Folder = str_starts_with($folder, 'products-')
+        ? 'products/' . substr($folder, strlen('products-'))
+        : $folder;
+    $rawName = pathinfo($webPath, PATHINFO_FILENAME);
 
-$allowedExts = ['webp', 'png', 'jpg', 'jpeg', 'avif', 'gif', 'svg'];
-$discoveredByBase = [];
+    $subPrefix = '';
+    if (str_contains($webPath, '/client-reviews/')) {
+        $subPrefix = 'client-reviews/';
+    } elseif (str_contains($webPath, '/reviews/')) {
+        $subPrefix = 'reviews/';
+    } elseif (str_contains($webPath, '/images/clients/')) {
+        $subPrefix = 'clients/';
+    }
 
-foreach ($scanRoots as $dir) {
-    if (!is_dir($dir)) {
+    $candidate = 'uploads/' . $s3Folder . '/' . $subPrefix . $rawName . '.' . $ext;
+    if (isset($usedKeys[$candidate])) {
+        $candidate = 'uploads/' . $s3Folder . '/' . $subPrefix . $rawName . '-' . substr(md5($webPath), 0, 6) . '.' . $ext;
+    }
+    $usedKeys[$candidate] = $webPath;
+    return $candidate;
+}
+
+function syncDatabaseReferences(PDO $pdo, string $oldUrl, string $newUrl): int
+{
+    if ($oldUrl === '' || $newUrl === '' || $oldUrl === $newUrl) {
+        return 0;
+    }
+    $updated = 0;
+
+    // 1. cms_sections (content_json & draft_json)
+    $like = '%' . addcslashes($oldUrl, '%_\\') . '%';
+    $cmsStmt = $pdo->prepare('SELECT id, content_json, draft_json FROM cms_sections WHERE content_json LIKE :l1 OR draft_json LIKE :l2');
+    $cmsStmt->execute([':l1' => $like, ':l2' => $like]);
+    foreach ($cmsStmt->fetchAll() as $row) {
+        $cj = str_replace($oldUrl, $newUrl, (string) $row['content_json']);
+        $dj = $row['draft_json'] !== null ? str_replace($oldUrl, $newUrl, (string) $row['draft_json']) : null;
+        $pdo->prepare('UPDATE cms_sections SET content_json = :cj, draft_json = :dj WHERE id = :id')
+            ->execute([':cj' => $cj, ':dj' => $dj, ':id' => (int) $row['id']]);
+        $updated++;
+    }
+
+    // 2. products
+    $prodStmt = $pdo->prepare('SELECT id, image, images_json FROM products WHERE image = :u1 OR images_json LIKE :l1');
+    $prodStmt->execute([':u1' => $oldUrl, ':l1' => $like]);
+    foreach ($prodStmt->fetchAll() as $row) {
+        $img = (string) $row['image'] === $oldUrl ? $newUrl : (string) $row['image'];
+        $imgs = $row['images_json'] !== null ? str_replace($oldUrl, $newUrl, (string) $row['images_json']) : null;
+        $pdo->prepare('UPDATE products SET image = :i, images_json = :ij WHERE id = :id')
+            ->execute([':i' => $img, ':ij' => $imgs, ':id' => (int) $row['id']]);
+        $updated++;
+    }
+
+    // 3. gallery_items
+    $gStmt = $pdo->prepare('UPDATE gallery_items SET image_url = :new WHERE image_url = :old');
+    $gStmt->execute([':new' => $newUrl, ':old' => $oldUrl]);
+    $updated += $gStmt->rowCount();
+
+    // 4. client_reviews
+    $rStmt = $pdo->prepare('UPDATE client_reviews SET avatar_url = :new WHERE avatar_url = :old');
+    $rStmt->execute([':new' => $newUrl, ':old' => $oldUrl]);
+    $updated += $rStmt->rowCount();
+
+    // 5. site_settings
+    $sStmt = $pdo->prepare('UPDATE site_settings SET setting_value = :new WHERE setting_value = :old');
+    $sStmt->execute([':new' => $newUrl, ':old' => $oldUrl]);
+    $updated += $sStmt->rowCount();
+
+    return $updated;
+}
+
+if ($verifyCf) {
+    $ca = 'C:\\wamp64\\apps\\phpmyadmin5.2.3\\vendor\\composer\\ca-bundle\\res\\cacert.pem';
+    $cfDomain = rtrim((string) ($awsConfig['cloudfront_domain'] ?? ''), '/');
+    $rows = $pdo->query("SELECT id, file_path, mime_type FROM media_assets WHERE file_path LIKE 'https://%' ORDER BY id ASC")->fetchAll();
+    $ok = 0;
+    $fail = 0;
+    $mh = curl_multi_init();
+    $batchSize = 20;
+    $chunks = array_chunk($rows, $batchSize);
+    foreach ($chunks as $chunk) {
+        $handles = [];
+        foreach ($chunk as $r) {
+            $ch = curl_init((string) $r['file_path']);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_NOBODY => true,
+                CURLOPT_TIMEOUT => 20,
+                CURLOPT_CAINFO => is_file($ca) ? $ca : null,
+            ]);
+            curl_multi_add_handle($mh, $ch);
+            $handles[] = ['ch' => $ch, 'row' => $r];
+        }
+        $running = null;
+        do {
+            curl_multi_exec($mh, $running);
+            curl_multi_select($mh);
+        } while ($running > 0);
+        foreach ($handles as $h) {
+            $code = (int) curl_getinfo($h['ch'], CURLINFO_HTTP_CODE);
+            $ctype = (string) curl_getinfo($h['ch'], CURLINFO_CONTENT_TYPE);
+            curl_multi_remove_handle($mh, $h['ch']);
+            curl_close($h['ch']);
+            if ($code === 200 && str_contains($ctype, 'image/webp')) {
+                $ok++;
+            } else {
+                $fail++;
+                fwrite(STDERR, "CF_FAIL id={$h['row']['id']} code={$code} type={$ctype} url={$h['row']['file_path']}\n");
+            }
+        }
+    }
+    curl_multi_close($mh);
+    echo "CF_VERIFY_COMPLETE|total=" . count($rows) . "|http_200_webp={$ok}|failed={$fail}\n";
+    exit($fail > 0 ? 1 : 0);
+}
+
+if (!$migrateS3) {
+    echo "Use --migrate-s3 to upload pending local assets to S3 or --verify-cf to verify CloudFront URLs.\n";
+    exit(0);
+}
+
+if (empty($awsConfig['key']) || empty($awsConfig['secret']) || empty($awsConfig['bucket']) || empty($awsConfig['cloudfront_domain'])) {
+    fwrite(STDERR, "Incomplete AWS configuration.\n");
+    exit(1);
+}
+
+$cfDomain = rtrim((string) $awsConfig['cloudfront_domain'], '/');
+$rows = $pdo->query('SELECT * FROM media_assets ORDER BY id ASC')->fetchAll();
+$usedKeys = [];
+$manifest = [];
+$migrated = 0;
+$alreadyCloudFront = 0;
+$dbRefsUpdated = 0;
+$failed = 0;
+
+$batchCount = 0;
+foreach ($rows as $row) {
+    $id = (int) $row['id'];
+    $currentPath = (string) $row['file_path'];
+    $folder = (string) $row['folder'];
+
+    if (str_starts_with($currentPath, $cfDomain . '/')) {
+        $alreadyCloudFront++;
+        $manifest[] = [
+            'id' => $id,
+            'source' => $currentPath,
+            's3_key' => ltrim(substr($currentPath, strlen($cfDomain)), '/'),
+            'cloudfront_url' => $currentPath,
+            'status' => 'already_migrated',
+        ];
         continue;
     }
-    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
-    foreach ($it as $file) {
-        if (!$file->isFile()) {
-            continue;
-        }
-        $ext = strtolower($file->getExtension());
-        if (!in_array($ext, $allowedExts, true)) {
-            continue;
-        }
 
-        $fullPath = str_replace('\\', '/', $file->getPathname());
-        $publicPrefix = str_replace('\\', '/', $root . '/public');
-        $webPath = substr($fullPath, strlen($publicPrefix));
-        if ($webPath === false || $webPath === '') {
-            continue;
-        }
-        // Skip duplicated showcase mirror directory
-        if (str_contains($webPath, '/assets/images/products/showcase/')) {
-            continue;
-        }
-
-        $baseKey = preg_replace('/\.[^.]+$/', '', $webPath);
-        // Priority: webp > png > jpg/jpeg > gif > svg > avif
-        $priority = ['webp' => 6, 'png' => 5, 'jpg' => 4, 'jpeg' => 4, 'gif' => 3, 'svg' => 2, 'avif' => 1][$ext] ?? 0;
-
-        if (!isset($discoveredByBase[$baseKey]) || $priority > $discoveredByBase[$baseKey]['priority']) {
-            $discoveredByBase[$baseKey] = [
-                'priority' => $priority,
-                'fullPath' => $fullPath,
-                'webPath' => $webPath,
-                'ext' => $ext,
-                'filename' => $file->getFilename(),
-                'size' => (int) $file->getSize(),
-            ];
-        }
-    }
-}
-
-// Clean up any non-WebP or showcase-duplicate rows from media_assets when a canonical WebP exists
-$keepPaths = array_column($discoveredByBase, 'webPath');
-$keepLookup = array_flip($keepPaths);
-$removedDuplicates = 0;
-foreach ($pdo->query('SELECT id, file_path FROM media_assets')->fetchAll() as $row) {
-    $fp = (string) $row['file_path'];
-    if (str_starts_with($fp, '/assets/') || str_starts_with($fp, '/images/')) {
-        if (!isset($keepLookup[$fp])) {
-            $pdo->prepare('DELETE FROM media_assets WHERE id = :id')->execute([':id' => (int) $row['id']]);
-            $removedDuplicates++;
-        }
-    }
-}
-
-$existingByPath = [];
-foreach ($pdo->query('SELECT id, file_path, folder FROM media_assets')->fetchAll() as $row) {
-    $existingByPath[(string) $row['file_path']] = (int) $row['id'];
-}
-
-$insertStmt = $pdo->prepare(
-    'INSERT INTO media_assets (folder, title, file_path, alt_text, width, height, file_size, mime_type)
-     VALUES (:folder, :title, :path, :alt, :w, :h, :sz, :mt)'
-);
-$updateFolderStmt = $pdo->prepare('UPDATE media_assets SET folder = :folder WHERE id = :id');
-
-$indexed = 0;
-$skipped = 0;
-$migrated = 0;
-$finfo = new finfo(FILEINFO_MIME_TYPE);
-
-foreach ($discoveredByBase as $entry) {
-    $fullPath = $entry['fullPath'];
-    $webPath = $entry['webPath'];
-    $ext = $entry['ext'];
-    $folder = classifyFolder($webPath);
-    $rawName = pathinfo($entry['filename'], PATHINFO_FILENAME);
-    $title = ucwords(str_replace(['-', '_'], ' ', $rawName));
-    $alt = 'TeesZone ' . $title;
-    $size = $entry['size'];
-    $mime = $finfo->file($fullPath) ?: 'image/' . $ext;
-
-    $width = null;
-    $height = null;
-    if ($ext !== 'svg' && $ext !== 'avif') {
-        $info = @getimagesize($fullPath);
-        if (is_array($info)) {
-            $width = (int) $info[0];
-            $height = (int) $info[1];
-        }
+    $localFile = $root . '/public' . $currentPath;
+    if (!is_file($localFile)) {
+        fwrite(STDERR, "MISSING_LOCAL_FILE id={$id} path={$currentPath}\n");
+        $failed++;
+        continue;
     }
 
-    if (!isset($existingByPath[$webPath])) {
-        $insertStmt->execute([
-            ':folder' => $folder,
-            ':title' => $title,
-            ':path' => $webPath,
-            ':alt' => $alt,
-            ':w' => $width,
-            ':h' => $height,
-            ':sz' => $size,
-            ':mt' => $mime,
+    $mime = (string) ($row['mime_type'] ?: 'image/webp');
+    try {
+        $processed = processUploadedImageForStorage($localFile, $mime, 86);
+    } catch (Throwable $e) {
+        fwrite(STDERR, "WEBP_CONVERT_FAIL id={$id} path={$currentPath}: {$e->getMessage()}\n");
+        $failed++;
+        break;
+    }
+
+    $s3Key = buildUniqueS3Key($folder, $currentPath, $processed['ext'], $usedKeys);
+    $put = s3PutObject($awsConfig, $s3Key, $processed['data'], $processed['mime']);
+    if (!$put['success']) {
+        fwrite(STDERR, "S3_PUT_FAIL id={$id} key={$s3Key}: " . ($put['error'] ?? 'Unknown') . "\n");
+        $failed++;
+        break;
+    }
+
+    $cfUrl = $cfDomain . '/' . $s3Key;
+    $pdo->prepare('UPDATE media_assets SET file_path = :u, mime_type = :m, file_size = :s, width = COALESCE(:w, width), height = COALESCE(:h, height) WHERE id = :id')
+        ->execute([
+            ':u' => $cfUrl,
+            ':m' => $processed['mime'],
+            ':s' => $processed['size'],
+            ':w' => $processed['width'],
+            ':h' => $processed['height'],
+            ':id' => $id,
         ]);
-        $existingByPath[$webPath] = (int) $pdo->lastInsertId();
-        $indexed++;
-    } else {
-        $updateFolderStmt->execute([':folder' => $folder, ':id' => $existingByPath[$webPath]]);
-        $skipped++;
-    }
 
-    if ($migrateS3 && !empty($awsConfig['use_s3']) && in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'], true)) {
-        $processed = processUploadedImageForStorage($fullPath, $mime, 86);
-        $s3Folder = str_starts_with($folder, 'products-')
-            ? 'products/' . substr($folder, strlen('products-'))
-            : $folder;
-        $s3Key = 'uploads/' . $s3Folder . '/' . $rawName . '.' . $processed['ext'];
-        $put = s3PutObject($awsConfig, $s3Key, $processed['data'], $processed['mime']);
-        if ($put['success']) {
-            $cfUrl = rtrim((string) $awsConfig['cloudfront_domain'], '/') . '/' . $s3Key;
-            $pdo->prepare('UPDATE media_assets SET file_path = :u, mime_type = :m, file_size = :s WHERE id = :id')
-                ->execute([':u' => $cfUrl, ':m' => $processed['mime'], ':s' => $processed['size'], ':id' => $existingByPath[$webPath]]);
-            $migrated++;
-        } else {
-            fwrite(STDERR, "S3 upload failed for {$webPath}: " . ($put['error'] ?? 'Unknown error') . "\n");
-            break;
-        }
+    $refs = syncDatabaseReferences($pdo, $currentPath, $cfUrl);
+    $dbRefsUpdated += $refs;
+    $migrated++;
+    $batchCount++;
+
+    $manifest[] = [
+        'id' => $id,
+        'folder' => $folder,
+        'original_local_path' => $currentPath,
+        's3_key' => $s3Key,
+        'cloudfront_url' => $cfUrl,
+        'mime_type' => $processed['mime'],
+        'bytes' => $processed['size'],
+        'width' => $processed['width'],
+        'height' => $processed['height'],
+        'db_refs_updated' => $refs,
+        'status' => 'migrated',
+    ];
+
+    if ($batchCount % 50 === 0) {
+        echo "BATCH_PROGRESS|migrated={$migrated}/" . count($rows) . "\n";
     }
 }
 
-echo "INDEX_COMPLETE|unique_assets=" . count($discoveredByBase) . "|indexed={$indexed}|updated={$skipped}|removed_duplicates={$removedDuplicates}|migrated_s3={$migrated}\n";
+file_put_contents(
+    $root . '/scripts/s3-migration-manifest.json',
+    json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+);
+
+echo "MIGRATION_COMPLETE|total=" . count($rows) . "|migrated={$migrated}|already_cloudfront={$alreadyCloudFront}|db_refs_updated={$dbRefsUpdated}|failed={$failed}\n";
+exit($failed > 0 ? 1 : 0);
