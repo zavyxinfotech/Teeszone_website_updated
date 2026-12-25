@@ -167,9 +167,6 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
                 <Link to="/products" className="hover:underline underline-offset-4">
                   All Apparel Collections
                 </Link>
-                <Link to="/category/corporate-uniforms" className="hover:underline underline-offset-4">
-                  Custom Corporate Uniforms
-                </Link>
               </div>
             </div>
 

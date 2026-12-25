@@ -119,7 +119,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         { id: 'gallery', label: 'Gallery' },
         { id: 'contact', label: 'Contact' },
         { id: 'corporate-polo', label: 'Corporate Polo (AeroSoft)' },
-        { id: 'corporate', label: 'Corporate Uniforms' },
         { id: 'blank', label: 'Blank Apparel Wholesale' },
         { id: 'school', label: 'School / Institutional' },
         { id: 'promotional', label: 'Promotional & Events' },

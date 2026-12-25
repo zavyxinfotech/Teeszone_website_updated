@@ -21,7 +21,6 @@ import type { AdminProductRecord, MediaAssetRecord } from '@/types/adminDashboar
 const PRODUCT_IMAGE_CATEGORIES = [
   { key: 'all', label: 'All Product Pages', folder: 'products', matchTokens: [''] },
   { key: 'corporate-polo', label: 'Corporate Polo T-Shirts', folder: 'products-corporate-polo', matchTokens: ['polo', 'aerosoft', 'corporate-polo'] },
-  { key: 'corporate-uniforms', label: 'Corporate Uniforms', folder: 'products-corporate-uniforms', matchTokens: ['corporate-uniform', 'workwear', 'uniform'] },
   { key: 'blank-tshirts', label: 'Blank T-Shirts', folder: 'products-blank-tshirts', matchTokens: ['blank', 'oversized', 'hoodie', 'crewneck'] },
   { key: 'school-uniforms', label: 'School Uniforms', folder: 'products-school-uniforms', matchTokens: ['school', 'junior', 'house'] },
   { key: 'promotional', label: 'Promotional Apparel', folder: 'products-promotional', matchTokens: ['promo', 'event'] },

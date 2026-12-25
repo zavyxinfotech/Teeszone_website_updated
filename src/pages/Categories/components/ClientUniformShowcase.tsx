@@ -603,7 +603,6 @@ interface ClientUniformShowcaseProps {
   slides?: ShowcaseSlide[];
   category?:
     | 'corporate'
-    | 'corporate-uniforms'
     | 'school'
     | 'promotional-events'
     | 'sports-academics'

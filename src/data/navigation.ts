@@ -13,7 +13,6 @@ export const navigationLinks: NavItem[] = [
 
 export const productNavCategories: NavItem[] = [
   { label: 'Corporate Polo T-Shirts', path: '/products/aerosoft-polo-tshirts' },
-  { label: 'Custom Corporate Uniforms', path: '/category/corporate-uniforms' },
   { label: 'Blank Apparel Wholesale', path: '/category/blank' },
   { label: 'Promotional & Event T-Shirts', path: '/category/promotional-events' },
   { label: 'School / Institutional Apparel', path: '/category/school' },

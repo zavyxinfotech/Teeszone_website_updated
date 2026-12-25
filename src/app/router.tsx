@@ -10,7 +10,6 @@ const Gallery = lazy(() => import('@/pages/Gallery/Gallery'));
 const Contact = lazy(() => import('@/pages/Contact/Contact'));
 const CategoryPage = lazy(() => import('@/pages/Categories/CategoryPage'));
 const CorporateCategoryPage = lazy(() => import('@/pages/Categories/CorporateCategoryPage'));
-const CorporateUniformsCategoryPage = lazy(() => import('@/pages/Categories/CorporateUniformsCategoryPage'));
 const BlankCategoryPage = lazy(() => import('@/pages/Categories/BlankCategoryPage'));
 const SchoolCategoryPage = lazy(() => import('@/pages/Categories/SchoolCategoryPage'));
 const SchoolUniformsPage = lazy(() => import('@/pages/SchoolUniforms/SchoolUniformsPage'));
@@ -38,15 +37,16 @@ const RedirectCategoryAlias: React.FC<{ toPrefix?: string }> = ({ toPrefix = '/c
   const target =
     raw === 'corporate-polo' || raw === 'corporate-polos' || raw === 'polos'
       ? 'corporate'
-      : raw === 'uniforms' || raw === 'custom-corporate-uniforms'
-        ? 'corporate-uniforms'
-        : raw === 'blank-apparel' || raw === 'blank-apparel-wholesale'
-          ? 'blank'
-          : raw === 'promotional' || raw === 'promo' || raw === 'events'
-            ? 'promotional-events'
-            : raw === 'sports' || raw === 'academics' || raw === 'sportswear'
-              ? 'sports-academics'
-              : raw;
+      : raw === 'blank-apparel' || raw === 'blank-apparel-wholesale'
+        ? 'blank'
+        : raw === 'promotional' || raw === 'promo' || raw === 'events'
+          ? 'promotional-events'
+          : raw === 'sports' || raw === 'academics' || raw === 'sportswear'
+            ? 'sports-academics'
+            : raw;
+  if (raw === 'uniforms' || raw === 'custom-corporate-uniforms' || raw === 'corporate-uniforms') {
+    return <Navigate to="/products" replace />;
+  }
   return <Navigate to={`${toPrefix}/${target}`} replace />;
 };
 
@@ -113,11 +113,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'category/corporate-uniforms',
-        element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <CorporateUniformsCategoryPage />
-          </Suspense>
-        ),
+        element: <Navigate to="/products" replace />,
       },
       {
         path: 'category/blank',

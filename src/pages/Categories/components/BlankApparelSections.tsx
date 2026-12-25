@@ -269,9 +269,6 @@ export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQu
                 <Link to="/products" className="hover:underline underline-offset-4">
                   Explore All Products
                 </Link>
-                <Link to="/category/corporate-uniforms" className="hover:underline underline-offset-4">
-                  Custom Corporate Uniforms
-                </Link>
                 <Link to="/category/corporate" className="hover:underline underline-offset-4">
                   Corporate Polo T-Shirts
                 </Link>

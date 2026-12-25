@@ -14,14 +14,6 @@ const CATEGORIES: CategoryCardData[] = [
     link: '/category/corporate',
   },
   {
-    id: 'corporate-uniforms',
-    title: 'Custom Corporate Uniforms',
-    description: 'Coordinated employee uniforms with artwork, sample approval and bulk ordering.',
-    image: '/assets/images/home/collection-corporate.webp',
-    icon: Shirt,
-    link: '/category/corporate-uniforms',
-  },
-  {
     id: 'blank',
     title: 'Blank Apparel Wholesale',
     description: 'Bulk unbranded T-shirts, polos and hoodies with wholesale packing options.',

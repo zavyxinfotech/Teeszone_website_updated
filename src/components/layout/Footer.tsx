@@ -16,7 +16,6 @@ const footerQuickLinks = [
 
 const footerCategories = [
   { id: 'corporate', label: 'Corporate Polo T-shirts', category: 'corporate' },
-  { id: 'corporate-uniforms', label: 'Custom Corporate Uniforms', category: 'corporate-uniforms' },
   { id: 'blank', label: 'Blank Apparel Wholesale', category: 'blank' },
   { id: 'promotional-events', label: 'Promotional & Event T-shirts', category: 'promotional-events' },
   { id: 'school', label: 'School / Institutional Apparel', category: 'school' },

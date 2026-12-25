@@ -10,6 +10,7 @@
   RewriteRule ^(.*)$ https://www.teeszone.in/$1 [R=301,L]
 
   # Permanent 301 redirects for obsolete/duplicate category paths
+  RewriteRule ^category/corporate-uniforms/?$ /products [R=301,L]
   RewriteRule ^category/promotional/?$ /category/promotional-events [R=301,L]
   RewriteRule ^category/promo/?$ /category/promotional-events [R=301,L]
   RewriteRule ^category/sports/?$ /category/sports-academics [R=301,L]

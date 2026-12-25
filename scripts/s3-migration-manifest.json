@@ -1118,19 +1118,6 @@
         "status": "migrated"
     },
     {
-        "id": 89,
-        "folder": "home",
-        "original_local_path": "/assets/images/home/collection-corporate.webp",
-        "s3_key": "uploads/home/collection-corporate.webp",
-        "cloudfront_url": "https://d1lymt5blgmc4h.cloudfront.net/uploads/home/collection-corporate.webp",
-        "mime_type": "image/webp",
-        "bytes": 76302,
-        "width": 926,
-        "height": 918,
-        "db_refs_updated": 0,
-        "status": "migrated"
-    },
-    {
         "id": 90,
         "folder": "home",
         "original_local_path": "/assets/images/home/collection-promotional.webp",
@@ -3946,32 +3933,6 @@
         "cloudfront_url": "https://d1lymt5blgmc4h.cloudfront.net/uploads/corporate-uniforms/hero-corporate-polo-mobile.webp",
         "mime_type": "image/webp",
         "bytes": 66000,
-        "width": 941,
-        "height": 1672,
-        "db_refs_updated": 0,
-        "status": "migrated"
-    },
-    {
-        "id": 450,
-        "folder": "corporate-uniforms",
-        "original_local_path": "/images/hero-corporate-uniform-desktop.jpg",
-        "s3_key": "uploads/corporate-uniforms/hero-corporate-uniform-desktop.webp",
-        "cloudfront_url": "https://d1lymt5blgmc4h.cloudfront.net/uploads/corporate-uniforms/hero-corporate-uniform-desktop.webp",
-        "mime_type": "image/webp",
-        "bytes": 65698,
-        "width": 1774,
-        "height": 887,
-        "db_refs_updated": 0,
-        "status": "migrated"
-    },
-    {
-        "id": 451,
-        "folder": "corporate-uniforms",
-        "original_local_path": "/images/hero-corporate-uniform-mobile.jpg",
-        "s3_key": "uploads/corporate-uniforms/hero-corporate-uniform-mobile.webp",
-        "cloudfront_url": "https://d1lymt5blgmc4h.cloudfront.net/uploads/corporate-uniforms/hero-corporate-uniform-mobile.webp",
-        "mime_type": "image/webp",
-        "bytes": 71856,
         "width": 941,
         "height": 1672,
         "db_refs_updated": 0,

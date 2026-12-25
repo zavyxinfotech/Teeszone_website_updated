@@ -8,7 +8,6 @@ import { useCmsContent } from '@/hooks/useCmsContent';
 
 const HOMEPAGE_CARD_TITLES: Record<ProductCategory, string> = {
   corporate: 'Corporate Polo T-shirts',
-  'corporate-uniforms': 'Custom Corporate Uniforms',
   blank: 'Blank Apparel Wholesale',
   school: 'School / Institutional Apparel',
   'promotional-events': 'Promotional & Event T-shirts',
@@ -17,7 +16,6 @@ const HOMEPAGE_CARD_TITLES: Record<ProductCategory, string> = {
 
 const HOMEPAGE_CARD_IMAGES: Partial<Record<ProductCategory, string>> = {
   corporate: '/assets/images/home/collection-corporate-polo.webp',
-  'corporate-uniforms': '/assets/images/home/collection-corporate.webp',
   blank: '/assets/images/home/collection-blank.webp',
   school: '/assets/images/home/collection-school.webp',
   'promotional-events': '/assets/images/home/collection-promotional.webp',

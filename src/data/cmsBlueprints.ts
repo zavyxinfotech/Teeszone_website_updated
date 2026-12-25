@@ -17,7 +17,6 @@ export const CMS_PAGES: CmsPageDefinition[] = [
   { key: 'gallery', label: 'Gallery', previewPath: '/gallery' },
   { key: 'contact', label: 'Contact', previewPath: '/contact' },
   { key: 'corporate-polo', label: 'Corporate Polo (AeroSoft)', previewPath: '/category/corporate' },
-  { key: 'corporate', label: 'Corporate Uniforms', previewPath: '/category/corporate-uniforms' },
   { key: 'blank', label: 'Blank Apparel Wholesale', previewPath: '/category/blank' },
   { key: 'school', label: 'School / Institutional', previewPath: '/category/school' },
   { key: 'promotional', label: 'Promotional & Events', previewPath: '/category/promotional-events' },
@@ -409,40 +408,6 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
         faqs: JSON.stringify([
           { question: 'What is the minimum order quantity for AeroSoft Polos?', answer: 'Our standard MOQ starts from 30 pieces per design/colour.' },
           { question: 'Can we add embroidered company logos?', answer: 'Yes, we offer high-density embroidery as well as screen and DTF printing.' },
-        ]),
-      },
-    },
-  ],
-
-  corporate: [
-    {
-      sectionKey: 'hero',
-      title: 'Corporate Uniforms Hero',
-      fields: {
-        eyebrow: 'CORPORATE APPAREL & UNIFORMS',
-        heading: 'Custom Corporate Uniforms & Polo T-Shirts',
-        description: 'Tailored workplace apparel with logo embroidery, screen, and DTF printing.',
-        ctaLabel: 'Request a Quote',
-        ctaLink: '/corporate-uniform-enquiry',
-        heroImage: '/images/hero-corporate-uniform-desktop.jpg',
-        mobileHeroImage: '/images/hero-corporate-uniform-mobile.jpg',
-      },
-    },
-    {
-      sectionKey: 'workplace_ecosystem',
-      title: 'Corporate Apparel Offerings (5 Categories)',
-      fields: {
-        eyebrow: 'CORPORATE APPAREL & UNIFORMS',
-        heading: 'Customised Corporate Apparel & Uniform Solutions',
-        description:
-          'We provide customised corporate apparel solutions for companies, offices, industries and business organisations, combining quality, comfort and professional branding.',
-        centerImage: '/assets/images/products/corporate-uniforms-team.png',
-        offerings: JSON.stringify([
-          { label: 'Customised Corporate Polo T-Shirts' },
-          { label: 'Corporate Round Neck T-Shirts' },
-          { label: 'Employee Uniforms' },
-          { label: 'Promotional Corporate Apparel' },
-          { label: 'Customised Team Apparel' },
         ]),
       },
     },

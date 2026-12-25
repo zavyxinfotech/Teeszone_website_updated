@@ -1,6 +1,5 @@
 export type ProductCategory =
   | 'corporate'
-  | 'corporate-uniforms'
   | 'blank'
   | 'school'
   | 'promotional-events'
@@ -25,7 +24,6 @@ export interface ProductItem {
 export const productCategories = [
   { id: 'all', label: 'All Apparel' },
   { id: 'corporate', label: 'Corporate Polo T-Shirts' },
-  { id: 'corporate-uniforms', label: 'Custom Corporate Uniforms' },
   { id: 'blank', label: 'Blank Apparel Wholesale' },
   { id: 'promotional-events', label: 'Promotional & Event T-Shirts' },
   { id: 'school', label: 'School / Institutional Apparel' },
@@ -48,22 +46,6 @@ export const productsData: ProductItem[] = [
     brandingTechniques: ['Logo Embroidery', 'Chest & Sleeve Printing', 'Custom Tipping'],
     features: ['Regular & tailored fit options', 'Ribbed collar & placket details', 'Brand colour coordination'],
     bestFor: 'Corporate teams, office staff, client-facing executives and corporate events',
-  },
-  {
-    id: 'custom-corporate-uniforms',
-    name: 'Custom Corporate Uniforms',
-    category: 'corporate-uniforms',
-    categoryLabel: 'Custom Corporate Uniforms',
-    tagline: 'Coordinated employee uniforms tailored for workplace teams and industries',
-    description:
-      'Custom corporate uniforms for offices, hospitality, retail and field teams with structured ordering, artwork mockups and sample approval.',
-    image: '/assets/images/home/collection-corporate.webp',
-    fabrics: ['Cotton Pique', 'Single Jersey', 'Blended Uniform Fabrics'],
-    gsmRange: 'Confirmed per garment type',
-    moq: 'Confirmed per order',
-    brandingTechniques: ['Logo Embroidery', 'Screen & DTF Printing', 'Coordinated Colourways'],
-    features: ['Industry-suited garment options', 'Artwork & sample sign-off', 'Bulk uniform coordination'],
-    bestFor: 'Corporate offices, hospitality, retail chains, logistics and service teams',
   },
   {
     id: 'blank-apparel-wholesale',

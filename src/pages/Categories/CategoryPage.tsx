@@ -8,7 +8,6 @@ import { ProductCategory } from '@/data/products';
 import { QuoteCTA } from '@/components/sections/QuoteCTA';
 import { ClientUniformShowcase } from './components/ClientUniformShowcase';
 import { AeroSoftPoloSections } from './components/AeroSoftPoloSections';
-import { CorporateUniformsSections } from './components/CorporateUniformsSections';
 import { BlankApparelSections } from './components/BlankApparelSections';
 import { SpecCardCarousel3D } from './components/SpecCardCarousel3D';
 import {
@@ -86,21 +85,18 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
     rawSlug === 'polos' ||
     rawSlug === 'aerosoft-polo-tshirts'
       ? 'corporate'
-      : rawSlug === 'uniforms' || rawSlug === 'custom-corporate-uniforms'
-        ? 'corporate-uniforms'
-        : rawSlug === 'blank-apparel' || rawSlug === 'blank-apparel-wholesale'
-          ? 'blank'
-          : rawSlug === 'promotional' || rawSlug === 'promo' || rawSlug === 'events'
-            ? 'promotional-events'
-            : rawSlug === 'sports' || rawSlug === 'academics' || rawSlug === 'sportswear'
-              ? 'sports-academics'
-              : rawSlug;
+      : rawSlug === 'blank-apparel' || rawSlug === 'blank-apparel-wholesale'
+        ? 'blank'
+        : rawSlug === 'promotional' || rawSlug === 'promo' || rawSlug === 'events'
+          ? 'promotional-events'
+          : rawSlug === 'sports' || rawSlug === 'academics' || rawSlug === 'sportswear'
+            ? 'sports-academics'
+            : rawSlug;
   const slug = (normalizedSlug in categoryDetails ? normalizedSlug : 'corporate') as ProductCategory;
   const baseCategory: CategoryDetail = categoryDetails[slug];
 
   const cmsKeyMap: Record<ProductCategory, string> = {
     corporate: 'corporate-polo',
-    'corporate-uniforms': 'corporate',
     blank: 'blank',
     school: 'school',
     'promotional-events': 'promotional',
@@ -123,11 +119,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
       title: 'AeroSoft Polo T-Shirts Manufacturer | Custom Corporate Polo Uniforms – TeesZone',
       description:
         'Explore custom AeroSoft Polo T-Shirts from TeesZone. Choose 100% micro polyester corporate polo uniforms with embroidery, printing, multiple colours, fit options and bulk manufacturing.',
-    },
-    'corporate-uniforms': {
-      title: 'Custom Corporate Uniforms & Branded Polo T-Shirts | TeesZone',
-      description:
-        'Explore custom corporate uniforms, branded polo T-shirts and bulk workwear from TeesZone. Choose garment styles, logo customization and wholesale uniform solutions.',
     },
     blank: {
       title: 'Blank T-Shirts Wholesale & Plain Apparel Manufacturer | TeesZone',
@@ -206,11 +197,9 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
   const secondaryContactPath =
     slug === 'corporate'
       ? '/contact?product=Corporate%20Polo%20T-shirts&mode=sample'
-      : slug === 'corporate-uniforms'
-        ? '#corporate-customization'
-        : slug === 'blank'
-          ? '#blank-collection'
-          : `/contact?category=${category.slug}&mode=inquiry`;
+      : slug === 'blank'
+        ? '#blank-collection'
+        : `/contact?category=${category.slug}&mode=inquiry`;
 
   const handleSecondaryClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (secondaryContactPath.startsWith('#')) {
@@ -228,8 +217,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
       onOpenQuote();
     } else if (slug === 'corporate') {
       navigate('/corporate-polo-enquiry');
-    } else if (slug === 'corporate-uniforms') {
-      navigate('/corporate-uniform-enquiry');
     } else if (slug === 'blank') {
       navigate('/black-apparel-enquiry');
     } else if (slug === 'promotional-events') {
@@ -288,11 +275,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
               width={1024}
               height={528}
               alt={`${category.title} Hero Background`}
-              className={`w-full h-full object-cover pointer-events-none select-none ${
-                slug === 'corporate-uniforms'
-                  ? 'object-bottom sm:object-[85%_bottom]'
-                  : 'object-bottom sm:object-[80%_top] lg:object-[85%_top]'
-              }`}
+              className="w-full h-full object-cover pointer-events-none select-none object-bottom sm:object-[80%_top] lg:object-[85%_top]"
             />
           </picture>
           {/* Subtle ambient light gradient for optimal text contrast on left (desktop) */}
@@ -333,11 +316,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
               </p>
 
               {/* Metrics on Desktop: Category-specific 4-Column Layout */}
-              <div
-                className={`hidden sm:grid grid-cols-4 gap-3 lg:gap-4 pt-2 pb-1 max-w-xl ${
-                  slug === 'corporate-uniforms' ? '' : 'border-t border-burgundy-100/60'
-                }`}
-              >
+              <div className="hidden sm:grid grid-cols-4 gap-3 lg:gap-4 pt-2 pb-1 max-w-xl border-t border-burgundy-100/60">
                 {category.heroMetrics.map((metric, idx) => {
                   const IconComp =
                     metric.icon === 'layers'
@@ -405,11 +384,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
             {/* Mobile View: Compact 2-Column Metrics & Action Buttons */}
             <div className="sm:hidden col-span-1 space-y-2 pt-0.5">
               {/* Compact 2x2 Metrics Grid */}
-              <div
-                className={`grid grid-cols-2 gap-x-2.5 gap-y-1.5 py-1.5 ${
-                  slug === 'corporate-uniforms' ? '' : 'border-y border-burgundy-100/60'
-                }`}
-              >
+              <div className="grid grid-cols-2 gap-x-2.5 gap-y-1.5 py-1.5 border-y border-burgundy-100/60">
                 {category.heroMetrics.map((metric, idx) => {
                   const IconComp =
                     metric.icon === 'layers'
@@ -502,7 +477,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
 
       {/* 2. CLIENT UNIFORM SHOWCASE (All 6 Product Categories) */}
       {(slug === 'corporate' ||
-        slug === 'corporate-uniforms' ||
         slug === 'school' ||
         slug === 'promotional-events' ||
         slug === 'sports-academics' ||
@@ -510,8 +484,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
 
       {slug === 'corporate' ? (
         <AeroSoftPoloSections onQuoteClick={handleQuoteClick} />
-      ) : slug === 'corporate-uniforms' ? (
-        <CorporateUniformsSections onQuoteClick={handleQuoteClick} />
       ) : slug === 'blank' ? (
         <BlankApparelSections onQuoteClick={handleQuoteClick} />
       ) : (
