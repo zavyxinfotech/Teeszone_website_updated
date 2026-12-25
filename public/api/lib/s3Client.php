@@ -97,8 +97,7 @@ function s3SignedRequest(
         $curlHeaders[] = "{$k}: {$v}";
     }
 
-    $ch = curl_init($endpoint);
-    curl_setopt_array($ch, [
+    $curlOpts = [
         CURLOPT_CUSTOMREQUEST => strtoupper($method),
         CURLOPT_HTTPHEADER => $curlHeaders,
         CURLOPT_RETURNTRANSFER => true,
@@ -106,10 +105,25 @@ function s3SignedRequest(
         CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
-    ]);
-    if ($method === 'PUT') {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+    ];
+    if (ini_get('curl.cainfo') === '' || ini_get('curl.cainfo') === false) {
+        $caCandidates = [
+            'C:\\wamp64\\apps\\phpmyadmin5.2.3\\vendor\\composer\\ca-bundle\\res\\cacert.pem',
+            'C:\\xampp\\php\\extras\\ssl\\cacert.pem',
+        ];
+        foreach ($caCandidates as $caFile) {
+            if (is_file($caFile)) {
+                $curlOpts[CURLOPT_CAINFO] = $caFile;
+                break;
+            }
+        }
     }
+    if ($method === 'PUT') {
+        $curlOpts[CURLOPT_POSTFIELDS] = $body;
+    }
+
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, $curlOpts);
 
     $responseBody = curl_exec($ch);
     $curlErr = curl_error($ch);

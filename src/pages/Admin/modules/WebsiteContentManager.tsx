@@ -32,6 +32,7 @@ import {
   uploadMediaAsset,
 } from '@/services/adminV2Service';
 import { CMS_PAGES, DEFAULT_BLUEPRINTS } from '@/data/cmsBlueprints';
+import { ProductImagesManager } from './ProductImagesManager';
 import type { CmsRevisionRecord, CmsSectionRecord, MediaAssetRecord } from '@/types/adminDashboard';
 
 interface WebsiteContentManagerProps {
@@ -518,7 +519,9 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         </div>
       )}
 
-      {loading ? (
+      {activePage === 'product-images' ? (
+        <ProductImagesManager />
+      ) : loading ? (
         <div className="flex justify-center py-16">
           <Loader2 className="h-7 w-7 animate-spin text-[#800020]" />
         </div>

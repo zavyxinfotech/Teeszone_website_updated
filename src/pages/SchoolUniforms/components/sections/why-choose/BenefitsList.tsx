@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { whyTeesZoneBenefits } from '@/data/schoolUniforms/benefits';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { cn } from '@/lib/utils';
 import { Icon } from '../../ui/Icon';
 
@@ -9,10 +10,23 @@ interface BenefitsListProps {
 }
 
 export function BenefitsList({ sectionRef }: BenefitsListProps) {
+  const { getSectionList } = useCmsContent();
+  const cmsBenefits = getSectionList<{ title: string; description: string }>(
+    'school-uniforms',
+    'why_teeszone',
+    'benefits',
+    []
+  );
+  const benefits = whyTeesZoneBenefits.map((b, idx) => ({
+    ...b,
+    title: cmsBenefits[idx]?.title || b.title,
+    description: cmsBenefits[idx]?.description || b.description,
+  }));
+
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const inView = useInView(sectionRef, { once: false, amount: 0.15 });
+  const inView = useInView(sectionRef, { once: false, amount: 0.12 });
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -73,8 +87,8 @@ export function BenefitsList({ sectionRef }: BenefitsListProps) {
   }, [prefersReducedMotion, sectionRef]);
 
   return (
-    <ul className="space-y-3.5 sm:space-y-5 lg:space-y-7 xl:space-y-8">
-      {whyTeesZoneBenefits.map((benefit, index) => {
+    <ul className="space-y-4 sm:space-y-5 lg:space-y-5 xl:space-y-6">
+      {benefits.map((benefit, index) => {
         const isActive = prefersReducedMotion || activeIndex === index;
 
         return (
@@ -83,43 +97,53 @@ export function BenefitsList({ sectionRef }: BenefitsListProps) {
             ref={(el) => {
               itemRefs.current[index] = el;
             }}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.94 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
             animate={
               inView || prefersReducedMotion
                 ? {
-                    opacity: prefersReducedMotion || isActive ? 1 : 0.6,
+                    opacity: prefersReducedMotion || isActive ? 1 : 0.72,
                     y: 0,
-                    scale: prefersReducedMotion ? 1 : isActive ? 1.05 : 0.95,
+                    scale: prefersReducedMotion ? 1 : isActive ? 1.02 : 0.98,
                   }
-                : { opacity: 0, y: 18, scale: 0.94 }
+                : { opacity: 0, y: 18, scale: 0.96 }
             }
             transition={{
               duration: prefersReducedMotion ? 0 : 0.45,
               delay: prefersReducedMotion ? 0 : inView ? index * 0.08 : 0,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="flex origin-left items-start gap-2.5 sm:items-center sm:gap-4 lg:gap-5"
+            className="flex origin-left items-start gap-3 sm:gap-4 lg:gap-4"
           >
             <span
               className={cn(
-                'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-500 sm:mt-0 sm:h-10 sm:w-10 lg:h-12 lg:w-12',
-                isActive ? 'bg-[#800020] text-[#FFF7ED]' : 'bg-[#FDF2F4] text-[#800020]/75'
+                'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-500 sm:h-10 sm:w-10 lg:h-11 lg:w-11',
+                isActive ? 'bg-[#800020] text-[#FFF7ED]' : 'bg-[#FDF2F4] text-[#800020]/80'
               )}
             >
               <Icon
                 name={benefit.iconName}
-                className="h-3.5 w-3.5 stroke-[1.7] sm:h-[18px] sm:w-[18px] lg:h-[22px] lg:w-[22px]"
+                className="h-4 w-4 stroke-[1.75] sm:h-[18px] sm:w-[18px] lg:h-[20px] lg:w-[20px]"
               />
             </span>
 
-            <span
-              className={cn(
-                'text-[12.5px] leading-[1.38] transition-colors duration-500 min-[375px]:text-[13.5px] sm:text-[15px] lg:text-[22px] lg:leading-[1.38] xl:text-[24px] 2xl:text-[25px]',
-                isActive ? 'font-medium text-[#59061A]' : 'font-normal text-[#475569]'
-              )}
-            >
-              {benefit.text}
-            </span>
+            <div className="min-w-0 flex-1">
+              <h3
+                className={cn(
+                  'font-heading text-[15px] leading-[1.3] transition-colors duration-500 sm:text-[17px] lg:text-[19px] xl:text-[20px]',
+                  isActive ? 'font-bold text-[#59061A]' : 'font-semibold text-[#1E293B]'
+                )}
+              >
+                {benefit.title}
+              </h3>
+              <p
+                className={cn(
+                  'mt-0.5 text-[13px] leading-[1.45] transition-colors duration-500 sm:text-[14px] lg:text-[15px]',
+                  isActive ? 'text-[#475569]' : 'text-[#64748B]'
+                )}
+              >
+                {benefit.description}
+              </p>
+            </div>
           </motion.li>
         );
       })}

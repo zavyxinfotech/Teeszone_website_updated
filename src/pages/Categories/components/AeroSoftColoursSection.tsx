@@ -323,7 +323,7 @@ export const AeroSoftColoursSection: React.FC<AeroSoftColoursSectionProps> = ({
                 <span className="text-burgundy-700">AeroSoft Polo T-Shirts</span>
               </h2>
               <p className="text-sm sm:text-base text-charcoal-600 leading-relaxed">
-                Reference shades visually matched to the AeroSoft Polo brochure swatch sheet. Colour
+                Reference shades visually matched to the AeroSoft Polo catalogue swatch sheet. Colour
                 availability is subject to active production batch and stock confirmation.
               </p>
             </motion.div>

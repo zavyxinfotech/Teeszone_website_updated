@@ -194,7 +194,7 @@ export const CORPORATE_CUSTOMIZATION_OPTIONS = [
     id: 'colour-selection',
     title: 'Garment Colour Selection',
     description:
-      'Select from brochure-listed garment colourways, with batch availability confirmed per order.',
+      'Select from catalogue-listed garment colourways, with batch availability confirmed per order.',
   },
   {
     id: 'size-selection',

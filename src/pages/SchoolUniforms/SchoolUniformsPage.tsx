@@ -47,7 +47,12 @@ export function SchoolUniformsPage() {
 
   return (
     <div className="school-uniforms-landing flex min-h-screen flex-col bg-[#FFFDF9] text-charcoal-900 selection:bg-burgundy-700 selection:text-white">
-      <Navbar sticky forceSolid />
+      <Navbar
+        sticky
+        forceSolid
+        logoOnly
+        onLogoClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      />
       <main className="flex-1 overflow-x-clip">
         {getSectionOrder('school-uniforms', [
           'hero_video',

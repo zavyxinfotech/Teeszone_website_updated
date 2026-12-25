@@ -67,6 +67,50 @@ try {
         $stmt->execute($params);
         $assets = $stmt->fetchAll();
 
+        // Collect reference map for usage visibility in Media Library
+        $cmsRows = $pdo->query('SELECT page_key, section_key, content_json, draft_json FROM cms_sections')->fetchAll();
+        $prodRows = $pdo->query('SELECT name, image, images_json FROM products')->fetchAll();
+        $galRows = $pdo->query('SELECT title, image_url FROM gallery_items')->fetchAll();
+        $revRows = $pdo->query('SELECT client_name, avatar_url FROM client_reviews')->fetchAll();
+        $setRows = $pdo->query('SELECT setting_key, setting_value FROM site_settings')->fetchAll();
+
+        $cloudfrontDomain = (string) ($awsConfig['cloudfront_domain'] ?? '');
+        foreach ($assets as &$a) {
+            $url = (string) ($a['file_path'] ?? '');
+            $mobUrl = (string) ($a['mobile_file_path'] ?? '');
+            $a['s3_key'] = s3KeyFromCloudFrontUrl($url, $cloudfrontDomain);
+            $usedIn = [];
+            foreach (array_filter([$url, $mobUrl]) as $u) {
+                foreach ($cmsRows as $r) {
+                    if (str_contains((string) $r['content_json'], $u) || str_contains((string) ($r['draft_json'] ?? ''), $u)) {
+                        $usedIn[] = 'CMS: ' . $r['page_key'] . '/' . $r['section_key'];
+                    }
+                }
+                foreach ($prodRows as $r) {
+                    if ((string) $r['image'] === $u || str_contains((string) ($r['images_json'] ?? ''), $u)) {
+                        $usedIn[] = 'Product: ' . $r['name'];
+                    }
+                }
+                foreach ($galRows as $r) {
+                    if ((string) $r['image_url'] === $u) {
+                        $usedIn[] = 'Gallery: ' . $r['title'];
+                    }
+                }
+                foreach ($revRows as $r) {
+                    if ((string) ($r['avatar_url'] ?? '') === $u) {
+                        $usedIn[] = 'Review: ' . $r['client_name'];
+                    }
+                }
+                foreach ($setRows as $r) {
+                    if (str_contains((string) ($r['setting_value'] ?? ''), $u)) {
+                        $usedIn[] = 'Setting: ' . $r['setting_key'];
+                    }
+                }
+            }
+            $a['used_in'] = array_values(array_unique($usedIn));
+        }
+        unset($a);
+
         $folders = $pdo->query('SELECT DISTINCT folder FROM media_assets ORDER BY folder ASC')->fetchAll(PDO::FETCH_COLUMN);
 
         sendJson(200, [
@@ -85,13 +129,9 @@ try {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             sendJson(422, ['success' => false, 'message' => 'File upload failed.']);
         }
-        if (($file['size'] ?? 0) > 6 * 1024 * 1024) {
-            sendJson(422, ['success' => false, 'message' => 'Image size must be 6 MB or less.']);
-        }
-
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mime = $finfo->file($file['tmp_name']) ?: '';
-        $allowedMimes = [
+        $allowedImageMimes = [
             'image/jpeg',
             'image/png',
             'image/webp',
@@ -99,8 +139,17 @@ try {
             'image/svg+xml',
             'image/x-icon',
         ];
-        if (!in_array($mime, $allowedMimes, true)) {
-            sendJson(422, ['success' => false, 'message' => 'Unsupported image type. Allowed: JPG, PNG, WebP, GIF, SVG, ICO.']);
+        $allowedVideoMimes = [
+            'video/mp4',
+            'video/webm',
+        ];
+        $isVideo = in_array($mime, $allowedVideoMimes, true);
+        if (!in_array($mime, $allowedImageMimes, true) && !$isVideo) {
+            sendJson(422, ['success' => false, 'message' => 'Unsupported file type. Allowed: JPG, PNG, WebP, GIF, SVG, ICO, MP4, WebM.']);
+        }
+        $maxBytes = $isVideo ? 25 * 1024 * 1024 : 6 * 1024 * 1024;
+        if (($file['size'] ?? 0) > $maxBytes) {
+            sendJson(422, ['success' => false, 'message' => $isVideo ? 'Video size must be 25 MB or less.' : 'Image size must be 6 MB or less.']);
         }
 
         $folder = preg_replace('/[^a-z0-9_-]/i', '-', cleanText($_POST['folder'] ?? 'general', 60)) ?: 'general';
@@ -121,10 +170,25 @@ try {
             $oldPath = (string) ($existingRow[$col] ?? '');
         }
 
-        try {
-            $processed = processUploadedImageForStorage($file['tmp_name'], $mime, 86);
-        } catch (InvalidArgumentException $imgErr) {
-            sendJson(422, ['success' => false, 'message' => $imgErr->getMessage()]);
+        if ($isVideo) {
+            $rawData = file_get_contents($file['tmp_name']);
+            if ($rawData === false) {
+                sendJson(500, ['success' => false, 'message' => 'Failed to read uploaded video.']);
+            }
+            $processed = [
+                'data' => $rawData,
+                'mime' => $mime,
+                'ext' => $mime === 'video/webm' ? 'webm' : 'mp4',
+                'width' => null,
+                'height' => null,
+                'size' => strlen($rawData),
+            ];
+        } else {
+            try {
+                $processed = processUploadedImageForStorage($file['tmp_name'], $mime, 86);
+            } catch (InvalidArgumentException $imgErr) {
+                sendJson(422, ['success' => false, 'message' => $imgErr->getMessage()]);
+            }
         }
 
         $filename = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $processed['ext'];

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { whyTeesZoneBenefits, type BenefitItem } from '@/data/schoolUniforms/benefits';
-import { cn } from '@/lib/utils';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { Container } from '../ui/Container';
 import { Icon } from '../ui/Icon';
 import { BenefitsList } from './why-choose/BenefitsList';
@@ -8,60 +9,55 @@ import { WhyChooseContent } from './why-choose/WhyChooseContent';
 
 function MobileBenefitItem({
   benefit,
+  index,
   prefersReducedMotion,
 }: {
   benefit: BenefitItem;
+  index: number;
   prefersReducedMotion: boolean;
 }) {
-  const itemRef = useRef<HTMLLIElement>(null);
-  const [isShown, setIsShown] = useState(prefersReducedMotion);
-
-  useEffect(() => {
-    if (prefersReducedMotion || isShown) return;
-    const el = itemRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsShown(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setIsShown(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2, rootMargin: '0px 0px -24px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isShown, prefersReducedMotion]);
-
   return (
-    <li
-      ref={itemRef}
-      className={cn(
-        'flex items-start gap-2.5 rounded-xl bg-[#FFF7ED]/70 px-3 py-2.5 transition-all duration-500 ease-out',
-        isShown ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
-      )}
+    <motion.li
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: false, amount: 0.15 }}
+      transition={{
+        duration: prefersReducedMotion ? 0 : 0.45,
+        delay: prefersReducedMotion ? 0 : Math.min(index * 0.06, 0.35),
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="flex items-start gap-3 rounded-xl border border-[#800020]/10 bg-[#FFF7ED]/75 px-3.5 py-3 shadow-2xs"
     >
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#800020] text-[#FFF7ED] shadow-xs">
-        <Icon name={benefit.iconName} className="h-3.5 w-3.5 stroke-[1.7]" />
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#800020] text-[#FFF7ED] shadow-xs">
+        <Icon name={benefit.iconName} className="h-4 w-4 stroke-[1.75]" />
       </span>
-      <span className="text-[13.5px] font-medium leading-[1.38] text-[#59061A]">
-        {benefit.text}
-      </span>
-    </li>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-heading text-[14px] font-bold leading-[1.3] text-[#59061A]">
+          {benefit.title}
+        </h3>
+        <p className="mt-0.5 text-[12.5px] leading-[1.45] text-[#475569]">
+          {benefit.description}
+        </p>
+      </div>
+    </motion.li>
   );
 }
 
 export function WhyTeesZoneSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [prefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const { getSectionList } = useCmsContent();
+  const cmsBenefits = getSectionList<{ title: string; description: string }>(
+    'school-uniforms',
+    'why_teeszone',
+    'benefits',
+    []
+  );
+  const benefits = whyTeesZoneBenefits.map((b, idx) => ({
+    ...b,
+    title: cmsBenefits[idx]?.title || b.title,
+    description: cmsBenefits[idx]?.description || b.description,
+  }));
 
   return (
     <section
@@ -94,11 +90,11 @@ export function WhyTeesZoneSection() {
         </div>
       </Container>
 
-      {/* Compact Mobile & Tablet Layout (< 1024px) with all 5 points visible */}
+      {/* Compact Mobile & Tablet Layout (< 1024px) with all 7 points visible */}
       <Container className="lg:hidden">
         <WhyChooseContent />
 
-        <div className="mt-5 flex flex-col gap-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-6">
+        <div className="mt-5 flex flex-col gap-5 sm:mt-6 sm:flex-row sm:items-start sm:gap-6">
           <div className="mx-auto w-[56%] max-w-[210px] shrink-0 sm:mx-0 sm:w-[38%]">
             <img
               src="/images/why-teeszone-models.png"
@@ -112,10 +108,11 @@ export function WhyTeesZoneSection() {
           </div>
 
           <ul className="min-w-0 flex-1 space-y-2.5">
-            {whyTeesZoneBenefits.map((benefit) => (
+            {benefits.map((benefit, index) => (
               <MobileBenefitItem
                 key={benefit.id}
                 benefit={benefit}
+                index={index}
                 prefersReducedMotion={prefersReducedMotion}
               />
             ))}

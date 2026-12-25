@@ -171,6 +171,8 @@ export interface MediaAssetRecord {
   file_size: number | null;
   mime_type: string | null;
   created_at: string;
+  s3_key?: string | null;
+  used_in?: string[];
 }
 
 export interface AdminProductRecord {
@@ -218,6 +220,8 @@ export interface ClientReviewRecord {
   organization: string | null;
   rating: number;
   review_text: string;
+  avatar_url?: string | null;
+  sort_order?: number;
   is_enabled: boolean | number;
 }
 

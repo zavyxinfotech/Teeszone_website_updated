@@ -28,8 +28,6 @@ import { AdminLayout } from './components/AdminLayout';
 import { DashboardOverview } from './modules/DashboardOverview';
 import { EnquiryManagement } from './modules/EnquiryManagement';
 import { WebsiteContentManager } from './modules/WebsiteContentManager';
-import { MediaLibrary } from './modules/MediaLibrary';
-import { ProductManagement } from './modules/ProductManagement';
 import { GalleryManagement } from './modules/GalleryManagement';
 import { FormManagement } from './modules/FormManagement';
 import { NotificationsManagement } from './modules/NotificationsManagement';
@@ -263,8 +261,6 @@ export function AdminDashboardPage() {
         />
       )}
 
-      {activeModule === 'media' && <MediaLibrary />}
-      {activeModule === 'products' && <ProductManagement />}
       {activeModule === 'gallery' && <GalleryManagement />}
       {activeModule === 'forms' && <FormManagement />}
       {activeModule === 'notifications' && <NotificationsManagement />}

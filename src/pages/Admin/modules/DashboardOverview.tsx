@@ -180,23 +180,23 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => onNavigate('products')}
+          onClick={() => onNavigate('content', 'product-images')}
           className="group flex items-center justify-between rounded-2xl border border-[#E8DCD0] bg-white px-4 py-3 text-left text-[13px] font-medium text-[#0F172A] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#800020] hover:bg-[#FDF9F3] cursor-pointer"
         >
           <span className="flex items-center gap-2.5">
             <Package className="h-4 w-4 text-[#800020]" />
-            Manage Products
+            Manage Products &amp; Catalog
           </span>
           <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#800020]" />
         </button>
         <button
           type="button"
-          onClick={() => onNavigate('media')}
+          onClick={() => onNavigate('content', 'product-images')}
           className="group flex items-center justify-between rounded-2xl border border-[#E8DCD0] bg-white px-4 py-3 text-left text-[13px] font-medium text-[#0F172A] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#800020] hover:bg-[#FDF9F3] cursor-pointer"
         >
           <span className="flex items-center gap-2.5">
             <ImageIcon className="h-4 w-4 text-[#800020]" />
-            Media Library
+            Product Images Management
           </span>
           <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#800020]" />
         </button>

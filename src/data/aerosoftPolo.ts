@@ -46,7 +46,7 @@ export const AEROSOFT_FEATURES: AeroSoftFeature[] = [
     title: 'Germ Shield',
     subtitle: 'Antimicrobial feature',
     description:
-      'Brochure-specified antimicrobial feature designed to help keep corporate polo uniforms fresh across extended workplace shifts.',
+      'Catalogue-specified antimicrobial feature designed to help keep corporate polo uniforms fresh across extended workplace shifts.',
     icon: 'shield',
   },
   {
@@ -70,7 +70,7 @@ export const AEROSOFT_FEATURES: AeroSoftFeature[] = [
     title: 'UV Protection',
     subtitle: 'UPF 50+ and above',
     description:
-      'Provides UPF 50+ and above UV protection as specified in the AeroSoft brochure for outdoor corporate and field teams.',
+      'Provides UPF 50+ and above UV protection as specified in the AeroSoft product catalogue for outdoor corporate and field teams.',
     icon: 'sun',
   },
 ];

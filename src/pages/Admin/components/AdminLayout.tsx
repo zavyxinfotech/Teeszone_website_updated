@@ -63,7 +63,7 @@ function canAccessModule(role: string | undefined, mod: AdminModuleKey): boolean
     return ['enquiries'].includes(mod);
   }
   if (r === 'product_manager') {
-    return ['products', 'media'].includes(mod);
+    return ['content'].includes(mod);
   }
   return false;
 }
@@ -114,18 +114,23 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       icon: FileEdit,
       subItems: [
         { id: 'home', label: 'Homepage' },
-        { id: 'products', label: 'Product Pages' },
         { id: 'about', label: 'About Us' },
-        { id: 'why-choose', label: 'Why Choose TeesZone' },
-        { id: 'how-it-works', label: 'How It Works' },
-        { id: 'school-uniforms', label: 'School Uniforms' },
+        { id: 'products', label: 'Products' },
+        { id: 'gallery', label: 'Gallery' },
+        { id: 'contact', label: 'Contact' },
+        { id: 'corporate-polo', label: 'Corporate Polo (AeroSoft)' },
         { id: 'corporate', label: 'Corporate Uniforms' },
-        { id: 'contact', label: 'Contact Us' },
-        { id: 'footer', label: 'Footer & Nav' },
+        { id: 'blank', label: 'Blank Apparel Wholesale' },
+        { id: 'school', label: 'School / Institutional' },
+        { id: 'promotional', label: 'Promotional & Events' },
+        { id: 'sportswear', label: 'Sportswear & Academics' },
+        { id: 'school-uniforms', label: 'School Uniform Landing' },
+        { id: 'product-images', label: 'Product Images Management' },
+        { id: 'enquiry-pages', label: 'Enquiry Pages' },
+        { id: 'navigation-footer', label: 'Navigation & Footer' },
+        { id: 'seo', label: 'SEO Settings' },
       ],
     },
-    { key: 'media', label: 'Media Library', icon: ImageIcon },
-    { key: 'products', label: 'Products', icon: Package },
     { key: 'gallery', label: 'Gallery & Reviews', icon: Sparkles },
     { key: 'forms', label: 'Form Management', icon: FileText },
     { key: 'notifications', label: 'Email & Notifications', icon: Mail },

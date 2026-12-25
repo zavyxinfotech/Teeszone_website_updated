@@ -14,11 +14,15 @@ interface NavbarProps {
   forceSolid?: boolean;
   ctaLabel?: string;
   ctaLabelCompact?: string;
+  logoOnly?: boolean;
+  onLogoClick?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   sticky = false,
   forceSolid = false,
+  logoOnly = false,
+  onLogoClick,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isScrolled } = useScrollProgress();
@@ -45,7 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Brand Logo - Larger on Desktop only */}
-            <Link to="/" className="flex items-center group shrink-0" aria-label="TeesZone Home">
+            <Link
+              to="/"
+              onClick={(e) => {
+                if (onLogoClick) {
+                  e.preventDefault();
+                  onLogoClick();
+                }
+              }}
+              className="flex items-center group shrink-0"
+              aria-label="TeesZone Home"
+            >
               <img loading="eager" decoding="async" src={logoImage}
                 alt="TeesZone - elevate your style with custom tees"
                 className="h-9 xs:h-10 sm:h-11 md:h-12 lg:h-[58px] xl:h-[62px] w-auto object-contain transition-transform duration-300 group-hover:scale-102"
@@ -53,6 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </Link>
 
             {/* Desktop Navigation Links - Cleanly balanced across header without CTA gap */}
+            {!logoOnly && (
             <nav className="hidden md:flex items-center gap-1 md:gap-2 lg:gap-4 xl:gap-6">
               {navigationLinks.map((item) => {
                 const isProducts = item.path === '/products';
@@ -126,8 +141,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 );
               })}
             </nav>
+            )}
 
             {/* Mobile Hamburger Button */}
+            {!logoOnly && (
             <div className="flex md:hidden items-center gap-1.5">
               <button
                 type="button"
@@ -139,15 +156,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Menu className="w-6 h-6 stroke-[2.2]" />
               </button>
             </div>
+            )}
           </div>
         </div>
       </header>
 
       {/* Mobile Drawer */}
+      {!logoOnly && (
       <MobileMenu
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
+      )}
     </>
   );
 };

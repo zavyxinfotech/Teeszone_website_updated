@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ArrowRight } from 'lucide-react';
+import { ChevronDown, ArrowRight, X } from 'lucide-react';
 import { ScrollReveal } from '@/components/common/animations';
 import { AeroSoftFabricShowcase } from './AeroSoftFabricShowcase';
 import { AeroSoftSpecsInfographic } from './AeroSoftSpecsInfographic';
+import { CorporatePoloSpecsChevron } from './CorporatePoloSpecsChevron';
+import { WorkplaceEcosystem } from './WorkplaceEcosystem';
 import { AeroSoftColoursSection } from './AeroSoftColoursSection';
 import { CorporateApplicationsCarousel } from './CorporateApplicationsCarousel';
 import { AEROSOFT_FAQS } from '@/data/aerosoftPolo';
+import { AEROSOFT_BROCHURE_SIZE_CHART } from '@/data/corporateUniforms';
 
 interface AeroSoftPoloSectionsProps {
   onQuoteClick: () => void;
@@ -14,6 +17,7 @@ interface AeroSoftPoloSectionsProps {
 
 export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQuoteClick }) => {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
 
   const toggleFaq = (idx: number) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
@@ -27,7 +31,13 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
       {/* 3. PRODUCT SPECIFICATIONS & CUSTOM LOGO INFOGRAPHIC */}
       <AeroSoftSpecsInfographic onQuoteClick={onQuoteClick} />
 
-      {/* 4. EXACT AEROSOFT 20-COLOUR PEACOCK-FAN PALETTE */}
+      {/* 4. CORPORATE POLO T-SHIRTS SPECIFICATIONS (3D Chevron Flow) */}
+      <CorporatePoloSpecsChevron onOpenSizeChart={() => setIsSizeChartOpen(true)} />
+
+      {/* 5. INDUSTRY APPLICATIONS DIAGRAM */}
+      <WorkplaceEcosystem />
+
+      {/* 5. EXACT AEROSOFT 20-COLOUR PEACOCK-FAN PALETTE */}
       <AeroSoftColoursSection onQuoteClick={onQuoteClick} />
 
       {/* 7. CORPORATE APPLICATIONS */}
@@ -182,6 +192,76 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
           </ScrollReveal>
         </div>
       </section>
+
+      {isSizeChartOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal-900/50 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="aerosoft-polo-sizechart-title"
+        >
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-burgundy-100 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="text-[11px] font-heading font-bold uppercase tracking-wider text-burgundy-700">
+                  CORPORATE POLO SIZE CHART
+                </span>
+                <h3
+                  id="aerosoft-polo-sizechart-title"
+                  className="text-xl font-heading font-bold text-charcoal-900 mt-0.5"
+                >
+                  Men&apos;s Corporate Polo T-shirt Size Chart
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSizeChartOpen(false)}
+                aria-label="Close Size Chart"
+                className="w-8 h-8 rounded-full bg-[#FAF7F2] hover:bg-burgundy-50 flex items-center justify-center text-charcoal-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-burgundy-100">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-burgundy-700 text-white font-heading text-xs uppercase tracking-wider">
+                    <th className="py-3 px-4">Label Size</th>
+                    <th className="py-3 px-4">Chest</th>
+                    <th className="py-3 px-4">Length</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-burgundy-50">
+                  {AEROSOFT_BROCHURE_SIZE_CHART.map((row) => (
+                    <tr key={row.size} className="bg-white even:bg-[#FAF7F2]/60">
+                      <td className="py-2.5 px-4 font-heading font-bold text-charcoal-900">{row.size}</td>
+                      <td className="py-2.5 px-4 text-charcoal-700">{row.chest}</td>
+                      <td className="py-2.5 px-4 text-charcoal-700">{row.length}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="text-xs text-charcoal-600 leading-relaxed">
+              Source: <span className="font-semibold">AeroSoft Polo Catalogue</span>. Chest is
+              measured across the fullest part of the chest; length from the highest part of the
+              shoulder seam to the bottom hem.
+            </p>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setIsSizeChartOpen(false)}
+                className="px-6 py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-semibold text-xs sm:text-sm cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </>
   );

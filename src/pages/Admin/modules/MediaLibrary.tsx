@@ -9,7 +9,17 @@ import {
 } from '@/services/adminV2Service';
 import type { MediaAssetRecord } from '@/types/adminDashboard';
 
-const DEFAULT_FOLDERS = ['all', 'home', 'products', 'gallery', 'school-uniforms', 'banners', 'general'];
+const DEFAULT_FOLDERS = [
+  'all',
+  'home',
+  'products',
+  'gallery',
+  'school-uniforms',
+  'corporate-uniforms',
+  'banners',
+  'about',
+  'general',
+];
 
 export const MediaLibrary: React.FC = () => {
   const [assets, setAssets] = useState<MediaAssetRecord[]>([]);
@@ -188,9 +198,24 @@ export const MediaLibrary: React.FC = () => {
               </div>
               <div className="p-3">
                 <div className="truncate text-[13px] font-medium text-[#0F172A]">{asset.title}</div>
-                <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-500">
+                <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
                   <span>{asset.width && asset.height ? `${asset.width}×${asset.height}` : asset.folder}</span>
                   <span>{asset.file_size ? `${Math.round(asset.file_size / 1024)} KB` : ''}</span>
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  <span className="rounded bg-[#FDF9F3] px-1.5 py-0.5 text-[10px] font-medium text-[#800020]">
+                    {asset.folder}
+                  </span>
+                  {asset.mime_type && (
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase text-slate-600">
+                      {asset.mime_type.replace('image/', '')}
+                    </span>
+                  )}
+                  {asset.used_in && asset.used_in.length > 0 && (
+                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                      {asset.used_in.length} ref{asset.used_in.length > 1 ? 's' : ''}
+                    </span>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -202,7 +227,21 @@ export const MediaLibrary: React.FC = () => {
       {selected && (
         <form onSubmit={handleSaveMeta} className="rounded-2xl border border-[#E8DCD0] bg-white p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-[#0F172A]">Edit Image Details</h2>
+            <div className="flex items-center gap-3">
+              <img
+                src={selected.file_path}
+                alt={selected.alt_text || selected.title}
+                className="h-14 w-14 rounded-xl border border-[#E8DCD0] bg-[#FDF9F3] object-cover"
+              />
+              <div>
+                <h2 className="text-[15px] font-semibold text-[#0F172A]">Edit Image Details</h2>
+                <p className="text-[11.5px] text-slate-500">
+                  {selected.mime_type || 'image'} •{' '}
+                  {selected.width && selected.height ? `${selected.width}×${selected.height}px` : 'dimensions unknown'} •{' '}
+                  {selected.file_size ? `${Math.round(selected.file_size / 1024)} KB` : ''} • Uploaded {selected.created_at}
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => void handleDelete(selected)}
@@ -231,8 +270,25 @@ export const MediaLibrary: React.FC = () => {
               />
             </div>
           </div>
+          <div className="grid grid-cols-1 gap-2 rounded-xl bg-[#FCF7F1] p-3 text-[12px] sm:grid-cols-2">
+            <div>
+              <span className="font-medium text-slate-600">Delivery URL: </span>
+              <code className="break-all text-[#59061A]">{selected.file_path}</code>
+            </div>
+            <div>
+              <span className="font-medium text-slate-600">S3 Object Key: </span>
+              <code className="break-all text-slate-700">
+                {selected.s3_key || 'Local asset (pending S3 sync)'}
+              </code>
+            </div>
+            {selected.used_in && selected.used_in.length > 0 && (
+              <div className="sm:col-span-2">
+                <span className="font-medium text-emerald-800">Referenced in: </span>
+                <span className="text-emerald-700">{selected.used_in.join(' • ')}</span>
+              </div>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-3 text-[12.5px]">
-            <code className="rounded bg-[#FDF9F3] px-2.5 py-1 text-[#59061A]">{selected.file_path}</code>
             <label className="cursor-pointer rounded-lg border border-[#E8DCD0] px-3 py-1.5 hover:bg-[#FDF9F3]">
               Replace Desktop Image
               <input type="file" accept="image/*" className="hidden" onChange={(e) => void handleUpload(e, selected.id, 'desktop')} />

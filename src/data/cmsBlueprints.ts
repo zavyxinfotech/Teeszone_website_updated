@@ -23,6 +23,7 @@ export const CMS_PAGES: CmsPageDefinition[] = [
   { key: 'promotional', label: 'Promotional & Events', previewPath: '/category/promotional-events' },
   { key: 'sportswear', label: 'Sportswear & Academics', previewPath: '/category/sports-academics' },
   { key: 'school-uniforms', label: 'School Uniform Landing', previewPath: '/school-uniforms' },
+  { key: 'product-images', label: 'Product Images Management', previewPath: '/products' },
   { key: 'enquiry-pages', label: 'Enquiry Pages', previewPath: '/school-uniform-enquiry' },
   { key: 'navigation-footer', label: 'Navigation & Footer', previewPath: '/' },
   { key: 'seo', label: 'SEO Settings', previewPath: '/' },
@@ -554,9 +555,17 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
       sectionKey: 'why_teeszone',
       title: 'Why Schools Choose TeesZone',
       fields: {
-        eyebrow: 'WHY TEESZONE',
-        heading: 'Reliable Institutional Uniform Manufacturing',
-        description: 'Grade-wise sizing, colour fastness, and on-time pre-academic-year delivery.',
+        eyebrow: 'WHY CHOOSE TEESZONE',
+        heading: 'More Than Uniforms. A Complete Apparel Partnership.',
+        benefits: JSON.stringify([
+          { title: 'Comfort-First Design', description: 'Breathable, lightweight T-shirts that keep students comfortable throughout the school day.' },
+          { title: 'Trusted by Institutions', description: 'Built on long-term partnerships, reliability, and service excellence.' },
+          { title: 'Quality You Can Rely On', description: 'Carefully selected fabrics, precise stitching, and consistent finishes—every batch, every time.' },
+          { title: 'Color & Fit Consistency', description: 'Uniform sizing and long-lasting colors that maintain a neat, unified appearance.' },
+          { title: 'Scalable Bulk Production', description: 'Capable of fulfilling small to large orders efficiently without compromising quality.' },
+          { title: 'Custom Branding Accuracy', description: 'Sharp logo prints and exact color matching that reflect your school’s identity with pride.' },
+          { title: 'Committed Delivery Timelines', description: 'Production planned around academic calendars for dependable, on-time supply.' },
+        ]),
       },
     },
     {

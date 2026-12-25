@@ -339,7 +339,7 @@ export const CorporateUniformsSections: React.FC<CorporateUniformsSectionsProps>
             </div>
 
             <p className="text-xs text-charcoal-600 leading-relaxed">
-              Source: <span className="font-semibold">AeroSoft Polo Brochure</span>. Chest is
+              Source: <span className="font-semibold">AeroSoft Polo Catalogue</span>. Chest is
               measured across the fullest part of the chest; length from the highest part of the
               shoulder seam to the bottom hem.
             </p>

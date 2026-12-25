@@ -294,7 +294,7 @@ export const BLANK_APPAREL_PRODUCTS: BlankApparelProduct[] = [
     ],
     makeOnOrderColours: [],
     catalogueNote:
-      'Brochure Page 7 labels "Lavender" and "Golden Yellow" as clipped "-vender" / "Golden Yell"; full shade names verified against matching catalogue swatches.',
+      'Catalogue Page 7 labels "Lavender" and "Golden Yellow" as clipped "-vender" / "Golden Yell"; full shade names verified against matching catalogue swatches.',
     sizeChart: [
       { size: 'S (3-4y)', chestWidth: '12.5', bodyLength: '17.5', sleeveLength: '4.75' },
       { size: 'M (5-6y)', chestWidth: '13.5', bodyLength: '18.5', sleeveLength: '5.25' },
@@ -395,7 +395,7 @@ export const BLANK_APPAREL_PRODUCTS: BlankApparelProduct[] = [
     ],
     makeOnOrderColours: [],
     catalogueNote:
-      'Brochure Page 10 lists 240–250 GSM and leaves XL & XXL measurement columns blank; confirm XL/2XL measurements on enquiry.',
+      'Catalogue Page 10 lists 240–250 GSM and leaves XL & XXL measurement columns blank; confirm XL/2XL measurements on enquiry.',
     sizeChart: [
       { size: 'S', chestWidth: '19', bodyLength: '26', sleeveLength: '7.25' },
       { size: 'M', chestWidth: '20', bodyLength: '27', sleeveLength: '7.75' },
@@ -476,7 +476,7 @@ export const BLANK_APPAREL_PRODUCTS: BlankApparelProduct[] = [
     ],
     makeOnOrderColours: [],
     catalogueNote:
-      'Brochure Page 12 notes "10" in the colour count field while displaying 16 Ready Stock swatches; confirm active ready shades during wholesale enquiry.',
+      'Catalogue Page 12 notes "10" in the colour count field while displaying 16 Ready Stock swatches; confirm active ready shades during wholesale enquiry.',
     sizeChart: [
       { size: 'S', chestWidth: '19', bodyLength: '26', sleeveLength: '7.25' },
       { size: 'M', chestWidth: '20', bodyLength: '27', sleeveLength: '7.75' },

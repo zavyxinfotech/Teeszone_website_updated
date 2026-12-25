@@ -120,7 +120,7 @@ export const AeroSoftFabricShowcase: React.FC = () => {
           </h2>
 
           <p className="hidden sm:block text-xs sm:text-sm lg:text-base text-charcoal-600 mt-2 max-w-2xl mx-auto leading-relaxed">
-            Brochure-specified fabric properties engineered for corporate office staff, hospitality
+            Catalogue-specified fabric properties engineered for corporate office staff, hospitality
             crews, retail teams, and everyday branded uniform wear.
           </p>
         </motion.div>
