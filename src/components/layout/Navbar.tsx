@@ -78,9 +78,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onMouseEnter={() => prefetchRouteResources(item.path)}
                     onFocus={() => prefetchRouteResources(item.path)}
                     className={({ isActive }) =>
-                      `group relative inline-flex items-center gap-1 px-2.5 md:px-3 lg:px-4 xl:px-5 py-1.5 lg:py-2.5 rounded-full font-heading text-[14px] md:text-[14.5px] lg:text-[16.5px] xl:text-[17.5px] font-medium transition-all duration-200 whitespace-nowrap ${
+                      `group relative inline-flex items-center gap-1 px-2.5 md:px-3 lg:px-4 xl:px-5 py-1.5 lg:py-2.5 rounded-full font-heading text-[14px] md:text-[14.5px] lg:text-[16.5px] xl:text-[17.5px] font-medium transition-colors duration-200 whitespace-nowrap hover:bg-transparent ${
                         isActive
-                          ? 'text-burgundy-700 bg-burgundy-50 font-semibold'
+                          ? 'text-burgundy-700 font-semibold'
                           : 'text-charcoal-800 hover:text-burgundy-700'
                       }`
                     }
@@ -125,10 +125,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                             to={cat.path}
                             onMouseEnter={() => prefetchRouteResources(cat.path)}
                             className={({ isActive }) =>
-                              `block px-3.5 py-2 rounded-xl font-heading text-[13.5px] transition-colors ${
+                              `block px-3.5 py-2 rounded-xl font-heading text-[13.5px] transition-colors hover:bg-transparent ${
                                 isActive
-                                  ? 'text-[#80011F] bg-burgundy-50 font-semibold'
-                                  : 'text-charcoal-800 hover:text-[#80011F] hover:bg-burgundy-50/60'
+                                  ? 'text-[#80011F] font-semibold underline underline-offset-4'
+                                  : 'text-charcoal-800 hover:text-[#80011F] hover:underline underline-offset-4'
                               }`
                             }
                           >

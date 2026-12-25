@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { motion, useScroll, useVelocity, useSpring, useTransform } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { CountUpNumber } from '@/components/common/CountUpNumber';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface OurClientsProps {
   className?: string;
@@ -419,6 +420,24 @@ export const clientLogos = [
 
 export const OurClients: React.FC<OurClientsProps> = ({ className }) => {
   const containerRef = useRef<HTMLElement>(null);
+  const { getSectionList } = useCmsContent();
+
+  const resolvedLogos = useMemo(() => {
+    const cmsClients = getSectionList<{ name?: string; image?: string }>(
+      'about',
+      'clients',
+      'clients',
+      []
+    );
+    if (!cmsClients || cmsClients.length === 0) return clientLogos;
+    return cmsClients
+      .filter((c) => Boolean(c?.image || c?.name))
+      .map((c, idx) => ({
+        id: clientLogos[idx]?.id || `cms_client_${idx}`,
+        name: c.name || clientLogos[idx]?.name || `Client ${idx + 1}`,
+        src: c.image || clientLogos[idx]?.src || '',
+      }));
+  }, [getSectionList]);
 
   // Scroll Tracking for Smooth Reactivity
   const { scrollYProgress } = useScroll({
@@ -435,15 +454,15 @@ export const OurClients: React.FC<OurClientsProps> = ({ className }) => {
   const row3Nudge = useTransform(smoothVelocity, [-1, 1], [-25, 25]);
 
   // Split verified logos into 2 balanced rows for mobile
-  const half = Math.ceil(clientLogos.length / 2);
-  const row1Logos = clientLogos.slice(0, half);
-  const row2Logos = clientLogos.slice(half);
+  const half = Math.ceil(resolvedLogos.length / 2);
+  const row1Logos = resolvedLogos.slice(0, half);
+  const row2Logos = resolvedLogos.slice(half);
 
   // 3-row split for wide desktop view
-  const third = Math.ceil(clientLogos.length / 3);
-  const dRow1 = clientLogos.slice(0, third);
-  const dRow2 = clientLogos.slice(third, third * 2);
-  const dRow3 = clientLogos.slice(third * 2);
+  const third = Math.ceil(resolvedLogos.length / 3);
+  const dRow1 = resolvedLogos.slice(0, third);
+  const dRow2 = resolvedLogos.slice(third, third * 2);
+  const dRow3 = resolvedLogos.slice(third * 2);
 
   return (
     <section

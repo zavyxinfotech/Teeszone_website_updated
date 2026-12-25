@@ -174,21 +174,38 @@ export const QuoteCTA: React.FC<QuoteCTAProps> = ({ variant, onOpenQuote }) => {
               {!isHome && (
                 <div className="pt-4 flex flex-nowrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5">
                   <div className="flex items-center -space-x-1.5 sm:-space-x-2 shrink-0">
-                    <img
-                      src="/assets/images/reviews/client-maheswaran.png"
-                      alt="Maheswaran"
-                      className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
-                    />
-                    <img
-                      src="/assets/images/reviews/client-ravikumar.png"
-                      alt="Ravikumar"
-                      className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
-                    />
-                    <img
-                      src="/assets/images/reviews/client-prabhu.png"
-                      alt="Prabhu"
-                      className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
-                    />
+                    {(() => {
+                      const fallbackAvatars = [
+                        { name: 'Maheswaran', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/reviews/client-maheswaran.webp' },
+                        { name: 'Ravikumar', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/reviews/client-ravikumar.webp' },
+                        { name: 'Prabhu', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/reviews/client-prabhu.webp' },
+                      ];
+                      let avatars = fallbackAvatars;
+                      const rawTestimonials = getSectionText('about', 'bottom_cta', 'testimonials', '');
+                      if (rawTestimonials) {
+                        try {
+                          const parsed = JSON.parse(rawTestimonials);
+                          if (Array.isArray(parsed) && parsed.length > 0) {
+                            avatars = parsed
+                              .filter((t: { image?: string }) => Boolean(t?.image))
+                              .map((t: { name?: string; image?: string }, idx: number) => ({
+                                name: t.name || fallbackAvatars[idx]?.name || 'Client',
+                                image: t.image || fallbackAvatars[idx]?.image || '',
+                              }));
+                          }
+                        } catch {
+                          // fallback
+                        }
+                      }
+                      return avatars.map((av, idx) => (
+                        <img
+                          key={`${av.name}-${idx}`}
+                          src={av.image}
+                          alt={av.name}
+                          className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#73011c] shadow-sm"
+                        />
+                      ));
+                    })()}
                     <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-[#4285F4] border-2 border-[#73011c] flex items-center justify-center text-[9px] sm:text-xs font-heading font-black text-white shadow-sm shrink-0">
                       <CountUpNumber end={500} suffix="+" />
                     </div>

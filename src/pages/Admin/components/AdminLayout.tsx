@@ -1,23 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BarChart3,
-  Bell,
   ChevronDown,
   ChevronRight,
   ClipboardList,
   ExternalLink,
   FileEdit,
   FileText,
-  Image as ImageIcon,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Mail,
   Menu,
-  Package,
-  Search,
   Settings,
   Shield,
   Sparkles,
@@ -86,6 +82,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const [contentExpanded, setContentExpanded] = useState(activeModule === 'content');
   const [profileOpen, setProfileOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (activeModule === 'enquiries') setEnquiriesExpanded(true);
+    if (activeModule === 'content') setContentExpanded(true);
+  }, [activeModule]);
 
   const navItems: {
     key: AdminModuleKey;
@@ -296,39 +297,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             >
               <Menu className="h-5 w-5" />
             </button>
-
-            <div className="relative hidden sm:block sm:w-72 md:w-96">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                value={globalSearch}
-                onChange={(e) => onGlobalSearchChange(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && globalSearch.trim()) {
-                    onSelectModule('enquiries', 'all');
-                  }
-                }}
-                placeholder="Search enquiries by name, ref, phone, email..."
-                className="w-full rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] py-2 pl-9 pr-3 text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:border-[#800020] focus:bg-white focus:outline-none"
-              />
-            </div>
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => onSelectModule('enquiries', 'all')}
-              className="relative rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] p-2 text-[#59061A] hover:bg-[#FDF2F4]"
-              title="Pending & New Enquiries"
-            >
-              <Bell className="h-4 w-4" />
-              {pendingCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#800020] px-1 text-[10px] font-semibold text-white">
-                  {pendingCount > 99 ? '99+' : pendingCount}
-                </span>
-              )}
-            </button>
-
             <div className="relative">
               <button
                 type="button"

@@ -6,11 +6,9 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  FolderOpen,
   GripVertical,
   History,
   Image as ImageIcon,
-  Link2,
   Loader2,
   Plus,
   RotateCcw,
@@ -22,27 +20,41 @@ import {
   X,
 } from 'lucide-react';
 import {
+  deleteMediaByUrl,
   fetchCmsRevisions,
   fetchCmsSections,
-  fetchMediaAssets,
   reorderCmsSections,
   restoreCmsRevision,
   saveCmsSection,
   toggleCmsSection,
   uploadMediaAsset,
 } from '@/services/adminV2Service';
+import { clearCmsCache } from '@/hooks/useCmsContent';
 import { CMS_PAGES, DEFAULT_BLUEPRINTS } from '@/data/cmsBlueprints';
 import { ProductImagesManager } from './ProductImagesManager';
-import type { CmsRevisionRecord, CmsSectionRecord, MediaAssetRecord } from '@/types/adminDashboard';
+import type { CmsRevisionRecord, CmsSectionRecord } from '@/types/adminDashboard';
 
 interface WebsiteContentManagerProps {
   activePage: string;
   onSelectPage: (page: string) => void;
+  activeSection?: string;
+  onSelectSection?: (sectionKey: string) => void;
 }
 
 function isImageFieldKey(key: string): boolean {
   const k = key.toLowerCase();
+  if (k.includes('alt') || k.includes('caption') || k.includes('label') || k.includes('title')) {
+    return false;
+  }
   return k.includes('image') || k.includes('img') || k.includes('banner') || k.includes('photo') || k.includes('avatar');
+}
+
+function isVideoFieldKey(key: string): boolean {
+  const k = key.toLowerCase();
+  if (k.includes('alt') || k.includes('caption') || k.includes('label') || k.includes('title') || k.includes('description')) {
+    return false;
+  }
+  return k.includes('video') || k.includes('mp4') || k.includes('webm');
 }
 
 function isListField(val: string): boolean {
@@ -75,6 +87,8 @@ function getFieldHelper(key: string): string {
 export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
   activePage,
   onSelectPage,
+  activeSection,
+  onSelectSection,
 }) => {
   const [sections, setSections] = useState<CmsSectionRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,17 +100,10 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
   const [isEnabled, setIsEnabled] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
-  const [imageMode, setImageMode] = useState<Record<string, 'url' | 'upload'>>({});
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [revisions, setRevisions] = useState<CmsRevisionRecord[]>([]);
   const [showRevisions, setShowRevisions] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-
-  // Media Library Picker Modal State
-  const [pickerField, setPickerField] = useState<string | null>(null);
-  const [mediaAssets, setMediaAssets] = useState<MediaAssetRecord[]>([]);
-  const [mediaLoading, setMediaLoading] = useState(false);
-  const [mediaSearch, setMediaSearch] = useState('');
 
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -105,8 +112,11 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
     return JSON.stringify({ formFields, sectionTitle, isEnabled }) !== savedSnapshot;
   }, [formFields, sectionTitle, isEnabled, savedSnapshot]);
 
-  const selectSection = (sec: CmsSectionRecord) => {
+  const selectSection = (sec: CmsSectionRecord, notifyParent = true) => {
     setSelectedKey(sec.section_key);
+    if (notifyParent) {
+      onSelectSection?.(sec.section_key);
+    }
     setSectionTitle(sec.title);
     setIsEnabled(sec.is_enabled);
     const source = sec.draft || sec.content || {};
@@ -127,7 +137,15 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       const dbSections = res.sections;
       const blueprints = DEFAULT_BLUEPRINTS[activePage] || [];
 
-      const merged: CmsSectionRecord[] = [...dbSections];
+      const merged: CmsSectionRecord[] = dbSections.map((sec) => {
+        const bp = blueprints.find((b) => b.sectionKey === sec.section_key);
+        if (!bp) return sec;
+        return {
+          ...sec,
+          content: { ...bp.fields, ...(sec.content || {}) },
+          draft: sec.draft ? { ...bp.fields, ...sec.draft } : null,
+        };
+      });
       blueprints.forEach((bp, idx) => {
         if (!merged.some((s) => s.section_key === bp.sectionKey)) {
           merged.push({
@@ -147,8 +165,9 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
 
       setSections(merged);
       if (merged.length > 0) {
-        const target = merged.find((s) => s.section_key === selectedKey) || merged[0];
-        selectSection(target);
+        const preferred = activeSection || selectedKey;
+        const target = merged.find((s) => s.section_key === preferred) || merged[0];
+        selectSection(target, !activeSection);
       } else {
         setSelectedKey('');
         setFormFields({});
@@ -169,7 +188,11 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         updated_at: '',
       }));
       setSections(fallback);
-      if (fallback.length > 0) selectSection(fallback[0]);
+      if (fallback.length > 0) {
+        const preferred = activeSection || selectedKey;
+        const target = fallback.find((s) => s.section_key === preferred) || fallback[0];
+        selectSection(target, !activeSection);
+      }
     } finally {
       setLoading(false);
     }
@@ -180,19 +203,6 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage]);
 
-  const openMediaPicker = async (fieldKey: string) => {
-    setPickerField(fieldKey);
-    setMediaLoading(true);
-    try {
-      const res = await fetchMediaAssets();
-      setMediaAssets(res.assets);
-    } catch {
-      setMediaAssets([]);
-    } finally {
-      setMediaLoading(false);
-    }
-  };
-
   const filteredSections = useMemo(() => {
     const q = sectionSearch.trim().toLowerCase();
     if (!q) return sections;
@@ -200,17 +210,6 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       (s) => s.title.toLowerCase().includes(q) || s.section_key.toLowerCase().includes(q)
     );
   }, [sections, sectionSearch]);
-
-  const filteredMedia = useMemo(() => {
-    const q = mediaSearch.trim().toLowerCase();
-    if (!q) return mediaAssets;
-    return mediaAssets.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.folder.toLowerCase().includes(q) ||
-        a.file_path.toLowerCase().includes(q)
-    );
-  }, [mediaAssets, mediaSearch]);
 
   const currentSection = sections.find((s) => s.section_key === selectedKey) || null;
   const pageMeta = CMS_PAGES.find((p) => p.key === activePage) || CMS_PAGES[0];
@@ -237,6 +236,23 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
     setFeedback({ type: 'success', text: 'Reverted unsaved changes.' });
   };
 
+  const persistAndPublishFields = async (nextFields: Record<string, string>) => {
+    if (!currentSection) return;
+    await saveCmsSection({
+      action: 'publish',
+      pageKey: activePage,
+      sectionKey: currentSection.section_key,
+      title: sectionTitle || currentSection.title,
+      content: nextFields,
+      isEnabled,
+      sortOrder: currentSection.sort_order,
+    });
+    clearCmsCache();
+    setFormFields(nextFields);
+    setSavedSnapshot(JSON.stringify({ formFields: nextFields, sectionTitle, isEnabled }));
+    await loadPage();
+  };
+
   const handleImageUpload = async (fieldKey: string, file: File | undefined) => {
     if (!file) return;
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
@@ -249,6 +265,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       return;
     }
 
+    const oldUrl = (formFields[fieldKey] || '').trim();
     setUploadingField(fieldKey);
     setFeedback(null);
     try {
@@ -259,13 +276,109 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       formData.append('altText', sectionTitle || fieldKey);
       const res = await uploadMediaAsset(formData);
       if (res.url) {
-        setFormFields((prev) => ({ ...prev, [fieldKey]: res.url }));
-        setFeedback({ type: 'success', text: 'Image uploaded. Click Save Draft or Publish Changes to apply.' });
+        const nextFields = { ...formFields, [fieldKey]: res.url };
+        await persistAndPublishFields(nextFields);
+        if (oldUrl && oldUrl !== res.url) {
+          await deleteMediaByUrl(oldUrl).catch(() => null);
+        }
+        setFeedback({ type: 'success', text: 'Image replaced and published to AWS S3 & MySQL.' });
       }
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Image upload failed.',
+        text: err instanceof Error ? err.message : 'Image upload failed. Existing image kept intact.',
+      });
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const handleDeleteImageField = async (fieldKey: string) => {
+    const oldUrl = (formFields[fieldKey] || '').trim();
+    if (!oldUrl) return;
+    if (!window.confirm('Delete this image? If not used elsewhere, it will also be removed from AWS S3.')) {
+      return;
+    }
+    setUploadingField(fieldKey);
+    setFeedback(null);
+    try {
+      const nextFields = { ...formFields, [fieldKey]: '' };
+      await persistAndPublishFields(nextFields);
+      const delRes = await deleteMediaByUrl(oldUrl).catch(() => null);
+      setFeedback({
+        type: 'success',
+        text: delRes?.message || 'Image reference deleted.',
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to delete image.',
+      });
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const handleVideoUpload = async (fieldKey: string, file: File | undefined) => {
+    if (!file) return;
+    const allowed = ['video/mp4', 'video/webm'];
+    if (!allowed.includes(file.type)) {
+      setFeedback({ type: 'error', text: 'Unsupported video format. Please upload MP4 or WebM.' });
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      setFeedback({ type: 'error', text: 'Video must be 25 MB or smaller.' });
+      return;
+    }
+
+    const oldUrl = (formFields[fieldKey] || '').trim();
+    setUploadingField(fieldKey);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', `cms-${activePage}`);
+      formData.append('title', `${activePage}-${fieldKey}`);
+      formData.append('altText', sectionTitle || fieldKey);
+      const res = await uploadMediaAsset(formData);
+      if (res.url) {
+        const nextFields = { ...formFields, [fieldKey]: res.url };
+        await persistAndPublishFields(nextFields);
+        if (oldUrl && oldUrl !== res.url) {
+          await deleteMediaByUrl(oldUrl).catch(() => null);
+        }
+        setFeedback({ type: 'success', text: 'Video replaced and published to AWS S3 & MySQL.' });
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Video upload failed. Existing video kept intact.',
+      });
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const handleDeleteVideoField = async (fieldKey: string) => {
+    const oldUrl = (formFields[fieldKey] || '').trim();
+    if (!oldUrl) return;
+    if (!window.confirm('Delete this video? If not used elsewhere, it will also be removed from AWS S3.')) {
+      return;
+    }
+    setUploadingField(fieldKey);
+    setFeedback(null);
+    try {
+      const nextFields = { ...formFields, [fieldKey]: '' };
+      await persistAndPublishFields(nextFields);
+      const delRes = await deleteMediaByUrl(oldUrl).catch(() => null);
+      setFeedback({
+        type: 'success',
+        text: delRes?.message || 'Video reference deleted.',
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to delete video.',
       });
     } finally {
       setUploadingField(null);
@@ -298,6 +411,9 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         isEnabled,
         sortOrder: currentSection.sort_order,
       });
+      if (action === 'publish') {
+        clearCmsCache();
+      }
       setFeedback({ type: 'success', text: res.message });
       setSavedSnapshot(JSON.stringify({ formFields, sectionTitle, isEnabled }));
       await loadPage();
@@ -444,18 +560,11 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                             {prettifyFieldLabel(subKey)}
                           </label>
                           <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => void openMediaPicker(`${fieldKey}::${idx}::${subKey}`)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#59061A] hover:bg-[#FDF2F4]"
-                            >
-                              <FolderOpen className="h-3 w-3" /> Media Library
-                            </button>
                             <label
                               htmlFor={inputId}
                               className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#800020] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#59061A]"
                             >
-                              <Upload className="h-3 w-3" /> Upload
+                              <Upload className="h-3 w-3" /> {subVal ? 'Edit / Replace Image' : 'Upload Image'}
                               <input
                                 id={inputId}
                                 type="file"
@@ -464,6 +573,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                                 onChange={async (e) => {
                                   const f = e.target.files?.[0];
                                   if (!f) return;
+                                  const oldUrl = String(subVal || '').trim();
                                   setUploadingField(`${fieldKey}-${idx}`);
                                   try {
                                     const fd = new FormData();
@@ -474,8 +584,12 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                                     if (res.url) {
                                       const next = [...items];
                                       next[idx] = { ...next[idx], [subKey]: res.url };
-                                      updateItems(next);
-                                      setFeedback({ type: 'success', text: 'Image uploaded. Save or Publish to apply.' });
+                                      const nextFields = { ...formFields, [fieldKey]: JSON.stringify(next) };
+                                      await persistAndPublishFields(nextFields);
+                                      if (oldUrl && oldUrl !== res.url) {
+                                        await deleteMediaByUrl(oldUrl).catch(() => null);
+                                      }
+                                      setFeedback({ type: 'success', text: 'Image replaced and published to AWS S3 & MySQL.' });
                                     }
                                   } catch (err) {
                                     setFeedback({ type: 'error', text: err instanceof Error ? err.message : 'Upload failed.' });
@@ -486,24 +600,40 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                                 }}
                               />
                             </label>
+                            {subVal && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const oldUrl = String(subVal).trim();
+                                  if (!window.confirm('Delete this image? If unused elsewhere, it will be removed from AWS S3.')) {
+                                    return;
+                                  }
+                                  setUploadingField(`${fieldKey}-${idx}`);
+                                  try {
+                                    const next = [...items];
+                                    next[idx] = { ...next[idx], [subKey]: '' };
+                                    const nextFields = { ...formFields, [fieldKey]: JSON.stringify(next) };
+                                    await persistAndPublishFields(nextFields);
+                                    const delRes = await deleteMediaByUrl(oldUrl).catch(() => null);
+                                    setFeedback({ type: 'success', text: delRes?.message || 'Image deleted.' });
+                                  } catch (err) {
+                                    setFeedback({ type: 'error', text: err instanceof Error ? err.message : 'Delete failed.' });
+                                  } finally {
+                                    setUploadingField(null);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50"
+                                title="Delete Image"
+                              >
+                                <Trash2 className="h-3 w-3" /> Delete Image
+                              </button>
+                            )}
                           </div>
                         </div>
                         {subVal && (
                           <div className="flex items-center gap-3 rounded-lg bg-white p-2">
                             <img src={String(subVal)} alt={item.title || subKey} className="h-12 w-16 rounded object-cover" />
                             <span className="min-w-0 flex-1 truncate text-[11px] text-slate-500">{String(subVal)}</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = [...items];
-                                next[idx] = { ...next[idx], [subKey]: '' };
-                                updateItems(next);
-                              }}
-                              className="rounded p-1 text-red-600 hover:bg-red-50"
-                              title="Remove image"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
                           </div>
                         )}
                       </div>
@@ -735,8 +865,91 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                       return renderListEditor(key, val);
                     }
 
+                    if (isVideoFieldKey(key)) {
+                      return (
+                        <div key={key} className="rounded-xl bg-[#FCF7F1] p-4 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <label className="block text-xs font-medium text-[#0F172A]">
+                                {prettifyFieldLabel(key)}
+                              </label>
+                              <p className="text-[11.5px] text-slate-500">
+                                Upload MP4 or WebM video (max 25 MB) or edit the video URL below.
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                ref={(el) => {
+                                  fileInputRefs.current[key] = el;
+                                }}
+                                type="file"
+                                accept="video/mp4,video/webm"
+                                className="hidden"
+                                onChange={(e) => {
+                                  void handleVideoUpload(key, e.target.files?.[0]);
+                                  e.target.value = '';
+                                }}
+                              />
+                              <button
+                                type="button"
+                                disabled={uploadingField === key}
+                                onClick={() => fileInputRefs.current[key]?.click()}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#59061A] disabled:opacity-60"
+                              >
+                                {uploadingField === key ? (
+                                  <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Upload className="h-3.5 w-3.5" /> {val ? 'Edit / Replace Video' : 'Upload Video'}
+                                  </>
+                                )}
+                              </button>
+                              {val && (
+                                <button
+                                  type="button"
+                                  disabled={uploadingField === key}
+                                  onClick={() => void handleDeleteVideoField(key)}
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-1.5 text-[12px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" /> Delete Video
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {val && (
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-white p-2.5">
+                              <video
+                                src={val}
+                                controls
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="h-24 w-40 rounded-lg object-cover bg-black shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700">
+                                  Active Video
+                                </span>
+                                <p className="mt-1 truncate text-[11.5px] text-slate-500">{val}</p>
+                              </div>
+                            </div>
+                          )}
+
+                          <input
+                            type="text"
+                            value={val}
+                            onChange={(e) => setFormFields({ ...formFields, [key]: e.target.value })}
+                            placeholder="/assets/videos/... or https://..."
+                            className="w-full rounded-xl border border-[#E8DCD0] bg-white px-3.5 py-2 text-[13px] focus:border-[#800020] focus:outline-none"
+                          />
+                        </div>
+                      );
+                    }
+
                     if (isImageFieldKey(key)) {
-                      const mode = imageMode[key] || 'url';
                       return (
                         <div key={key} className="rounded-xl bg-[#FCF7F1] p-4 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -746,34 +959,45 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                               </label>
                               <p className="text-[11.5px] text-slate-500">{getFieldHelper(key)}</p>
                             </div>
-                            <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                ref={(el) => {
+                                  fileInputRefs.current[key] = el;
+                                }}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                                className="hidden"
+                                onChange={(e) => {
+                                  void handleImageUpload(key, e.target.files?.[0]);
+                                  e.target.value = '';
+                                }}
+                              />
                               <button
                                 type="button"
-                                onClick={() => void openMediaPicker(key)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#59061A] hover:bg-[#FDF2F4]"
+                                disabled={uploadingField === key}
+                                onClick={() => fileInputRefs.current[key]?.click()}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#59061A] disabled:opacity-60"
                               >
-                                <FolderOpen className="h-3 w-3" /> Media Library
+                                {uploadingField === key ? (
+                                  <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing...
+                                  </>
+                                ) : (
+                                  <>
+                                    <ImageIcon className="h-3.5 w-3.5" /> {val ? 'Edit / Replace Image' : 'Upload Image'}
+                                  </>
+                                )}
                               </button>
-                              <div className="flex rounded-lg bg-white p-0.5 text-[11.5px]">
+                              {val && (
                                 <button
                                   type="button"
-                                  onClick={() => setImageMode((m) => ({ ...m, [key]: 'url' }))}
-                                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 ${
-                                    mode === 'url' ? 'bg-[#800020] text-white' : 'text-slate-600'
-                                  }`}
+                                  disabled={uploadingField === key}
+                                  onClick={() => void handleDeleteImageField(key)}
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-1.5 text-[12px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
                                 >
-                                  <Link2 className="h-3 w-3" /> URL
+                                  <Trash2 className="h-3.5 w-3.5" /> Delete Image
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setImageMode((m) => ({ ...m, [key]: 'upload' }))}
-                                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 ${
-                                    mode === 'upload' ? 'bg-[#800020] text-white' : 'text-slate-600'
-                                  }`}
-                                >
-                                  <Upload className="h-3 w-3" /> Upload
-                                </button>
-                              </div>
+                              )}
                             </div>
                           </div>
 
@@ -786,59 +1010,10 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                               />
                               <div className="min-w-0 flex-1">
                                 <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700">
-                                  Active Image
+                                  Active Image (CloudFront)
                                 </span>
                                 <p className="mt-1 truncate text-[11.5px] text-slate-500">{val}</p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setFormFields((prev) => ({ ...prev, [key]: '' }))}
-                                className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                                title="Remove image"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          )}
-
-                          {mode === 'url' ? (
-                            <input
-                              type="text"
-                              value={val}
-                              onChange={(e) => setFormFields((prev) => ({ ...prev, [key]: e.target.value }))}
-                              placeholder="https://... or /assets/images/..."
-                              className="w-full rounded-xl border border-[#E8DCD0] bg-white px-3.5 py-2 text-[13px] focus:border-[#800020] focus:outline-none"
-                            />
-                          ) : (
-                            <div className="flex items-center gap-3">
-                              <input
-                                ref={(el) => {
-                                  fileInputRefs.current[key] = el;
-                                }}
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
-                                className="hidden"
-                                onChange={(e) => void handleImageUpload(key, e.target.files?.[0])}
-                              />
-                              <button
-                                type="button"
-                                disabled={uploadingField === key}
-                                onClick={() => fileInputRefs.current[key]?.click()}
-                                className="inline-flex items-center gap-2 rounded-xl bg-[#800020] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#59061A] disabled:opacity-60"
-                              >
-                                {uploadingField === key ? (
-                                  <>
-                                    <Loader2 className="h-4 w-4 animate-spin" /> Uploading...
-                                  </>
-                                ) : (
-                                  <>
-                                    <ImageIcon className="h-4 w-4" /> {val ? 'Replace Image' : 'Upload Image'}
-                                  </>
-                                )}
-                              </button>
-                              <span className="text-[11.5px] text-slate-500">
-                                JPG, PNG, WebP, SVG (max 6 MB)
-                              </span>
                             </div>
                           )}
                         </div>
@@ -947,90 +1122,6 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
             ) : (
               <p className="py-12 text-center text-[13px] text-slate-400">Select a section to edit.</p>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Media Library Picker Modal */}
-      {pickerField && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[85vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E8DCD0] px-5 py-3.5">
-              <h3 className="text-[15px] font-semibold text-[#0F172A]">
-                Select Image from Media Library
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPickerField(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="border-b border-[#F1E7DC] px-5 py-2.5">
-              <input
-                type="text"
-                value={mediaSearch}
-                onChange={(e) => setMediaSearch(e.target.value)}
-                placeholder="Search media by title, folder, or path..."
-                className="w-full rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] px-3.5 py-2 text-[13px] focus:border-[#800020] focus:outline-none"
-              />
-            </div>
-            <div className="flex-1 overflow-y-auto p-5">
-              {mediaLoading ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#800020]" />
-                </div>
-              ) : filteredMedia.length === 0 ? (
-                <p className="py-10 text-center text-[13px] text-slate-500">
-                  No uploaded images found in Media Library.
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                  {filteredMedia.map((asset) => (
-                    <button
-                      key={asset.id}
-                      type="button"
-                      onClick={() => {
-                        if (pickerField.includes('::')) {
-                          const [fKey, idxStr, sKey] = pickerField.split('::');
-                          const itemIdx = Number(idxStr);
-                          setFormFields((prev) => {
-                            try {
-                              const arr = JSON.parse(prev[fKey] || '[]');
-                              if (Array.isArray(arr) && arr[itemIdx]) {
-                                arr[itemIdx] = { ...arr[itemIdx], [sKey]: asset.file_path };
-                                return { ...prev, [fKey]: JSON.stringify(arr) };
-                              }
-                            } catch {
-                              // ignore
-                            }
-                            return prev;
-                          });
-                        } else {
-                          setFormFields((prev) => ({ ...prev, [pickerField]: asset.file_path }));
-                        }
-                        setPickerField(null);
-                        setFeedback({ type: 'success', text: 'Image selected from Media Library.' });
-                      }}
-                      className="group overflow-hidden rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] text-left transition hover:border-[#800020]"
-                    >
-                      <div className="aspect-video w-full bg-[#FAF4EC] overflow-hidden">
-                        <img
-                          src={asset.file_path}
-                          alt={asset.alt_text || asset.title}
-                          className="h-full w-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                      </div>
-                      <div className="p-2">
-                        <div className="truncate text-[11.5px] font-medium text-[#0F172A]">{asset.title}</div>
-                        <div className="truncate text-[10px] text-slate-400">{asset.folder}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
         </div>
       )}

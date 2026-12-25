@@ -88,18 +88,6 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'category/:slug',
-        element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <CategoryPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'categories/:slug',
-        element: <RedirectCategoryAlias />,
-      },
-      {
         path: 'category/corporate',
         element: (
           <Suspense fallback={<LoadingFallback />}>
@@ -166,6 +154,18 @@ export const router = createBrowserRouter([
       {
         path: 'category/academics',
         element: <Navigate to="/category/sports-academics" replace />,
+      },
+      {
+        path: 'category/:slug',
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <CategoryPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'categories/:slug',
+        element: <RedirectCategoryAlias />,
       },
       {
         path: 'products/aerosoft-polo-tshirts',
@@ -274,7 +274,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: '/admin/dashboard',
+    path: '/admin/dashboard/:module?/:page?/:section?',
     element: (
       <Suspense fallback={<LoadingFallback />}>
         <AdminDashboardPage />

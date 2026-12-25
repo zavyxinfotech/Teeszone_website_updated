@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Network, TrendingUp, Handshake, ArrowRight } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface BNIMemberSlideProps {
   onOpenQuote?: () => void;
@@ -29,6 +30,29 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
   onScrollToStory,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+  const chapterLabel = getSectionText('about', 'hero', 'slide2ChapterLabel', 'BNI TYCOON ERODE');
+  const slide2Heading = getSectionText('about', 'hero', 'slide2Heading', 'TeesZone is a Proud Member of BNI');
+  const slide2Description = getSectionText(
+    'about',
+    'hero',
+    'slide2Description',
+    'As part of the global BNI business network, we build meaningful partnerships and connect with businesses to deliver trusted custom apparel and corporate clothing solutions.'
+  );
+  const slide2CtaLabel = getSectionText('about', 'hero', 'slide2CtaLabel', 'Know More About Our BNI Journey');
+  const slide2CtaLink = getSectionText('about', 'hero', 'slide2CtaLink', 'https://www.teeszone.in/bni/');
+  const slide2LogoImage = getSectionText(
+    'about',
+    'hero',
+    'slide2LogoImage',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/bni-proud-member-logo.webp'
+  );
+  const slide2Image = getSectionText(
+    'about',
+    'hero',
+    'slide2Image',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/bni-team-award.webp'
+  );
 
   return (
     <div className="relative w-full h-full flex flex-col justify-center">
@@ -61,13 +85,13 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
 
               <div className="flex flex-col items-center justify-center text-center">
                 <img
-                  src="/assets/images/about/bni-proud-member-logo.webp"
+                  src={slide2LogoImage}
                   alt="Proud BNI Member Logo"
                   className="h-8 xl:h-9 w-auto object-contain filter drop-shadow-xs"
                   loading="eager"
                 />
                 <span className="text-xs font-heading font-extrabold uppercase tracking-wider text-burgundy-700 whitespace-nowrap mt-1 text-center">
-                  BNI TYCOON ERODE
+                  {chapterLabel}
                 </span>
               </div>
             </motion.div>
@@ -78,12 +102,7 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
               transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="text-4xl sm:text-5xl lg:text-[44px] xl:text-[50px] font-heading font-bold text-charcoal-900 leading-[1.1] tracking-tight"
             >
-              <span className="block text-charcoal-900 lg:whitespace-nowrap">
-                TeesZone is a Proud
-              </span>
-              <span className="block text-charcoal-900 mt-1 whitespace-nowrap">
-                Member of <span className="text-burgundy-700">BNI</span>
-              </span>
+              {slide2Heading}
             </motion.h1>
 
             <motion.p
@@ -92,7 +111,7 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
               transition={{ duration: 0.75, delay: 0.25, ease: 'easeOut' }}
               className="text-base sm:text-lg xl:text-[18.5px] text-charcoal-700 leading-relaxed font-normal max-w-xl"
             >
-              As part of the global BNI business network, we build meaningful partnerships and connect with businesses to deliver trusted custom apparel and corporate clothing solutions.
+              {slide2Description}
             </motion.p>
 
             <motion.div
@@ -123,12 +142,12 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
               className="pt-2"
             >
               <a
-                href="https://www.teeszone.in/bni/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={slide2CtaLink}
+                target={slide2CtaLink.startsWith('http') ? '_blank' : undefined}
+                rel={slide2CtaLink.startsWith('http') ? 'noopener noreferrer' : undefined}
                 className="inline-flex items-center gap-3 px-8 py-3.5 xl:px-9 xl:py-4 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-medium text-base sm:text-lg shadow-soft hover:shadow-soft-lg transition-all duration-300 group cursor-pointer"
               >
-                <span>Know More About Our BNI Journey</span>
+                <span>{slide2CtaLabel}</span>
                 <ArrowRight className="w-4 h-4 xl:w-5 xl:h-5 transition-transform duration-300 group-hover:translate-x-1" />
               </a>
             </motion.div>
@@ -148,7 +167,7 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
               }}
             >
               <img
-                src="/assets/images/about/bni-team-award.webp"
+                src={slide2Image}
                 alt="TeesZone Clothing Private Limited - BNI Tycoon Season 07 Awards Celebration"
                 className="w-full h-full object-cover object-center filter saturate-[1.05] contrast-[1.03]"
                 loading="eager"
@@ -185,13 +204,13 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
 
               <div className="flex flex-col items-center justify-center text-center">
                 <img
-                  src="/assets/images/about/bni-proud-member-logo.webp"
+                  src={slide2LogoImage}
                   alt="Proud BNI Member"
                   className="h-6 sm:h-7 w-auto object-contain"
                   loading="eager"
                 />
                 <span className="text-[9.5px] sm:text-[10.5px] font-heading font-extrabold uppercase tracking-wide text-burgundy-700 whitespace-nowrap mt-0.5 text-center">
-                  BNI TYCOON ERODE
+                  {chapterLabel}
                 </span>
               </div>
             </motion.div>
@@ -203,12 +222,7 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
               transition={{ duration: 0.7, delay: 0.15 }}
               className="text-[24px] min-[375px]:text-[26px] sm:text-3xl font-heading font-bold leading-[1.12] tracking-tight text-center max-w-[340px] sm:max-w-md mx-auto"
             >
-              <span className="block text-charcoal-900">
-                TeesZone is a Proud
-              </span>
-              <span className="block text-charcoal-900 mt-0.5 whitespace-nowrap">
-                Member of <span className="text-burgundy-700">BNI</span>
-              </span>
+              {slide2Heading}
             </motion.h1>
 
             {/* 3. Supporting Description */}
@@ -218,7 +232,7 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
               transition={{ duration: 0.65, delay: 0.22 }}
               className="text-[13.5px] min-[375px]:text-[14.5px] sm:text-base text-charcoal-700 font-normal leading-relaxed max-w-xs sm:max-w-sm text-center mx-auto"
             >
-              As part of the global BNI business network, we build meaningful partnerships and connect with businesses to deliver trusted custom apparel and corporate clothing solutions.
+              {slide2Description}
             </motion.p>
           </div>
 
@@ -234,7 +248,7 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
             }}
           >
             <img
-              src="/assets/images/about/bni-team-award.webp"
+              src={slide2Image}
               alt="TeesZone Clothing Private Limited - BNI Tycoon Season 07 Partnership"
               className="w-full h-full object-cover object-center filter saturate-[1.05] contrast-[1.03]"
               loading="eager"
@@ -249,12 +263,12 @@ export const BNIMemberSlide: React.FC<BNIMemberSlideProps> = ({
             className="shrink-0"
           >
             <a
-              href="https://www.teeszone.in/bni/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={slide2CtaLink}
+              target={slide2CtaLink.startsWith('http') ? '_blank' : undefined}
+              rel={slide2CtaLink.startsWith('http') ? 'noopener noreferrer' : undefined}
               className="inline-flex items-center gap-1.5 min-[375px]:gap-2 px-4 min-[375px]:px-5 py-2 min-[375px]:py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-medium text-[12.5px] min-[375px]:text-[13.5px] sm:text-sm shadow-soft transition-all active:scale-95 cursor-pointer"
             >
-              <span>Know More About Our BNI Journey</span>
+              <span>{slide2CtaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </motion.div>

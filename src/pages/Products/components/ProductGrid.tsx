@@ -54,11 +54,11 @@ interface ProductGridProps {
 export const ProductGrid: React.FC<ProductGridProps> = ({ onRequestQuote }) => {
   const shouldReduceMotion = useReducedMotion();
   const { products: cmsProducts, getSectionText } = useCmsContent();
-  const eyebrow = getSectionText('products', 'products_hero', 'eyebrow', 'OUR APPAREL COLLECTION');
-  const gridHeading = getSectionText('products', 'products_hero', 'heading', '');
+  const eyebrow = getSectionText('products', 'product_grid', 'eyebrow', 'OUR APPAREL COLLECTION');
+  const gridHeading = getSectionText('products', 'product_grid', 'heading', '');
   const gridDesc = getSectionText(
     'products',
-    'products_hero',
+    'product_grid',
     'description',
     'Discover branded apparel and custom clothing for corporate teams, institutions, promotional campaigns and sports.'
   );

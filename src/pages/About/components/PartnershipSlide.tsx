@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface PartnershipSlideProps {
   onOpenQuote?: () => void;
@@ -58,6 +59,27 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
   onScrollToStory,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+  const slide1Heading = getSectionText(
+    'about',
+    'hero',
+    'slide1Heading',
+    'Custom Apparel Manufacturing with Trust, Quality & Partnerships'
+  );
+  const slide1Description = getSectionText(
+    'about',
+    'hero',
+    'slide1Description',
+    'At TeesZone, we specialize in custom T-shirt manufacturing, corporate uniforms and branded apparel, delivering quality-driven production and tailored clothing solutions for businesses, institutions and brands.'
+  );
+  const slide1CtaLabel = getSectionText('about', 'hero', 'slide1CtaLabel', 'Know More About TeesZone');
+  const slide1CtaLink = getSectionText('about', 'hero', 'slide1CtaLink', '#our-story');
+  const slide1Image = getSectionText(
+    'about',
+    'hero',
+    'slide1Image',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/event-partnership-stage.webp'
+  );
 
   return (
     <div className="relative w-full h-full flex flex-col justify-center">
@@ -78,12 +100,7 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
               transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="text-4xl sm:text-5xl lg:text-[44px] xl:text-[50px] font-heading font-bold text-charcoal-900 leading-[1.1] tracking-tight"
             >
-              <span className="text-charcoal-900">
-                Custom Apparel Manufacturing with{' '}
-              </span>
-              <span className="text-burgundy-700">
-                Trust, Quality &amp; Partnerships
-              </span>
+              {slide1Heading}
             </motion.h1>
 
             <motion.p
@@ -92,7 +109,7 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
               transition={{ duration: 0.75, delay: 0.25, ease: 'easeOut' }}
               className="text-base sm:text-lg xl:text-[18.5px] text-charcoal-700 leading-relaxed font-normal max-w-xl"
             >
-              At TeesZone, we specialize in custom T-shirt manufacturing, corporate uniforms and branded apparel, delivering quality-driven production and tailored clothing solutions for businesses, institutions and brands.
+              {slide1Description}
             </motion.p>
 
             <motion.div
@@ -123,11 +140,11 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
               className="pt-2"
             >
               <a
-                href="#our-story"
-                onClick={onScrollToStory}
+                href={slide1CtaLink}
+                onClick={slide1CtaLink === '#our-story' ? onScrollToStory : undefined}
                 className="inline-flex items-center gap-3 px-8 py-3.5 xl:px-9 xl:py-4 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-medium text-base sm:text-lg shadow-soft hover:shadow-soft-lg transition-all duration-300 group cursor-pointer"
               >
-                <span>Know More About TeesZone</span>
+                <span>{slide1CtaLabel}</span>
                 <ArrowRight className="w-4 h-4 xl:w-5 xl:h-5 transition-transform duration-300 group-hover:translate-x-1" />
               </a>
             </motion.div>
@@ -146,7 +163,7 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
               }}
             >
               <img
-                src="/assets/images/about/event-partnership-stage.webp"
+                src={slide1Image}
                 alt="TeesZone - Custom Apparel Manufacturing with Trust, Quality & Partnerships at 50 Years of Ilaiyaraaja Celebration"
                 className="w-full h-full object-cover object-center filter saturate-[1.04] contrast-[1.03]"
                 loading="eager"
@@ -171,12 +188,7 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
               transition={{ duration: 0.7, delay: 0.15 }}
               className="text-[24px] min-[375px]:text-[26px] sm:text-3xl font-heading font-bold text-charcoal-900 leading-[1.12] tracking-tight text-center max-w-[340px] sm:max-w-md mx-auto"
             >
-              <span className="text-charcoal-900">
-                Custom Apparel Manufacturing with{' '}
-              </span>
-              <span className="text-burgundy-700">
-                Trust, Quality &amp; Partnerships
-              </span>
+              {slide1Heading}
             </motion.h1>
 
             {/* 2. Description */}
@@ -186,7 +198,7 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
               transition={{ duration: 0.65, delay: 0.22 }}
               className="text-[13.5px] min-[375px]:text-[14.5px] sm:text-base text-charcoal-700 font-normal leading-relaxed max-w-[320px] sm:max-w-sm text-center mx-auto"
             >
-              At TeesZone, we specialize in custom T-shirt manufacturing, corporate uniforms and branded apparel, delivering quality-driven production and tailored clothing solutions for businesses, institutions and brands.
+              {slide1Description}
             </motion.p>
           </div>
 
@@ -202,7 +214,7 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
             }}
           >
             <img
-              src="/assets/images/about/event-partnership-stage.webp"
+              src={slide1Image}
               alt="TeesZone Custom Apparel Manufacturing with Trust, Quality & Partnerships"
               className="w-full h-full object-cover object-center filter saturate-[1.04] contrast-[1.03]"
               loading="eager"
@@ -219,11 +231,11 @@ export const PartnershipSlide: React.FC<PartnershipSlideProps> = ({
             className="shrink-0"
           >
             <a
-              href="#our-story"
-              onClick={onScrollToStory}
+              href={slide1CtaLink}
+              onClick={slide1CtaLink === '#our-story' ? onScrollToStory : undefined}
               className="inline-flex items-center gap-1.5 min-[375px]:gap-2 px-4 min-[375px]:px-5 py-2 min-[375px]:py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-medium text-[12.5px] min-[375px]:text-[13.5px] sm:text-sm shadow-soft transition-all active:scale-95 cursor-pointer"
             >
-              <span>Know More About TeesZone</span>
+              <span>{slide1CtaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </motion.div>

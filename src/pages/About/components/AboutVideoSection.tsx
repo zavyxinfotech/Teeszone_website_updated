@@ -1,6 +1,20 @@
 import React from 'react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const AboutVideoSection: React.FC = () => {
+  const { getSectionText } = useCmsContent();
+  const desktopVideoUrl = getSectionText(
+    'about',
+    'video_section',
+    'desktopVideoUrl',
+    '/assets/videos/teeszone-text-animation-desktop.mp4'
+  );
+  const mobileVideoUrl = getSectionText(
+    'about',
+    'video_section',
+    'mobileVideoUrl',
+    '/assets/videos/teeszone-text-animation-mobile.mp4'
+  );
   return (
     <section className="relative w-full bg-[#FAF5F2] overflow-hidden select-none">
       {/* =========================================================================
@@ -26,15 +40,17 @@ export const AboutVideoSection: React.FC = () => {
         </div>
 
         {/* Desktop Video - Cropped at top to conceal top-left text logo behind top wavy border */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="w-full h-[calc(100%+90px)] -mt-12 md:-mt-16 lg:-mt-20 object-cover block"
-          src="/assets/videos/teeszone-text-animation-desktop.mp4"
-        />
+        {desktopVideoUrl && (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            className="w-full h-[calc(100%+90px)] -mt-12 md:-mt-16 lg:-mt-20 object-cover block"
+            src={desktopVideoUrl}
+          />
+        )}
 
         {/* Bottom Wavy Border (Blending with AboutStatsSection cream background #FAF5F2) */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none z-20 pointer-events-none">
@@ -76,15 +92,17 @@ export const AboutVideoSection: React.FC = () => {
         </div>
 
         {/* Mobile Video - Full width, cleanly masked at top behind wavy border */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="w-full h-auto -mt-4 sm:-mt-5 block bg-[#6B0018]"
-          src="/assets/videos/teeszone-text-animation-mobile.mp4"
-        />
+        {mobileVideoUrl && (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            className="w-full h-auto -mt-4 sm:-mt-5 block bg-[#6B0018]"
+            src={mobileVideoUrl}
+          />
+        )}
       </div>
     </section>
   );

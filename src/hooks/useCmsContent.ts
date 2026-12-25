@@ -90,6 +90,7 @@ function loadBootstrap(forceRefresh = false): Promise<BootstrapPayload | null> {
 
   inflightPromise = fetch(url, {
     credentials: preview ? 'include' : 'same-origin',
+    cache: 'no-store',
   })
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
@@ -105,6 +106,11 @@ function loadBootstrap(forceRefresh = false): Promise<BootstrapPayload | null> {
     });
 
   return inflightPromise;
+}
+
+export function clearCmsCache(): void {
+  cachedBootstrap = null;
+  cachedPreviewMode = null;
 }
 
 export function useCmsContent() {

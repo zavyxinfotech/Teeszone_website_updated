@@ -365,6 +365,69 @@ try {
         sendJson(200, ['success' => true, 'message' => 'Media asset deleted.']);
     }
 
+    if ($action === 'delete_by_url') {
+        $admin = requirePermission('media.manage');
+        $targetUrl = cleanText((string) ($input['url'] ?? ''), 500);
+        if ($targetUrl === '') {
+            sendJson(422, ['success' => false, 'message' => 'Image URL is required.']);
+        }
+
+        $like = '%' . addcslashes($targetUrl, '%_\\') . '%';
+        $references = [];
+
+        $cmsRef = $pdo->prepare('SELECT page_key, section_key FROM cms_sections WHERE content_json LIKE :u1 OR draft_json LIKE :u2 LIMIT 5');
+        $cmsRef->execute([':u1' => $like, ':u2' => $like]);
+        foreach ($cmsRef->fetchAll() as $r) {
+            $references[] = 'CMS: ' . $r['page_key'] . ' / ' . $r['section_key'];
+        }
+
+        $prodRef = $pdo->prepare('SELECT name FROM products WHERE image LIKE :u1 OR images_json LIKE :u2 LIMIT 5');
+        $prodRef->execute([':u1' => $like, ':u2' => $like]);
+        foreach ($prodRef->fetchAll() as $r) {
+            $references[] = 'Product: ' . $r['name'];
+        }
+
+        $galRef = $pdo->prepare('SELECT title FROM gallery_items WHERE image_url LIKE :u1 LIMIT 5');
+        $galRef->execute([':u1' => $like]);
+        foreach ($galRef->fetchAll() as $r) {
+            $references[] = 'Gallery: ' . $r['title'];
+        }
+
+        $revRef = $pdo->prepare('SELECT client_name FROM client_reviews WHERE avatar_url LIKE :u1 LIMIT 5');
+        $revRef->execute([':u1' => $like]);
+        foreach ($revRef->fetchAll() as $r) {
+            $references[] = 'Review: ' . $r['client_name'];
+        }
+
+        $setRef = $pdo->prepare('SELECT setting_key FROM site_settings WHERE setting_value LIKE :u1 LIMIT 5');
+        $setRef->execute([':u1' => $like]);
+        foreach ($setRef->fetchAll() as $r) {
+            $references[] = 'Setting: ' . $r['setting_key'];
+        }
+
+        $references = array_values(array_unique($references));
+        if (count($references) > 0) {
+            sendJson(200, [
+                'success' => true,
+                'deletedS3' => false,
+                'shared' => true,
+                'references' => $references,
+                'message' => 'Reference removed. Shared S3 object retained because it is still used in: ' . implode(', ', $references),
+            ]);
+        }
+
+        $pdo->prepare('DELETE FROM media_assets WHERE file_path = :u1 OR mobile_file_path = :u2')
+            ->execute([':u1' => $targetUrl, ':u2' => $targetUrl]);
+        deleteStoredMediaObject($targetUrl, $awsConfig);
+        logAdminAction($pdo, $admin, 'media_delete_by_url', 'media_asset', $targetUrl);
+        sendJson(200, [
+            'success' => true,
+            'deletedS3' => true,
+            'shared' => false,
+            'message' => 'Image removed from MySQL and AWS S3.',
+        ]);
+    }
+
     sendJson(422, ['success' => false, 'message' => 'Invalid media action.']);
 } catch (Throwable $e) {
     handleEndpointException($e, 'TeesZone Media Error', 'Failed to process media request.');

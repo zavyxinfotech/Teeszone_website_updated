@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, useScroll, useReducedMotion } from 'framer-motion';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export interface Milestone {
   id: string;
@@ -283,6 +284,43 @@ export const OurStory: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
   const desktopScrollRef = useRef<HTMLDivElement>(null);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
+  const { getSectionText, getSectionList } = useCmsContent();
+
+  const storyEyebrow = getSectionText('about', 'our_story', 'eyebrow', 'OUR STORY');
+  const storyHeading = getSectionText(
+    'about',
+    'our_story',
+    'heading',
+    'From a Small Beginning to a Growing Apparel Brand'
+  );
+  const storySubtitle = getSectionText(
+    'about',
+    'our_story',
+    'subtitle',
+    'A journey of growth, expansion and trusted apparel solutions.'
+  );
+
+  const milestones = useMemo<Milestone[]>(() => {
+    const cmsItems = getSectionList<{
+      yearOrDate?: string;
+      period?: string;
+      title?: string;
+      description?: string;
+      image?: string;
+    }>('about', 'our_story', 'milestones', []);
+    if (!cmsItems || cmsItems.length === 0) return MILESTONES;
+    return MILESTONES.map((base, idx) => {
+      const override = cmsItems[idx];
+      if (!override) return base;
+      return {
+        ...base,
+        yearOrDate: override.yearOrDate || override.period || base.yearOrDate,
+        title: override.title || base.title,
+        description: override.description || base.description,
+        image: override.image || base.image,
+      };
+    });
+  }, [getSectionList]);
   const [scrollActiveIdx, setScrollActiveIdx] = useState<number>(-1);
   const [mobileScrollActiveIdx, setMobileScrollActiveIdx] = useState<number>(-1);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -307,8 +345,8 @@ export const OurStory: React.FC = () => {
       }
       const normalized = (latest - 0.02) / 0.98;
       const targetIdx = Math.min(
-        MILESTONES.length - 1,
-        Math.max(0, Math.floor(normalized * MILESTONES.length))
+        milestones.length - 1,
+        Math.max(0, Math.floor(normalized * milestones.length))
       );
       setScrollActiveIdx((prev) => {
         if (prev === targetIdx) return prev;
@@ -321,7 +359,7 @@ export const OurStory: React.FC = () => {
         return targetIdx > prev ? prev + 1 : prev - 1;
       });
     });
-  }, [scrollYProgress]);
+  }, [scrollYProgress, milestones.length]);
 
   useEffect(() => {
     return mobileScrollProgress.on('change', (latest) => {
@@ -331,8 +369,8 @@ export const OurStory: React.FC = () => {
       }
       const normalized = (latest - 0.03) / 0.97;
       const targetIdx = Math.min(
-        MILESTONES.length - 1,
-        Math.max(0, Math.floor(normalized * MILESTONES.length))
+        milestones.length - 1,
+        Math.max(0, Math.floor(normalized * milestones.length))
       );
       setMobileScrollActiveIdx((prev) => {
         if (prev === targetIdx) return prev;
@@ -340,7 +378,7 @@ export const OurStory: React.FC = () => {
         return targetIdx > prev ? prev + 1 : prev - 1;
       });
     });
-  }, [mobileScrollProgress]);
+  }, [mobileScrollProgress, milestones.length]);
 
   const activeMilestoneIdx = hoveredIdx !== null ? hoveredIdx : scrollActiveIdx;
   const activeMobileMilestoneIdx =
@@ -386,21 +424,16 @@ export const OurStory: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
                 <span className="text-xs sm:text-sm uppercase font-heading font-bold tracking-[0.22em] text-[#80011F]">
-                  OUR STORY
+                  {storyEyebrow}
                 </span>
               </div>
 
               <h2 className="text-[34px] xl:text-[44px] 2xl:text-[48px] font-heading font-bold text-[#1A1D20] leading-[1.14] tracking-tight">
-                <span className="block whitespace-nowrap">
-                  From a Small Beginning to a
-                </span>
-                <span className="block text-[#80011F]">
-                  Growing Apparel Brand
-                </span>
+                {storyHeading}
               </h2>
 
               <p className="text-base xl:text-[18px] 2xl:text-lg text-charcoal-700 font-normal leading-snug">
-                A journey of growth, expansion and trusted apparel solutions.
+                {storySubtitle}
               </p>
             </motion.div>
 
@@ -458,8 +491,8 @@ export const OurStory: React.FC = () => {
               </svg>
 
               {/* 7 ALIGNED MILESTONES ALONG THE RISING CURVE */}
-              {MILESTONES.map((m, idx) => {
-                const isLast = idx === MILESTONES.length - 1;
+              {milestones.map((m, idx) => {
+                const isLast = idx === milestones.length - 1;
                 const isActive = idx === activeMilestoneIdx;
 
                 return (
@@ -590,18 +623,17 @@ export const OurStory: React.FC = () => {
             <div className="flex items-center justify-center gap-2">
               <span className="w-5 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
               <span className="text-[11px] min-[375px]:text-xs uppercase font-heading font-bold tracking-[0.2em] text-[#80011F]">
-                OUR STORY
+                {storyEyebrow}
               </span>
               <span className="w-5 h-[1.5px] bg-[#80011F] rounded-full inline-block" />
             </div>
 
             <h2 className="text-[20px] min-[375px]:text-[22px] sm:text-2xl font-heading font-bold text-[#1A1D20] leading-[1.14] tracking-tight">
-              From a Small Beginning to a{' '}
-              <span className="text-[#80011F]">Growing Apparel Brand</span>
+              {storyHeading}
             </h2>
 
             <p className="text-xs min-[375px]:text-[13px] sm:text-sm text-charcoal-700 font-normal leading-snug">
-              A journey of growth, expansion and trusted apparel solutions.
+              {storySubtitle}
             </p>
           </div>
 
@@ -693,7 +725,7 @@ export const OurStory: React.FC = () => {
 
               return (
                 <>
-                  {MILESTONES.map((m, idx) => {
+                  {milestones.map((m, idx) => {
                     const isActive = idx === activeMobileMilestoneIdx;
                     const node = mobileNodes[idx];
                     const isLeft = node.side === 'left';

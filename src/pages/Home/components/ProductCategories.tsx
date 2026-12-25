@@ -32,12 +32,25 @@ export const ProductCategories: React.FC = () => {
     'description',
     "Discover TeesZone's complete range of customizable apparel, including corporate uniforms, promotional T-shirts, school uniforms, sportswear and blank garments, manufactured to meet your brand, business and bulk-order requirements."
   );
-  const sourceItems = products.length > 0 ? products.map((p) => ({
-    id: p.slug || String(p.id),
-    category: p.category_slug as ProductCategory,
-    name: p.name,
-    image: p.image,
-  })) : productsData;
+  const cmsCardImages: Partial<Record<ProductCategory, string>> = {
+    corporate: getSectionText('home', 'product_categories', 'corporateImage', HOMEPAGE_CARD_IMAGES.corporate || ''),
+    blank: getSectionText('home', 'product_categories', 'blankImage', HOMEPAGE_CARD_IMAGES.blank || ''),
+    school: getSectionText('home', 'product_categories', 'schoolImage', HOMEPAGE_CARD_IMAGES.school || ''),
+    'promotional-events': getSectionText('home', 'product_categories', 'promotionalImage', HOMEPAGE_CARD_IMAGES['promotional-events'] || ''),
+    'sports-academics': getSectionText('home', 'product_categories', 'sportswearImage', HOMEPAGE_CARD_IMAGES['sports-academics'] || ''),
+  };
+  const sourceItems = products.length > 0 ? products.map((p) => {
+    const cat = p.category_slug as ProductCategory;
+    return {
+      id: p.slug || String(p.id),
+      category: cat,
+      name: p.name,
+      image: cmsCardImages[cat] || p.image,
+    };
+  }) : productsData.map((p) => ({
+    ...p,
+    image: cmsCardImages[p.category] || p.image,
+  }));
   // Quadruple array to provide a seamless, rich infinite loop across all desktop screens
   const marqueeItems = [...sourceItems, ...sourceItems, ...sourceItems, ...sourceItems];
   const trackRef = useRef<HTMLDivElement>(null);

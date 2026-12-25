@@ -86,7 +86,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                                 `flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl font-heading font-semibold text-sm transition-colors ${
                                   isActive
                                     ? 'bg-[#80011F] text-white shadow-soft'
-                                    : 'text-charcoal-800 hover:bg-burgundy-50 hover:text-[#80011F]'
+                                    : 'text-charcoal-800 hover:text-[#80011F]'
                                 }`
                               }
                             >

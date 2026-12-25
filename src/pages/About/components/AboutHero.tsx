@@ -5,6 +5,7 @@ import { FabricWave3D } from './FabricWave3D';
 import { BNIMemberSlide } from './BNIMemberSlide';
 import { PartnershipSlide, featureHighlights } from './PartnershipSlide';
 import { preloadImage } from '@/utils/mediaPreload';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface AboutHeroProps {
   onOpenQuote?: () => void;
@@ -13,6 +14,46 @@ interface AboutHeroProps {
 export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
   const heroRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { getSectionText } = useCmsContent();
+
+  const slide3Heading = getSectionText(
+    'about',
+    'hero',
+    'slide3Heading',
+    'Your Trusted Partner in Custom Branded Apparel Solutions'
+  );
+  const slide3Description = getSectionText(
+    'about',
+    'hero',
+    'slide3Description',
+    'TeesZone Clothing Private Limited manufactures custom corporate polo T-shirts, uniforms, and branded apparel—guiding businesses from fabric selection to bulk delivery from Texvalley, Erode.'
+  );
+  const slide3CtaLabel = getSectionText('about', 'hero', 'slide3CtaLabel', 'Know More About Us');
+  const slide3CtaLink = getSectionText('about', 'hero', 'slide3CtaLink', '#our-story');
+  const slide3Image = getSectionText(
+    'about',
+    'hero',
+    'slide3Image',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/about-hero-team-quartet.webp'
+  );
+  const slide1Image = getSectionText(
+    'about',
+    'hero',
+    'slide1Image',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/event-partnership-stage.webp'
+  );
+  const slide2Image = getSectionText(
+    'about',
+    'hero',
+    'slide2Image',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/bni-team-award.webp'
+  );
+  const slide2LogoImage = getSectionText(
+    'about',
+    'hero',
+    'slide2LogoImage',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/bni-proud-member-logo.webp'
+  );
 
   // Carousel State (0 = Crafting Custom Apparel / Partnerships, 1 = BNI Tycoon Erode, 2 = Apparel Solutions / Polo)
   const [currentSlide, setCurrentSlide] = useState(() => {
@@ -72,11 +113,11 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
 
   // Preload all carousel slide images on mount to prevent slide-switch flickering
   useEffect(() => {
-    preloadImage('/assets/images/about/event-partnership-stage.webp');
-    preloadImage('/assets/images/about/bni-team-award.webp');
-    preloadImage('/assets/images/about/about-hero-team-quartet.webp');
-    preloadImage('/assets/images/about/bni-proud-member-logo.webp');
-  }, []);
+    preloadImage(slide1Image);
+    preloadImage(slide2Image);
+    preloadImage(slide3Image);
+    preloadImage(slide2LogoImage);
+  }, [slide1Image, slide2Image, slide3Image, slide2LogoImage]);
 
   // Autoplay timer (3s cycle, pauses on user hover or touch interaction)
   useEffect(() => {
@@ -274,12 +315,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                       transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                       className="text-4xl sm:text-5xl lg:text-[44px] xl:text-[50px] font-heading font-bold text-charcoal-900 leading-[1.1] tracking-tight"
                     >
-                      <span className="block text-charcoal-900">
-                        Your Trusted Partner in
-                      </span>
-                      <span className="block text-burgundy-700 mt-1">
-                        Custom Branded Apparel Solutions
-                      </span>
+                      {slide3Heading}
                     </motion.h1>
 
                     <motion.p
@@ -288,7 +324,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                       transition={{ duration: 0.75, delay: 0.25, ease: 'easeOut' }}
                       className="text-base sm:text-lg xl:text-[18.5px] text-charcoal-700 leading-relaxed font-normal max-w-xl"
                     >
-                      TeesZone Clothing Private Limited manufactures custom corporate polo T-shirts, uniforms, and branded apparel—guiding businesses from fabric selection to bulk delivery from Texvalley, Erode.
+                      {slide3Description}
                     </motion.p>
 
                     {/* 3 Options with Professional Outline Icons */}
@@ -321,11 +357,11 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                       className="pt-2"
                     >
                       <a
-                        href="#our-story"
-                        onClick={handleScrollToStory}
+                        href={slide3CtaLink}
+                        onClick={slide3CtaLink === '#our-story' ? handleScrollToStory : undefined}
                         className="inline-flex items-center gap-3 px-8 py-3.5 xl:px-9 xl:py-4 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-medium text-base sm:text-lg shadow-soft hover:shadow-soft-lg transition-all duration-300 group cursor-pointer"
                       >
-                        <span>Know More About Us</span>
+                        <span>{slide3CtaLabel}</span>
                         <ArrowRight className="w-4 h-4 xl:w-5 xl:h-5 transition-transform duration-300 group-hover:translate-x-1" />
                       </a>
                     </motion.div>
@@ -334,7 +370,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                   {/* DESKTOP VISUAL: Team Apparel Quartet */}
                   <div className="lg:col-span-6 flex items-end justify-center pointer-events-none">
                     <img
-                      src="/assets/images/about/about-hero-team-quartet.webp"
+                      src={slide3Image}
                       alt="TeesZone Branded Apparel Collection - Polo, Hoodie, Sports Jersey and Blank Tee"
                       className="w-full max-w-[600px] xl:max-w-[680px] h-auto max-h-[72svh] xl:max-h-[78svh] object-contain object-bottom rounded-3xl drop-shadow-[0_10px_18px_rgba(70,0,20,0.12)]"
                       loading="eager"
@@ -354,12 +390,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                       transition={{ duration: 0.7, delay: 0.15 }}
                       className="text-[24px] min-[375px]:text-[26px] sm:text-3xl font-heading font-bold text-charcoal-900 leading-[1.12] tracking-tight text-center max-w-[340px] sm:max-w-md mx-auto"
                     >
-                      <span className="block text-charcoal-900">
-                        Your Trusted Partner in
-                      </span>
-                      <span className="block text-burgundy-700 mt-0.5">
-                        Custom Branded Apparel Solutions
-                      </span>
+                      {slide3Heading}
                     </motion.h1>
 
                     <motion.p
@@ -368,7 +399,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                       transition={{ duration: 0.65, delay: 0.22 }}
                       className="text-[13.5px] min-[375px]:text-[14.5px] sm:text-base text-charcoal-700 font-normal leading-relaxed max-w-sm text-center mx-auto"
                     >
-                      TeesZone manufactures custom corporate polo T-shirts, uniforms, and branded apparel from Texvalley, Erode.
+                      {slide3Description}
                     </motion.p>
                   </div>
 
@@ -380,7 +411,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                     className="w-full max-w-[400px] sm:max-w-[460px] h-[34svh] min-[375px]:h-[37svh] max-h-[360px] min-h-[200px] shrink-0 flex items-center justify-center"
                   >
                     <img
-                      src="/assets/images/about/about-hero-team-quartet.webp"
+                      src={slide3Image}
                       alt="TeesZone Branded Apparel Collection - Polo, Hoodie, Sports Jersey and Blank Tee"
                       className="w-full h-full object-contain object-center rounded-2xl drop-shadow-[0_8px_16px_rgba(70,0,20,0.12)]"
                       loading="eager"
@@ -396,11 +427,11 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                     className="shrink-0"
                   >
                     <a
-                      href="#our-story"
-                      onClick={handleScrollToStory}
+                      href={slide3CtaLink}
+                      onClick={slide3CtaLink === '#our-story' ? handleScrollToStory : undefined}
                       className="inline-flex items-center gap-2 px-5 py-2 min-[375px]:px-6 min-[375px]:py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-medium text-[13px] min-[375px]:text-sm shadow-soft transition-all active:scale-95 cursor-pointer"
                     >
-                      <span>Know More About Us</span>
+                      <span>{slide3CtaLabel}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                   </motion.div>

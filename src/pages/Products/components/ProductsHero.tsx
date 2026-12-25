@@ -112,7 +112,7 @@ export const ProductsHero: React.FC<ProductsHeroProps> = ({ onExploreClick }) =>
   return (
     <section
       ref={containerRef}
-      className="relative w-full overflow-hidden bg-[#FAF6F4] pt-24 xs:pt-28 sm:pt-32 lg:pt-36 xl:pt-40 pb-10 sm:pb-14 lg:pb-24 select-none lg:min-h-[720px] flex items-center"
+      className="relative w-full overflow-hidden bg-[#FAF6F4] pt-24 xs:pt-28 sm:pt-32 lg:pt-36 xl:pt-40 pb-16 sm:pb-20 lg:pb-24 select-none min-h-[580px] xs:min-h-[640px] sm:min-h-[700px] lg:min-h-[720px] flex items-center"
       aria-label="TeesZone Collection Showcase"
     >
       {/* =========================================================================
@@ -241,7 +241,7 @@ export const ProductsHero: React.FC<ProductsHeroProps> = ({ onExploreClick }) =>
           </motion.div>
 
           {/* Right Column / Mobile Spacer: Reserves space so the background video is prominently showcased on mobile and desktop */}
-          <div className="lg:col-span-6 h-[190px] xs:h-[220px] sm:h-[260px] lg:h-[480px] xl:h-[520px] pointer-events-none" />
+          <div className="lg:col-span-6 h-[220px] xs:h-[260px] sm:h-[320px] lg:h-[480px] xl:h-[520px] pointer-events-none" />
 
         </div>
       </div>

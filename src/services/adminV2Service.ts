@@ -244,6 +244,14 @@ export async function deleteMediaAsset(id: number) {
   });
 }
 
+export async function deleteMediaByUrl(url: string) {
+  return v2Request<{ message: string; deletedS3: boolean; shared: boolean; references?: string[] } & ApiJsonBase>('/media.php', {
+    method: 'POST',
+    requireCsrf: true,
+    body: JSON.stringify({ action: 'delete_by_url', url }),
+  });
+}
+
 // --- Products ---
 export async function fetchAdminProducts() {
   return v2Request<

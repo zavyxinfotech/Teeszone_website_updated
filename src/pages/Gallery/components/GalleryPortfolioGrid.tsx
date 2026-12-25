@@ -72,7 +72,7 @@ export const galleryData: GalleryItem[] = [
     title: 'BNI Tycoon Erode – Official Apparel Partner',
     category: 'official-partner',
     categoryLabel: 'Official Apparel Partner',
-    image: '/assets/images/about/bni-handshake.webp',
+    image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/bni-team-award.webp',
     description: 'Exclusive custom apparel manufacturing & premium corporate uniforms partner for BNI Tycoon Erode.',
     tags: ['BNI Tycoon', 'Executive Polos', 'Official Partner'],
   },

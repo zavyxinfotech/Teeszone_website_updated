@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { usePageSEO } from '@/hooks/usePageSEO';
 import {
@@ -49,16 +49,47 @@ const DEFAULT_FILTERS: UnifiedEnquiryFilters = {
   perPage: 15,
 };
 
+const VALID_MODULES: AdminModuleKey[] = [
+  'overview',
+  'enquiries',
+  'content',
+  'gallery',
+  'forms',
+  'notifications',
+  'reports',
+  'users',
+  'settings',
+];
+
+function isValidModule(val: string | undefined | null): val is AdminModuleKey {
+  return !!val && VALID_MODULES.includes(val as AdminModuleKey);
+}
+
 export function AdminDashboardPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const routeParams = useParams<{ module?: string; page?: string; section?: string }>();
+
+  const initialModule = isValidModule(searchParams.get('module'))
+    ? (searchParams.get('module') as AdminModuleKey)
+    : isValidModule(routeParams.module)
+      ? (routeParams.module as AdminModuleKey)
+      : 'overview';
+  const initialContentPage = searchParams.get('page') || routeParams.page || 'home';
+  const initialContentSection = searchParams.get('section') || routeParams.section || '';
+  const initialCategory = (searchParams.get('category') as EnquiryCategory) || 'all';
 
   const [authChecking, setAuthChecking] = useState(true);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
 
-  const [activeModule, setActiveModule] = useState<AdminModuleKey>('overview');
-  const [activeContentPage, setActiveContentPage] = useState<string>('home');
+  const [activeModule, setActiveModule] = useState<AdminModuleKey>(initialModule);
+  const [activeContentPage, setActiveContentPage] = useState<string>(initialContentPage);
+  const [activeContentSection, setActiveContentSection] = useState<string>(initialContentSection);
 
-  const [filters, setFilters] = useState<UnifiedEnquiryFilters>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<UnifiedEnquiryFilters>({
+    ...DEFAULT_FILTERS,
+    category: initialCategory,
+  });
   const [stats, setStats] = useState<UnifiedEnquiryStats>({
     total: 0,
     new: 0,
@@ -153,14 +184,59 @@ export function AdminDashboardPage() {
     }
   }, [authChecking, adminUser, loadEnquiries]);
 
+  const syncUrlParams = useCallback(
+    (mod: AdminModuleKey, opts?: { page?: string; section?: string; category?: string }) => {
+      const next = new URLSearchParams();
+      if (mod !== 'overview') {
+        next.set('module', mod);
+      }
+      if (mod === 'content') {
+        const p = opts?.page ?? activeContentPage;
+        const s = opts?.section !== undefined ? opts.section : activeContentSection;
+        if (p) next.set('page', p);
+        if (s) next.set('section', s);
+      } else if (mod === 'enquiries') {
+        const c = opts?.category ?? filters.category;
+        if (c && c !== 'all') next.set('category', c);
+      }
+      setSearchParams(next, { replace: true });
+    },
+    [activeContentPage, activeContentSection, filters.category, setSearchParams]
+  );
+
   const handleSelectModule = (mod: AdminModuleKey, sub?: string) => {
     setActiveModule(mod);
-    if (mod === 'enquiries' && sub) {
-      setFilters((prev) => ({ ...prev, category: sub as EnquiryCategory, page: 1 }));
+    if (mod === 'enquiries') {
+      const cat = (sub as EnquiryCategory) || filters.category || 'all';
+      if (sub) {
+        setFilters((prev) => ({ ...prev, category: cat, page: 1 }));
+      }
+      syncUrlParams(mod, { category: cat });
+      return;
     }
-    if (mod === 'content' && sub) {
-      setActiveContentPage(sub);
+    if (mod === 'content') {
+      const nextPage = sub || activeContentPage || 'home';
+      const pageChanged = sub && sub !== activeContentPage;
+      if (sub) {
+        setActiveContentPage(nextPage);
+        if (pageChanged) setActiveContentSection('');
+      }
+      syncUrlParams(mod, { page: nextPage, section: pageChanged ? '' : activeContentSection });
+      return;
     }
+    syncUrlParams(mod);
+  };
+
+  const handleSelectContentPage = (pageKey: string) => {
+    const pageChanged = pageKey !== activeContentPage;
+    setActiveContentPage(pageKey);
+    if (pageChanged) setActiveContentSection('');
+    syncUrlParams('content', { page: pageKey, section: pageChanged ? '' : activeContentSection });
+  };
+
+  const handleSelectContentSection = (sectionKey: string) => {
+    setActiveContentSection(sectionKey);
+    syncUrlParams('content', { page: activeContentPage, section: sectionKey });
   };
 
   const handleLogout = async () => {
@@ -241,7 +317,12 @@ export function AdminDashboardPage() {
           filters={filters}
           pagination={pagination}
           loading={loadingEnquiries}
-          onFiltersChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+          onFiltersChange={(patch) => {
+            setFilters((prev) => ({ ...prev, ...patch }));
+            if (patch.category !== undefined) {
+              syncUrlParams('enquiries', { category: patch.category });
+            }
+          }}
           onRefresh={() => void loadEnquiries()}
           onBulkUpdate={async (ids: number[], status: UnifiedEnquiryStatus) => {
             await bulkUpdateEnquiries(ids, status);
@@ -257,7 +338,9 @@ export function AdminDashboardPage() {
       {activeModule === 'content' && (
         <WebsiteContentManager
           activePage={activeContentPage}
-          onSelectPage={setActiveContentPage}
+          onSelectPage={handleSelectContentPage}
+          activeSection={activeContentSection}
+          onSelectSection={handleSelectContentSection}
         />
       )}
 

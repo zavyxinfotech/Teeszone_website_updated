@@ -477,16 +477,26 @@ export const EnquiryManagement: React.FC<EnquiryManagementProps> = ({
 
                 {activeEnquiry.details && Object.keys(activeEnquiry.details).length > 0 && (
                   <div className="rounded-xl border border-[#E8DCD0] p-4 text-[13px]">
-                    <div className="mb-2 text-xs font-semibold uppercase text-[#800020]">Form-Specific Details</div>
+                    <div className="mb-2 text-xs font-semibold uppercase text-[#800020]">
+                      {ENQUIRY_CATEGORY_LABELS[activeEnquiry.category]} — Submitted Fields
+                    </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {Object.entries(activeEnquiry.details).map(([k, v]) => (
-                        <div key={k}>
-                          <span className="text-slate-500">{k}: </span>
-                          <span className="font-medium text-[#0F172A]">
-                            {Array.isArray(v) ? v.join(', ') : String(v ?? '—')}
-                          </span>
-                        </div>
-                      ))}
+                      {Object.entries(activeEnquiry.details)
+                        .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '' && (!Array.isArray(v) || v.length > 0))
+                        .map(([k, v]) => {
+                          const label = k
+                            .replace(/([A-Z])/g, ' $1')
+                            .replace(/_/g, ' ')
+                            .replace(/^\w/, (c) => c.toUpperCase());
+                          return (
+                            <div key={k}>
+                              <span className="text-slate-500">{label}: </span>
+                              <span className="font-medium text-[#0F172A]">
+                                {Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)}
+                              </span>
+                            </div>
+                          );
+                        })}
                     </div>
                   </div>
                 )}

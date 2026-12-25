@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Building2, Store, Factory, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface LocationItem {
   id: string;
@@ -105,6 +106,29 @@ export const ExpansionJourney: React.FC = () => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const leaveTimerRef = useRef<number | null>(null);
   const mapStageRef = useRef<HTMLDivElement>(null);
+  const { getSectionList } = useCmsContent();
+
+  const locationsData = useMemo<LocationItem[]>(() => {
+    const cmsLocations = getSectionList<{
+      name?: string;
+      role?: string;
+      description?: string;
+      image?: string;
+    }>('about', 'locations', 'locations', []);
+    if (!cmsLocations || cmsLocations.length === 0) return LOCATIONS;
+    return LOCATIONS.map((base, idx) => {
+      const override = cmsLocations[idx];
+      if (!override) return base;
+      return {
+        ...base,
+        name: override.name || base.name,
+        category: override.role || base.category,
+        shortLabel: override.role || base.shortLabel,
+        description: override.description || base.description,
+        image: override.image || base.image,
+      };
+    });
+  }, [getSectionList]);
 
   const shouldReduceMotion = useReducedMotion();
   const isMapInView = useInView(mapStageRef, { once: false, amount: 0.2 });
@@ -139,17 +163,17 @@ export const ExpansionJourney: React.FC = () => {
   }, []);
 
   const activeId = hoveredId || selectedId;
-  const activeLocation = LOCATIONS.find((loc) => loc.id === activeId) || LOCATIONS[0];
-  const activeIndex = LOCATIONS.findIndex((loc) => loc.id === activeLocation.id);
+  const activeLocation = locationsData.find((loc) => loc.id === activeId) || locationsData[0];
+  const activeIndex = locationsData.findIndex((loc) => loc.id === activeLocation.id);
 
   const handlePrev = () => {
-    const prevIndex = (activeIndex - 1 + LOCATIONS.length) % LOCATIONS.length;
-    setSelectedId(LOCATIONS[prevIndex].id);
+    const prevIndex = (activeIndex - 1 + locationsData.length) % locationsData.length;
+    setSelectedId(locationsData[prevIndex].id);
   };
 
   const handleNext = () => {
-    const nextIndex = (activeIndex + 1) % LOCATIONS.length;
-    setSelectedId(LOCATIONS[nextIndex].id);
+    const nextIndex = (activeIndex + 1) % locationsData.length;
+    setSelectedId(locationsData[nextIndex].id);
   };
 
   return (
@@ -302,7 +326,7 @@ export const ExpansionJourney: React.FC = () => {
               </svg>
 
               {/* 5 Geographically Positioned Location Pins & Labels (Sequential Reveal After Map) */}
-              {LOCATIONS.map((loc) => {
+              {locationsData.map((loc) => {
                 const isSelected = activeId === loc.id;
                 const isErode = loc.id === 'erode';
                 const pinDelay = shouldReduceMotion ? 0 : 1.15 + loc.revealOrder * 0.14;
@@ -488,7 +512,7 @@ export const ExpansionJourney: React.FC = () => {
 
                 <div className="col-span-7 relative overflow-hidden bg-[#570016]">
                   <div className="relative w-full h-full">
-                    {LOCATIONS.map((loc) => {
+                    {locationsData.map((loc) => {
                       const isCurrent = activeLocation.id === loc.id;
                       return (
                         <img
@@ -586,7 +610,7 @@ export const ExpansionJourney: React.FC = () => {
         <div className="block lg:hidden space-y-4">
           <div className="relative rounded-2xl overflow-hidden bg-[#80011F] border-0 shadow-none text-white">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#570016]">
-              {LOCATIONS.map((loc) => {
+              {locationsData.map((loc) => {
                 const isCurrent = activeLocation.id === loc.id;
                 return (
                   <img
