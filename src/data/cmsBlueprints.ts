@@ -492,6 +492,7 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
       fields: {
         heading: 'School Uniforms Built for Every Campus',
         videoUrl: '/videos/teeszone-hero.mp4',
+        posterImage: '/images/hero-school-students.jpg',
       },
     },
     {
@@ -501,19 +502,45 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
         academicYear: 'SCHOOL UNIFORMS 2027–28',
         heading: 'Customised School Uniforms Built for Daily Comfort',
         description: 'Regular uniforms, sports & house T-shirts, and event apparel for schools.',
-        ctaLabel: 'Request School Proposal',
-        ctaLink: '/school-uniform-enquiry',
-        heroImage: '/images/hero-school-students-desktop.jpg',
-        mobileHeroImage: '/images/hero-school-students-mobile.jpg',
+        ctaLabel: 'Explore School Uniform Solutions',
+        ctaLink: '#solutions',
+        heroImage: '/images/hero-school-students.jpg',
+        mobileHeroImage: '/images/hero-school-students.jpg',
       },
     },
     {
       sectionKey: 'solutions',
-      title: 'School Uniform Solutions',
+      title: 'School Uniform Solutions (4 Cards & Images)',
       fields: {
         eyebrow: 'OUR SOLUTIONS',
-        heading: 'Complete School Apparel Categories',
+        heading: 'Complete School Apparel Solutions Under One Roof',
         description: 'Consistent colours, breathable fabrics, and durable stitching across every grade.',
+        items: JSON.stringify([
+          {
+            title: 'Customised School Uniforms',
+            description: "Comfortable, well-designed uniforms customised to reflect your institution's identity.",
+            image: '/images/solution-school-uniforms.jpg',
+            imageAlt: 'Two school students wearing customised light-blue, white, and orange-trimmed polo uniforms',
+          },
+          {
+            title: 'Sports & House Uniforms',
+            description: 'Customised sportswear and house uniforms designed for student activities, sports and team identity.',
+            image: '/images/solution-sports-house.jpg',
+            imageAlt: 'Students wearing Ruby, Sapphire, Topaz, and Emerald house sports polo uniforms',
+          },
+          {
+            title: 'School Event T-Shirts',
+            description: 'Customised T-shirts for annual days, school celebrations, special events and activities.',
+            image: '/images/solution-event-tshirts.jpg',
+            imageAlt: 'Students wearing customised school event T-shirts for Annual Day and Sports Fest',
+          },
+          {
+            title: 'Custom Designs & Branding',
+            description: 'Personalised apparel designs, colour combinations, logos and branding based on your requirements.',
+            image: '/images/solution-custom-branding.jpg',
+            imageAlt: 'Apparel designers reviewing custom navy and yellow school uniform polo designs',
+          },
+        ]),
       },
     },
     {
@@ -522,6 +549,7 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
       fields: {
         eyebrow: 'WHY CHOOSE TEESZONE',
         heading: 'More Than Uniforms. A Complete Apparel Partnership.',
+        modelImage: '/images/why-teeszone-models.png',
         benefits: JSON.stringify([
           { title: 'Comfort-First Design', description: 'Breathable, lightweight T-shirts that keep students comfortable throughout the school day.' },
           { title: 'Trusted by Institutions', description: 'Built on long-term partnerships, reliability, and service excellence.' },
@@ -557,8 +585,10 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
       fields: {
         heading: 'Frequently Asked Questions',
         faqs: JSON.stringify([
-          { question: 'Do you provide fabric and size samples before bulk production?', answer: 'Yes, we provide sample kits for school management approval prior to bulk manufacturing.' },
-          { question: 'Can we order house T-shirts and regular uniforms together?', answer: 'Yes, we manufacture regular uniforms, house T-shirts, sports kits, and event T-shirts.' },
+          { question: 'Can uniforms be customised according to our school colours?', answer: "Yes, we provide customised uniforms that can be designed to match your school's specific colours, logo and identity." },
+          { question: 'Do you provide sports and house uniforms?', answer: 'Yes, we provide customised sportswear and house uniforms designed for student activities, sports and team identity.' },
+          { question: 'Can we order event T-shirts separately?', answer: 'Yes, schools can order customised event T-shirts separately for annual days, celebrations, school events and special occasions.' },
+          { question: 'How can we receive a quotation?', answer: 'You can submit your requirements using our quotation form. Our team will review your requirements and contact you to discuss the details.' },
         ]),
       },
     },

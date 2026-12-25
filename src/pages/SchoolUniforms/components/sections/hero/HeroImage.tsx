@@ -28,6 +28,10 @@ interface HeroImageProps {
 }
 
 export function HeroImage({ desktopOnly = false }: HeroImageProps) {
+  const { getSectionText } = useCmsContent();
+  const desktopImg = getSectionText('school-uniforms', 'hero', 'heroImage', '/images/hero-school-students.jpg');
+  const mobileImg = getSectionText('school-uniforms', 'hero', 'mobileHeroImage', '/images/hero-school-students.jpg');
+
   return (
     <>
       {/* Desktop Curved Image Composition (Right Half) */}
@@ -70,7 +74,7 @@ export function HeroImage({ desktopOnly = false }: HeroImageProps) {
           style={{ clipPath: 'url(#hero-desktop-curve)' }}
         >
           <img
-            src="/images/hero-school-students.jpg"
+            src={desktopImg}
             alt="School students wearing customised white and navy school uniforms on campus"
             className="h-full w-full object-cover object-[58%_16%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             width={1200}

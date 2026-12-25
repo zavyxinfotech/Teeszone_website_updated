@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { solutionsData } from '@/data/schoolUniforms/solutions';
+import { solutionsData, type SolutionItem } from '@/data/schoolUniforms/solutions';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { cn } from '@/lib/utils';
 import { Container } from '../ui/Container';
 import { ShowcaseCard } from './solutions/ShowcaseCard';
 
 export function SolutionsSection() {
+  const { getSectionList, getSectionText } = useCmsContent();
+  const cmsSolutions = getSectionList<Partial<SolutionItem>>('school-uniforms', 'solutions', 'items', []);
+  const solutions: SolutionItem[] = solutionsData.map((item, idx) => ({
+    ...item,
+    title: cmsSolutions[idx]?.title || item.title,
+    description: cmsSolutions[idx]?.description || item.description,
+    image: cmsSolutions[idx]?.image || item.image,
+    imageAlt: cmsSolutions[idx]?.imageAlt || item.imageAlt,
+  }));
+  const sectionHeadingLine1 = getSectionText('school-uniforms', 'solutions', 'heading', '');
+
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(0);
@@ -160,25 +172,31 @@ export function SolutionsSection() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="text-left">
               <h2 className="relative inline-block font-heading text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#59061A] min-[375px]:text-[24px] sm:text-[30px] lg:text-[36px] xl:text-[40px]">
-                <span>Complete School Apparel Solutions</span>
-                <br />
-                <span className="relative inline-block text-[#800020]">
-                  Under One Roof
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 260 14"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute -bottom-1.5 left-0 h-2 w-[92%] sm:-bottom-2 sm:h-2.5"
-                  >
-                    <path
-                      d="M 3 10 C 80 3, 182 3, 257 9"
-                      stroke="#C9A227"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
+                {sectionHeadingLine1 ? (
+                  <span>{sectionHeadingLine1}</span>
+                ) : (
+                  <>
+                    <span>Complete School Apparel Solutions</span>
+                    <br />
+                    <span className="relative inline-block text-[#800020]">
+                      Under One Roof
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 260 14"
+                        fill="none"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute -bottom-1.5 left-0 h-2 w-[92%] sm:-bottom-2 sm:h-2.5"
+                      >
+                        <path
+                          d="M 3 10 C 80 3, 182 3, 257 9"
+                          stroke="#C9A227"
+                          strokeWidth="3.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                  </>
+                )}
               </h2>
             </div>
 
@@ -203,7 +221,7 @@ export function SolutionsSection() {
 
         {/* Full-Screen Remaining Height Card Stack with Subtle 3D Perspective */}
         <div className="relative min-h-0 w-full flex-1 overflow-hidden [perspective:1400px]">
-          {solutionsData.map((solution, index) => {
+          {solutions.map((solution, index) => {
             const isCurrent = index === activeCardIndex;
             const isPast = index < activeCardIndex;
             const transformValue = isCurrent

@@ -46,7 +46,8 @@ function MobileBenefitItem({
 export function WhyTeesZoneSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const { getSectionList } = useCmsContent();
+  const { getSectionList, getSectionText } = useCmsContent();
+  const modelImage = getSectionText('school-uniforms', 'why_teeszone', 'modelImage', '/images/why-teeszone-models.png');
   const cmsBenefits = getSectionList<{ title: string; description: string }>(
     'school-uniforms',
     'why_teeszone',
@@ -73,7 +74,7 @@ export function WhyTeesZoneSection() {
           <div className="col-span-5">
             <div className="w-full max-w-[440px] xl:max-w-[480px]">
               <img
-                src="/images/why-teeszone-models.png"
+                src={modelImage}
                 alt="Boy and girl students wearing TeesZone light-blue and navy customised school uniforms"
                 className="block h-auto w-full object-contain"
                 width={640}
@@ -97,7 +98,7 @@ export function WhyTeesZoneSection() {
         <div className="mt-5 flex flex-col gap-5 sm:mt-6 sm:flex-row sm:items-start sm:gap-6">
           <div className="mx-auto w-[56%] max-w-[210px] shrink-0 sm:mx-0 sm:w-[38%]">
             <img
-              src="/images/why-teeszone-models.png"
+              src={modelImage}
               alt="Boy and girl students wearing TeesZone light-blue and navy customised school uniforms"
               className="block h-auto w-full object-contain"
               width={640}

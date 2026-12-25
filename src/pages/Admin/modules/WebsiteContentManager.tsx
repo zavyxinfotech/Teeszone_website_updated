@@ -434,36 +434,112 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {Object.entries(item).map(([subKey, subVal]) => (
-                  <div key={subKey} className={subKey === 'description' || subKey === 'answer' ? 'sm:col-span-2' : ''}>
-                    <label className="mb-0.5 block text-[11px] font-medium text-slate-500">
-                      {prettifyFieldLabel(subKey)}
-                    </label>
-                    {String(subVal).length > 70 || subKey === 'description' || subKey === 'answer' ? (
-                      <textarea
-                        rows={2}
-                        value={String(subVal)}
-                        onChange={(e) => {
-                          const next = [...items];
-                          next[idx] = { ...next[idx], [subKey]: e.target.value };
-                          updateItems(next);
-                        }}
-                        className="w-full rounded-lg border border-[#E8DCD0] bg-[#FFFDF9] px-2.5 py-1.5 text-[12.5px] focus:border-[#800020] focus:outline-none"
-                      />
-                    ) : (
-                      <input
-                        type="text"
-                        value={String(subVal)}
-                        onChange={(e) => {
-                          const next = [...items];
-                          next[idx] = { ...next[idx], [subKey]: e.target.value };
-                          updateItems(next);
-                        }}
-                        className="w-full rounded-lg border border-[#E8DCD0] bg-[#FFFDF9] px-2.5 py-1.5 text-[12.5px] focus:border-[#800020] focus:outline-none"
-                      />
-                    )}
-                  </div>
-                ))}
+                {Object.entries(item).map(([subKey, subVal]) => {
+                  if (isImageFieldKey(subKey)) {
+                    const inputId = `list-img-${fieldKey}-${idx}-${subKey}`;
+                    return (
+                      <div key={subKey} className="sm:col-span-2 rounded-xl bg-[#FCF7F1] p-3 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-[11px] font-semibold text-[#0F172A]">
+                            {prettifyFieldLabel(subKey)}
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void openMediaPicker(`${fieldKey}::${idx}::${subKey}`)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#59061A] hover:bg-[#FDF2F4]"
+                            >
+                              <FolderOpen className="h-3 w-3" /> Media Library
+                            </button>
+                            <label
+                              htmlFor={inputId}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#800020] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#59061A]"
+                            >
+                              <Upload className="h-3 w-3" /> Upload
+                              <input
+                                id={inputId}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const f = e.target.files?.[0];
+                                  if (!f) return;
+                                  setUploadingField(`${fieldKey}-${idx}`);
+                                  try {
+                                    const fd = new FormData();
+                                    fd.append('file', f);
+                                    fd.append('folder', `cms-${activePage}`);
+                                    fd.append('title', `${activePage}-${subKey}-${idx + 1}`);
+                                    const res = await uploadMediaAsset(fd);
+                                    if (res.url) {
+                                      const next = [...items];
+                                      next[idx] = { ...next[idx], [subKey]: res.url };
+                                      updateItems(next);
+                                      setFeedback({ type: 'success', text: 'Image uploaded. Save or Publish to apply.' });
+                                    }
+                                  } catch (err) {
+                                    setFeedback({ type: 'error', text: err instanceof Error ? err.message : 'Upload failed.' });
+                                  } finally {
+                                    setUploadingField(null);
+                                    e.target.value = '';
+                                  }
+                                }}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                        {subVal && (
+                          <div className="flex items-center gap-3 rounded-lg bg-white p-2">
+                            <img src={String(subVal)} alt={item.title || subKey} className="h-12 w-16 rounded object-cover" />
+                            <span className="min-w-0 flex-1 truncate text-[11px] text-slate-500">{String(subVal)}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = [...items];
+                                next[idx] = { ...next[idx], [subKey]: '' };
+                                updateItems(next);
+                              }}
+                              className="rounded p-1 text-red-600 hover:bg-red-50"
+                              title="Remove image"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={subKey} className={subKey === 'description' || subKey === 'answer' ? 'sm:col-span-2' : ''}>
+                      <label className="mb-0.5 block text-[11px] font-medium text-slate-500">
+                        {prettifyFieldLabel(subKey)}
+                      </label>
+                      {String(subVal).length > 70 || subKey === 'description' || subKey === 'answer' ? (
+                        <textarea
+                          rows={2}
+                          value={String(subVal)}
+                          onChange={(e) => {
+                            const next = [...items];
+                            next[idx] = { ...next[idx], [subKey]: e.target.value };
+                            updateItems(next);
+                          }}
+                          className="w-full rounded-lg border border-[#E8DCD0] bg-[#FFFDF9] px-2.5 py-1.5 text-[12.5px] focus:border-[#800020] focus:outline-none"
+                        />
+                      ) : (
+                        <input
+                          type="text"
+                          value={String(subVal)}
+                          onChange={(e) => {
+                            const next = [...items];
+                            next[idx] = { ...next[idx], [subKey]: e.target.value };
+                            updateItems(next);
+                          }}
+                          className="w-full rounded-lg border border-[#E8DCD0] bg-[#FFFDF9] px-2.5 py-1.5 text-[12.5px] focus:border-[#800020] focus:outline-none"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ))}
@@ -916,7 +992,24 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                       key={asset.id}
                       type="button"
                       onClick={() => {
-                        setFormFields((prev) => ({ ...prev, [pickerField]: asset.file_path }));
+                        if (pickerField.includes('::')) {
+                          const [fKey, idxStr, sKey] = pickerField.split('::');
+                          const itemIdx = Number(idxStr);
+                          setFormFields((prev) => {
+                            try {
+                              const arr = JSON.parse(prev[fKey] || '[]');
+                              if (Array.isArray(arr) && arr[itemIdx]) {
+                                arr[itemIdx] = { ...arr[itemIdx], [sKey]: asset.file_path };
+                                return { ...prev, [fKey]: JSON.stringify(arr) };
+                              }
+                            } catch {
+                              // ignore
+                            }
+                            return prev;
+                          });
+                        } else {
+                          setFormFields((prev) => ({ ...prev, [pickerField]: asset.file_path }));
+                        }
                         setPickerField(null);
                         setFeedback({ type: 'success', text: 'Image selected from Media Library.' });
                       }}

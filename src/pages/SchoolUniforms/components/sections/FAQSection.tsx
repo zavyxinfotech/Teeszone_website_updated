@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { faqItems } from '@/data/schoolUniforms/faqs';
+import { faqItems, type FAQItem } from '@/data/schoolUniforms/faqs';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { Container } from '../ui/Container';
 import { FAQ3DIllustration } from './faq/FAQ3DIllustration';
 import { FAQAccordion } from './faq/FAQAccordion';
 
 export function FAQSection() {
+  const { getSectionList } = useCmsContent();
+  const cmsFaqs = getSectionList<{ question: string; answer: string }>('school-uniforms', 'faqs', 'faqs', []);
+  const activeFaqs: FAQItem[] =
+    cmsFaqs.length > 0
+      ? cmsFaqs.map((f, idx) => ({
+          id: faqItems[idx]?.id || `faq-${idx}`,
+          question: f.question || faqItems[idx]?.question || '',
+          answer: f.answer || faqItems[idx]?.answer || '',
+          iconName: faqItems[idx]?.iconName || 'shirt',
+        }))
+      : faqItems;
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -108,7 +120,7 @@ export function FAQSection() {
 
           {/* Right Column: Editorial Card-Free FAQ Accordion (Order 3 on mobile & desktop) */}
           <div className="order-3 lg:order-3 lg:col-span-7">
-            <FAQAccordion items={faqItems} isVisible={isVisible} />
+            <FAQAccordion items={activeFaqs} isVisible={isVisible} />
           </div>
         </div>
       </Container>

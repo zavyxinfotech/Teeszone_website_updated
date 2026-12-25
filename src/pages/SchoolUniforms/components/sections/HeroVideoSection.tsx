@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useCmsContent } from '@/hooks/useCmsContent';
 import { ServiceTextOverlay } from './hero/ServiceTextOverlay';
 
 export function HeroVideoSection() {
+  const { getSectionText } = useCmsContent();
+  const videoSrc = getSectionText('school-uniforms', 'hero_video', 'videoUrl', '/videos/teeszone-hero.mp4');
+  const posterImage = getSectionText('school-uniforms', 'hero_video', 'posterImage', '/images/hero-school-students.jpg');
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -57,8 +61,8 @@ export function HeroVideoSection() {
       <div className="relative h-[235px] w-full max-w-none min-[375px]:h-[255px] min-[430px]:h-[285px] sm:h-[380px] md:h-[480px] lg:h-[580px] xl:h-[660px] 2xl:h-[740px]">
         <video
           ref={videoRef}
-          src="/videos/teeszone-hero.mp4"
-          poster="/images/hero-school-students.jpg"
+          src={videoSrc}
+          poster={posterImage}
           autoPlay
           muted
           playsInline
