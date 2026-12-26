@@ -473,14 +473,11 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
           : ['title', 'description'];
 
     return (
-      <div key={fieldKey} className="md:col-span-2 rounded-xl border border-[#E8DCD0] bg-[#FCF7F1] p-4 space-y-3">
+      <div key={fieldKey} className="md:col-span-2 rounded-xl bg-[#FCF7F1] p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <div>
-            <label className="block text-xs font-semibold text-[#0F172A]">
-              {prettifyFieldLabel(fieldKey)} ({items.length})
-            </label>
-            <p className="text-[11px] text-slate-500">Add, edit, reorder, or remove items in this list.</p>
-          </div>
+          <label className="block text-xs font-semibold text-[#0F172A]">
+            {prettifyFieldLabel(fieldKey)} ({items.length})
+          </label>
           <button
             type="button"
             onClick={() => {
@@ -496,9 +493,9 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
           </button>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {items.map((item, idx) => (
-            <div key={idx} className="rounded-xl border border-[#E8DCD0] bg-white p-3 space-y-2">
+            <div key={idx} className="rounded-xl bg-white p-3.5 space-y-2.5 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase text-[#800020]">Item #{idx + 1}</span>
                 <div className="flex items-center gap-1">
@@ -510,7 +507,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                       [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
                       updateItems(next);
                     }}
-                    className="rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30"
+                    className="hidden md:inline-flex rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30"
                     title="Move Up"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -523,7 +520,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                       [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
                       updateItems(next);
                     }}
-                    className="rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30"
+                    className="hidden md:inline-flex rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30"
                     title="Move Down"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -714,7 +711,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       ) : (
         <div className="space-y-4">
           {/* Section Selection Dropdown Bar */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#E8DCD0] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
               <label
                 htmlFor="cms-section-select"
@@ -746,7 +743,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                   type="button"
                   disabled={currentIndex <= 0}
                   onClick={() => void handleMove(currentIndex, -1)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
+                  className="hidden md:inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
                   title="Move Section Up"
                 >
                   <ArrowUp className="h-3.5 w-3.5" /> Up
@@ -755,7 +752,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                   type="button"
                   disabled={currentIndex < 0 || currentIndex >= sections.length - 1}
                   onClick={() => void handleMove(currentIndex, 1)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
+                  className="hidden md:inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
                   title="Move Section Down"
                 >
                   <ArrowDown className="h-3.5 w-3.5" /> Down
@@ -779,7 +776,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
           </div>
 
           {/* Section Content Editor */}
-          <div className="rounded-2xl border border-[#E8DCD0] bg-white p-4 sm:p-5">
+          <div className="rounded-2xl bg-white p-4 sm:p-5 shadow-xs">
             {currentSection ? (
               <div className="space-y-4">
                 {/* Sticky Top Action Bar */}
@@ -1035,7 +1032,6 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                             className="w-full rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] px-3.5 py-2 text-[13.5px] focus:border-[#800020] focus:bg-white focus:outline-none"
                           />
                         )}
-                        <p className="mt-1 text-[11px] text-slate-400">{getFieldHelper(key)}</p>
                       </div>
                     );
                   })}

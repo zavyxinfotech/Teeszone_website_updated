@@ -1,8 +1,30 @@
 import React from 'react';
 import { Clock, HelpCircle, Sparkles, Phone } from 'lucide-react';
 import { companyContact } from '@/data/navigation';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 export const ContactHero: React.FC = () => {
+  const { getSectionText } = useCmsContent();
+  const eyebrow = getSectionText('contact', 'hero', 'eyebrow', 'CONTACT US');
+  const description = getSectionText(
+    'contact',
+    'hero',
+    'description',
+    'Have a requirement, idea or bulk order? Our team is here to help you with the best solutions for your business, organization or event.'
+  );
+  const desktopHeroImage = getSectionText(
+    'contact',
+    'hero',
+    'heroImage',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/contact/contact-hero-desktop.webp'
+  );
+  const mobileHeroImage = getSectionText(
+    'contact',
+    'hero',
+    'mobileHeroImage',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/contact/contact-hero-mobile.webp'
+  );
+
   return (
     <section className="relative w-full overflow-hidden bg-[#FAF6F4]" aria-label="Contact TeesZone">
       
@@ -92,7 +114,7 @@ export const ContactHero: React.FC = () => {
             {/* Top Contact Us Label */}
             <div>
               <span className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-widest text-[#80011F] block">
-                CONTACT US
+                {eyebrow}
               </span>
             </div>
 
@@ -105,8 +127,7 @@ export const ContactHero: React.FC = () => {
 
             {/* Supporting Paragraph */}
             <p className="text-base md:text-lg lg:text-[19px] text-charcoal-600 font-normal leading-relaxed max-w-lg text-left">
-              Have a requirement, idea or bulk order? Our team is here to help you with the
-              best solutions for your business, organization or event.
+              {description}
             </p>
 
             {/* "Call Now" Button in "Get a Quote" Button Color Theme */}
@@ -170,34 +191,23 @@ export const ContactHero: React.FC = () => {
         </div>
 
         {/* =====================================================================
-            RIGHT SIDE CONSULTATION IMAGE & "WE'RE HERE TO HELP YOU!" ABOVE IMAGE
-            - "We're Here to Help You!" positioned ABOVE the image in 2 rows, center-aligned
-            - Attached to right screen border (right-0) and bottom border (bottom-0)
+            DESKTOP RIGHT-SIDE FULL-COVER BACKGROUND IMAGE
             ===================================================================== */}
-        <div className="absolute right-0 bottom-0 z-10 hidden md:flex items-end justify-end pointer-events-none select-none">
-          <div className="relative flex items-end justify-end">
-            
-            {/* "We're Here to Help You!" Script Text: Positioned ABOVE the image in 2 rows, center-aligned */}
-            <div className="absolute inset-x-0 top-[-50px] md:top-[-60px] lg:top-[-75px] xl:top-[-85px] z-30 pointer-events-none select-none flex justify-center text-center">
-              <div className="text-center">
-                <span className="block font-['Brush_Script_MT',_'Dancing_Script',_cursive] italic text-xl md:text-2xl lg:text-3xl xl:text-4xl text-[#80011F] font-semibold tracking-wide drop-shadow-xs leading-tight">
-                  We're Here
-                </span>
-                <span className="block font-['Brush_Script_MT',_'Dancing_Script',_cursive] italic text-xl md:text-2xl lg:text-3xl xl:text-4xl text-[#80011F] font-semibold tracking-wide drop-shadow-xs leading-tight">
-                  to Help You!
-                </span>
-              </div>
-            </div>
-
-            {/* Increased Width Consultation Image: Fully visible, attached right-0 and bottom-0 */}
+        {desktopHeroImage && (
+          <div className="absolute inset-0 z-0 hidden md:block pointer-events-none select-none overflow-hidden">
             <img
-              src="/assets/images/contact/contact-hero-consultation-transparent.webp"
-              alt="TeesZone custom apparel consultation with client"
-              className="h-[320px] md:h-[360px] lg:h-[480px] xl:h-[560px] w-auto max-w-[44vw] lg:max-w-[58vw] object-contain object-bottom-right drop-shadow-2xl block mb-0 align-bottom"
+              src={desktopHeroImage}
+              alt="TeesZone custom apparel consultation"
+              className="w-full h-full object-cover object-right lg:object-[85%_center]"
               loading="eager"
+              decoding="async"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-r from-[#FAF6F4]/95 via-[#FAF6F4]/60 to-transparent lg:w-[58%]"
+              aria-hidden="true"
             />
           </div>
-        </div>
+        )}
 
       </div>
 
@@ -280,32 +290,18 @@ export const ContactHero: React.FC = () => {
 
         </div>
 
-        {/* Mobile Consultation Visual Area: Balanced spacing, script text directly above image */}
-        <div className="relative z-30 w-full overflow-hidden bg-transparent px-2 mt-auto pt-2 flex flex-col items-center justify-end pb-0 mb-0 leading-none">
-          
-          {/* Handwritten Script positioned above the image in 2 rows, center aligned */}
-          <div className="w-full flex justify-center text-center z-30 pointer-events-none select-none mb-1.5">
-            <div className="text-center">
-              <span className="block font-['Brush_Script_MT',_'Dancing_Script',_cursive] italic text-lg sm:text-xl text-[#80011F] font-semibold drop-shadow-xs leading-tight">
-                We're Here
-              </span>
-              <span className="block font-['Brush_Script_MT',_'Dancing_Script',_cursive] italic text-lg sm:text-xl text-[#80011F] font-semibold drop-shadow-xs leading-tight">
-                to Help You!
-              </span>
-            </div>
-          </div>
-
-          {/* Consultation Image: comfortably proportioned, attached directly at bottom edge */}
-          <div className="relative z-30 w-full max-w-[420px] flex justify-center p-0 m-0 leading-none">
+        {/* Mobile Consultation Background Image */}
+        {mobileHeroImage && (
+          <div className="relative z-10 w-full mt-auto pt-2 flex justify-center">
             <img
-              src="/assets/images/contact/contact-hero-consultation-transparent.webp"
+              src={mobileHeroImage}
               alt="TeesZone Custom Apparel Consultation"
-              className="w-full h-auto max-h-[220px] xs:max-h-[250px] sm:max-h-[280px] object-contain object-bottom drop-shadow-md block m-0 p-0 align-bottom"
+              className="w-full h-auto max-h-[340px] object-cover object-bottom block"
               loading="eager"
+              decoding="async"
             />
           </div>
-
-        </div>
+        )}
 
       </div>
 

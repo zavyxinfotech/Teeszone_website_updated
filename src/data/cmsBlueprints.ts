@@ -373,7 +373,8 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
         heading: 'Our Production Facility & Apparel Gallery',
         description:
           'Explore our customised corporate polo T-shirts, corporate uniforms, branding techniques and bulk apparel projects.',
-        heroImage: '/assets/images/gallery/gallery-hero-facility.webp',
+        heroImage: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/gallery-hero-desktop.webp',
+        mobileHeroImage: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/gallery-hero-mobile.webp',
       },
     },
     {
@@ -417,6 +418,8 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
         heading: 'Let’s Build Your Apparel Requirements Together',
         description:
           'Whether you need customised corporate uniforms, school apparel, bulk T-shirts, blank garments or promotional apparel, TeesZone is ready to help.',
+        heroImage: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/contact/contact-hero-desktop.webp',
+        mobileHeroImage: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/contact/contact-hero-mobile.webp',
       },
     },
     {

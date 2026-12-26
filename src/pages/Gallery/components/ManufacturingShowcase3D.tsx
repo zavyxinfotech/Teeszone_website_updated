@@ -221,7 +221,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
       `}</style>
 
       {/* Sticky Full-Viewport Container */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] px-4 sm:px-8 lg:px-14 pt-16 sm:pt-20 lg:pt-22 pb-5 sm:pb-6">
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-between overflow-hidden rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 lg:pt-28 xl:pt-32 pb-5 sm:pb-6 max-w-[1400px] mx-auto">
         {/* Soft Ambient Background Glow */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
           <div

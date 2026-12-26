@@ -18,7 +18,13 @@ export const GalleryHeroCinematic: React.FC = () => {
     'gallery',
     'gallery_hero',
     'heroImage',
-    '/assets/images/gallery/gallery-hero-facility.webp'
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/gallery-hero-desktop.webp'
+  );
+  const mobileHeroImage = getSectionText(
+    'gallery',
+    'gallery_hero',
+    'mobileHeroImage',
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/gallery-hero-mobile.webp'
   );
   const sectionRef = useRef<HTMLDivElement>(null);
 
@@ -71,17 +77,23 @@ export const GalleryHeroCinematic: React.FC = () => {
           </defs>
         </svg>
 
-        {/* Subtle Ambient Facility Photograph Layer */}
+        {/* Responsive Facility Photograph Layer */}
         <motion.div
           style={{ scale: bgScale, y: bgY }}
-          className="absolute inset-0 w-full h-full pointer-events-none will-change-transform z-0 opacity-12 mix-blend-multiply"
+          className="absolute inset-0 w-full h-full pointer-events-none will-change-transform z-0 opacity-25"
         >
-          <img
-            src={heroImage}
-            alt="TeesZone Tiruppur Facility"
-            className="w-full h-full object-cover object-center"
-            loading="eager"
-          />
+          <picture className="block w-full h-full">
+            {mobileHeroImage && (
+              <source media="(max-width: 767px)" srcSet={mobileHeroImage} />
+            )}
+            <img
+              src={heroImage}
+              alt="TeesZone Tiruppur Facility"
+              className="w-full h-full object-cover object-center"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
         </motion.div>
 
         {/* Decorative Royal Burgundy Satin Fabric Wave at Top Right Corner (Desktop ONLY - Hidden on Mobile) */}
