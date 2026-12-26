@@ -6,14 +6,12 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  GripVertical,
   History,
   Image as ImageIcon,
   Loader2,
   Plus,
   RotateCcw,
   Save,
-  Search,
   Send,
   Trash2,
   Upload,
@@ -76,7 +74,7 @@ function prettifyFieldLabel(key: string): string {
 
 function getFieldHelper(key: string): string {
   const k = key.toLowerCase();
-  if (isImageFieldKey(k)) return 'Paste a URL, pick from Media Library, or upload a JPEG, PNG, or WebP file (max 6 MB).';
+  if (isImageFieldKey(k)) return 'Upload a JPEG, PNG, or WebP file (max 6 MB) to replace or delete.';
   if (k.includes('link') || k.includes('url')) return 'Destination path (e.g., /contact) or external URL (https://...).';
   if (k.includes('seo') || k.includes('canonical')) return 'Used for search engine snippets and social link previews.';
   if (k.includes('cta')) return 'Text shown on the action button in this section.';
@@ -86,7 +84,6 @@ function getFieldHelper(key: string): string {
 
 export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
   activePage,
-  onSelectPage,
   activeSection,
   onSelectSection,
 }) => {
@@ -213,14 +210,6 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
 
   const currentSection = sections.find((s) => s.section_key === selectedKey) || null;
   const pageMeta = CMS_PAGES.find((p) => p.key === activePage) || CMS_PAGES[0];
-
-  const handleSafePageChange = (nextPage: string) => {
-    if (isDirty && !window.confirm('You have unsaved changes. Discard them and switch pages?')) {
-      return;
-    }
-    setSectionSearch('');
-    onSelectPage(nextPage);
-  };
 
   const handleSafeSectionClick = (sec: CmsSectionRecord) => {
     if (sec.section_key === selectedKey) return;
@@ -484,7 +473,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
           : ['title', 'description'];
 
     return (
-      <div key={fieldKey} className="rounded-xl border border-[#E8DCD0] bg-[#FCF7F1] p-4 space-y-3">
+      <div key={fieldKey} className="md:col-span-2 rounded-xl border border-[#E8DCD0] bg-[#FCF7F1] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <label className="block text-xs font-semibold text-[#0F172A]">
@@ -678,38 +667,29 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
     );
   };
 
+  const currentIndex = sections.findIndex((s) => s.section_key === selectedKey);
+
   return (
     <div className="space-y-4">
+      {/* Top Page Header (no repeated page dropdown) */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-xl font-semibold text-[#0F172A]">Website Content Editor</h1>
+          <h1 className="font-heading text-xl font-semibold text-[#0F172A]">
+            {pageMeta.label} — Content Editor
+          </h1>
           <p className="text-[13px] text-slate-500">
-            Select a page and section to update headings, copy, lists, SEO, and Media Library images.
+            Choose a section below to update headings, copy, images, videos, and SEO.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Select website page to edit"
-            value={activePage}
-            onChange={(e) => handleSafePageChange(e.target.value)}
-            className="w-full sm:w-64 rounded-xl border border-[#E8DCD0] bg-white px-3.5 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#800020] focus:outline-none"
-          >
-            {CMS_PAGES.map((p) => (
-              <option key={p.key} value={p.key}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-          <a
-            href={`${pageMeta.previewPath}?cms_preview=1`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E8DCD0] bg-white px-4 py-2 text-[13px] font-medium text-[#59061A] hover:bg-[#FDF9F3]"
-          >
-            <Eye className="h-4 w-4" />
-            Preview Draft
-          </a>
-        </div>
+        <a
+          href={`${pageMeta.previewPath}?cms_preview=1`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8DCD0] bg-white px-4 py-2 text-[13px] font-medium text-[#59061A] hover:bg-[#FDF9F3]"
+        >
+          <Eye className="h-4 w-4" />
+          Preview Draft
+        </a>
       </div>
 
       {feedback && (
@@ -732,134 +712,145 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
           <Loader2 className="h-7 w-7 animate-spin text-[#800020]" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left Panel: Searchable Page Sections with Drag & Drop Ordering */}
-          <div className="space-y-2.5 rounded-2xl border border-[#E8DCD0] bg-white p-4 lg:col-span-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#800020]">
-                {pageMeta.label} Sections ({filteredSections.length})
-              </span>
-            </div>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
-              <input
-                type="text"
-                value={sectionSearch}
-                onChange={(e) => setSectionSearch(e.target.value)}
-                placeholder="Filter sections..."
-                className="w-full rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] pl-8 pr-3 py-1.5 text-[12.5px] focus:border-[#800020] focus:outline-none"
-              />
-            </div>
-            {filteredSections.map((sec, idx) => (
-              <div
-                key={sec.section_key}
-                draggable={!sectionSearch}
-                onDragStart={() => setDragIndex(idx)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => void handleDropSection(idx)}
-                onClick={() => handleSafeSectionClick(sec)}
-                className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 transition-colors ${
-                  selectedKey === sec.section_key
-                    ? 'border-[#800020] bg-[#FDF2F4]'
-                    : 'border-[#F1E7DC] hover:bg-[#FFFDF9]'
-                }`}
+        <div className="space-y-4">
+          {/* Section Selection Dropdown Bar */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#E8DCD0] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <label
+                htmlFor="cms-section-select"
+                className="text-xs font-semibold uppercase tracking-wider text-[#800020] shrink-0"
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  {!sectionSearch && <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-300" />}
-                  <div className="min-w-0">
-                    <div className="truncate text-[13px] font-medium text-[#0F172A]">{sec.title}</div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                      <span>{sec.is_enabled ? 'Visible' : 'Hidden'}</span>
-                      {sec.published_at ? (
-                        <span className="text-emerald-700">• Published</span>
-                      ) : (
-                        <span className="text-slate-400">• Default</span>
-                      )}
-                      {sec.draft && <span className="font-medium text-amber-700">• Unsaved Draft</span>}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                Section ({sections.length})
+              </label>
+              <select
+                id="cms-section-select"
+                value={selectedKey}
+                onChange={(e) => {
+                  const target = sections.find((s) => s.section_key === e.target.value);
+                  if (target) handleSafeSectionClick(target);
+                }}
+                className="w-full sm:max-w-md rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] px-3.5 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#800020] focus:bg-white focus:outline-none"
+              >
+                {sections.map((sec) => (
+                  <option key={sec.section_key} value={sec.section_key}>
+                    {sec.title} ({sec.is_enabled ? 'Visible' : 'Hidden'} • {sec.published_at ? 'Published' : 'Default'}
+                    {sec.draft ? ' • Draft' : ''})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {currentSection && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={currentIndex <= 0}
+                  onClick={() => void handleMove(currentIndex, -1)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
+                  title="Move Section Up"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" /> Up
+                </button>
+                <button
+                  type="button"
+                  disabled={currentIndex < 0 || currentIndex >= sections.length - 1}
+                  onClick={() => void handleMove(currentIndex, 1)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
+                  title="Move Section Down"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" /> Down
+                </button>
+                {currentSection.id > 0 && (
                   <button
                     type="button"
-                    onClick={() => void handleMove(idx, -1)}
-                    className="rounded p-1 text-slate-400 hover:bg-white hover:text-[#59061A]"
-                    title="Move Up"
+                    onClick={async () => {
+                      await toggleCmsSection(currentSection.id, !currentSection.is_enabled);
+                      await loadPage();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E8DCD0] px-2.5 py-1.5 text-[12px] text-[#59061A] hover:bg-[#FDF9F3]"
+                    title={currentSection.is_enabled ? 'Hide Section' : 'Show Section'}
                   >
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    {currentSection.is_enabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                    {currentSection.is_enabled ? 'Visible' : 'Hidden'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleMove(idx, 1)}
-                    className="rounded p-1 text-slate-400 hover:bg-white hover:text-[#59061A]"
-                    title="Move Down"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-                  {sec.id > 0 && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await toggleCmsSection(sec.id, !sec.is_enabled);
-                        await loadPage();
-                      }}
-                      className="rounded p-1 text-slate-400 hover:bg-white hover:text-[#59061A]"
-                      title={sec.is_enabled ? 'Hide Section' : 'Show Section'}
-                    >
-                      {sec.is_enabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
-            ))}
+            )}
           </div>
 
-          {/* Right Panel: Content & Image Editor */}
-          <div className="rounded-2xl border border-[#E8DCD0] bg-white p-5 lg:col-span-8">
+          {/* Section Content Editor */}
+          <div className="rounded-2xl border border-[#E8DCD0] bg-white p-4 sm:p-5">
             {currentSection ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1E7DC] pb-3">
-                  <div>
+                {/* Sticky Top Action Bar */}
+                <div className="sticky top-16 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCD0] bg-white/95 px-4 sm:px-5 py-3 backdrop-blur rounded-t-2xl">
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-[16px] font-semibold text-[#0F172A]">{sectionTitle}</h2>
+                      <h2 className="text-[15.5px] font-semibold text-[#0F172A] truncate">{sectionTitle}</h2>
                       {isDirty && (
                         <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
                           Unsaved changes
                         </span>
                       )}
                       {currentSection.updated_at && (
-                        <span className="text-[11px] text-slate-400">
-                          Last updated: {currentSection.updated_at}
+                        <span className="hidden md:inline text-[11px] text-slate-400">
+                          Updated: {currentSection.updated_at}
                         </span>
                       )}
                     </div>
-                    <span className="text-[11.5px] text-slate-500">
-                      Controls &ldquo;{sectionTitle}&rdquo; on {pageMeta.label}
-                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {currentSection.id > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => void handleLoadRevisions()}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8DCD0] px-3 py-1.5 text-[12px] text-[#59061A] hover:bg-[#FDF9F3]"
-                      >
-                        <History className="h-3.5 w-3.5" />
-                        History
-                      </button>
-                    )}
-                    <label className="flex items-center gap-2 text-[12.5px] text-[#0F172A]">
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="flex items-center gap-1.5 text-[12px] text-[#0F172A] mr-1">
                       <input
                         type="checkbox"
                         checked={isEnabled}
                         onChange={(e) => setIsEnabled(e.target.checked)}
                       />
-                      Visible on Website
+                      Visible
                     </label>
+                    {currentSection.id > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => void handleLoadRevisions()}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#E8DCD0] px-3 py-1.5 text-[12px] text-[#59061A] hover:bg-[#FDF9F3]"
+                      >
+                        <History className="h-3.5 w-3.5" />
+                        History
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={!isDirty || saving}
+                      onClick={handleCancelChanges}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#E8DCD0] bg-white px-3 py-1.5 text-[12.5px] font-medium text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleSave('save_draft')}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8DCD0] bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-[#0F172A] hover:bg-[#FDF9F3] disabled:opacity-50"
+                    >
+                      <Save className="h-3.5 w-3.5 text-[#800020]" />
+                      Save Draft
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleSave('publish')}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#800020] px-4 py-1.5 text-[12.5px] font-medium text-white hover:bg-[#59061A] disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      {saving ? 'Publishing...' : 'Publish Changes'}
+                    </button>
                   </div>
                 </div>
 
-                <div className="space-y-4">
+                {/* Compact 2-Column Desktop / 1-Column Mobile Form Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                   {Object.entries(formFields).map(([key, val]) => {
                     if (isListField(val)) {
                       return renderListEditor(key, val);
@@ -1025,7 +1016,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                       key.toLowerCase().includes('description') ||
                       key.toLowerCase().includes('text');
                     return (
-                      <div key={key}>
+                      <div key={key} className={isLong ? 'md:col-span-2' : ''}>
                         <label className="mb-1 block text-xs font-medium text-[#0F172A]">
                           {prettifyFieldLabel(key)}
                         </label>
@@ -1048,39 +1039,6 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
                       </div>
                     );
                   })}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#F1E7DC] pt-4">
-                  <button
-                    type="button"
-                    disabled={!isDirty || saving}
-                    onClick={handleCancelChanges}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8DCD0] bg-white px-4 py-2 text-[13px] font-medium text-slate-600 hover:bg-[#FDF9F3] disabled:opacity-40"
-                  >
-                    <X className="h-4 w-4" />
-                    Cancel Changes
-                  </button>
-
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => void handleSave('save_draft')}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#E8DCD0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#FDF9F3] disabled:opacity-50"
-                    >
-                      <Save className="h-4 w-4 text-[#800020]" />
-                      Save Draft
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => void handleSave('publish')}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#800020] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#59061A] disabled:opacity-50"
-                    >
-                      <Send className="h-4 w-4" />
-                      {saving ? 'Publishing...' : 'Publish Changes'}
-                    </button>
-                  </div>
                 </div>
 
                 {showRevisions && (

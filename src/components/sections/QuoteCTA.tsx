@@ -86,36 +86,13 @@ export const QuoteCTA: React.FC<QuoteCTAProps> = ({ variant, onOpenQuote }) => {
           {/* Left Side: Optimized Content */}
           <div className="lg:col-span-6 space-y-4 text-center lg:text-left">
             <RevealAnimation direction="up">
-              {/* Clean Eyebrow + Google Reviews Link */}
+              {/* Clean Eyebrow */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-3">
                 <div className="inline-flex items-center gap-2 sm:gap-2.5 text-xs sm:text-sm uppercase font-heading font-extrabold tracking-widest text-[#FFC1D0]">
                   <span className="w-5 sm:w-6 h-[1.5px] bg-[#FFC1D0] rounded-full inline-block" />
                   <span>CLIENT REVIEWS</span>
                   <span className="w-5 sm:w-6 h-[1.5px] bg-[#FFC1D0] rounded-full inline-block" />
                 </div>
-
-                <a
-                  href={GOOGLE_REVIEWS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity group text-sm sm:text-base font-semibold text-white bg-transparent border-0 p-0"
-                  title="View verified reviews for TeesZone Clothing Private Limited on Google"
-                  aria-label="View verified Google Reviews for TeesZone"
-                >
-                  <span className="p-1 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">
-                    <GoogleIcon className="w-3.5 h-3.5" />
-                  </span>
-                  <StarRating />
-                  {isHome ? (
-                    <span className="text-white/95 font-medium">Customer Reviews on Google</span>
-                  ) : (
-                    <>
-                      <span className="text-[#FBBC04] font-bold">5.0</span>
-                      <span className="text-white/95 font-medium">on Google</span>
-                    </>
-                  )}
-                  <ExternalLink className="w-3.5 h-3.5 text-white/70 group-hover:text-white transition-colors" />
-                </a>
               </div>
 
               {/* Main Heading: Increased size without increasing boldness */}

@@ -236,48 +236,66 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
       <section className="relative w-full min-h-[100svh] flex flex-col justify-start sm:justify-center pt-[68px] pb-[54vw] sm:pt-24 sm:pb-14 lg:pt-24 lg:pb-14 overflow-hidden bg-[#FAF6F4] select-none">
         {/* Full-width Category Hero Background */}
         <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
-          <picture className="block w-full h-full">
-            <source
-              media="(max-width: 639px)"
-              type="image/avif"
-              srcSet={`${category.heroBgBase}-mobile-480.avif 480w, ${category.heroBgBase}-mobile-768.avif 768w`}
-              sizes="100vw"
-            />
-            <source
-              media="(max-width: 639px)"
-              type="image/webp"
-              srcSet={`${category.heroBgBase}-mobile-480.webp 480w, ${category.heroBgBase}-mobile-768.webp 768w`}
-              sizes="100vw"
-            />
-            <source
-              media="(max-width: 639px)"
-              type="image/jpeg"
-              srcSet={`${category.heroBgBase}-mobile-480.jpg 480w, ${category.heroBgBase}-mobile-768.jpg 768w`}
-              sizes="100vw"
-            />
-            <source
-              media="(min-width: 640px)"
-              type="image/avif"
-              srcSet={`${category.heroBgBase}-desktop-768.avif 768w, ${category.heroBgBase}-desktop-1024.avif 1024w`}
-              sizes="100vw"
-            />
-            <source
-              media="(min-width: 640px)"
-              type="image/webp"
-              srcSet={`${category.heroBgBase}-desktop-768.webp 768w, ${category.heroBgBase}-desktop-1024.webp 1024w`}
-              sizes="100vw"
-            />
-            <img
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              src={category.heroBg}
-              width={1024}
-              height={528}
-              alt={`${category.title} Hero Background`}
-              className="w-full h-full object-cover pointer-events-none select-none object-bottom sm:object-[80%_top] lg:object-[85%_top]"
-            />
-          </picture>
+          {cmsHero.heroImage ? (
+            <picture className="block w-full h-full">
+              {cmsHero.mobileHeroImage && (
+                <source media="(max-width: 639px)" srcSet={cmsHero.mobileHeroImage} />
+              )}
+              <img
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                src={cmsHero.heroImage}
+                width={1672}
+                height={941}
+                alt={`${category.title} Hero Background`}
+                className="w-full h-full object-cover pointer-events-none select-none object-right sm:object-[80%_center] lg:object-right"
+              />
+            </picture>
+          ) : (
+            <picture className="block w-full h-full">
+              <source
+                media="(max-width: 639px)"
+                type="image/avif"
+                srcSet={`${category.heroBgBase}-mobile-480.avif 480w, ${category.heroBgBase}-mobile-768.avif 768w`}
+                sizes="100vw"
+              />
+              <source
+                media="(max-width: 639px)"
+                type="image/webp"
+                srcSet={`${category.heroBgBase}-mobile-480.webp 480w, ${category.heroBgBase}-mobile-768.webp 768w`}
+                sizes="100vw"
+              />
+              <source
+                media="(max-width: 639px)"
+                type="image/jpeg"
+                srcSet={`${category.heroBgBase}-mobile-480.jpg 480w, ${category.heroBgBase}-mobile-768.jpg 768w`}
+                sizes="100vw"
+              />
+              <source
+                media="(min-width: 640px)"
+                type="image/avif"
+                srcSet={`${category.heroBgBase}-desktop-768.avif 768w, ${category.heroBgBase}-desktop-1024.avif 1024w`}
+                sizes="100vw"
+              />
+              <source
+                media="(min-width: 640px)"
+                type="image/webp"
+                srcSet={`${category.heroBgBase}-desktop-768.webp 768w, ${category.heroBgBase}-desktop-1024.webp 1024w`}
+                sizes="100vw"
+              />
+              <img
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                src={category.heroBg}
+                width={1024}
+                height={528}
+                alt={`${category.title} Hero Background`}
+                className="w-full h-full object-cover pointer-events-none select-none object-bottom sm:object-[80%_top] lg:object-[85%_top]"
+              />
+            </picture>
+          )}
           {/* Subtle ambient light gradient for optimal text contrast on left (desktop) */}
           <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#FAF6F4]/90 via-[#FAF6F4]/55 sm:via-[#FAF6F4]/30 to-transparent lg:w-[54%] pointer-events-none" />
         </div>

@@ -63,20 +63,32 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ onRequestQuote }) => {
     'Discover branded apparel and custom clothing for corporate teams, institutions, promotional campaigns and sports.'
   );
 
+  const collectionImageMap: Record<string, string> = {
+    corporate: getSectionText('products', 'product_grid', 'corporateImage', ''),
+    blank: getSectionText('products', 'product_grid', 'blankImage', ''),
+    'promotional-events': getSectionText('products', 'product_grid', 'promotionalImage', ''),
+    school: getSectionText('products', 'product_grid', 'schoolImage', ''),
+    'sports-academics': getSectionText('products', 'product_grid', 'sportswearImage', ''),
+  };
+
   const displayCategories: CategoryCardData[] =
     cmsProducts.length > 0
       ? cmsProducts.map((p) => {
           const fallback = CATEGORIES.find((c) => c.id === p.category_slug) || CATEGORIES[0];
+          const gridImg = collectionImageMap[p.category_slug] || '';
           return {
             id: p.slug || String(p.id),
             title: p.name || fallback.title,
             description: p.tagline || p.description || fallback.description,
-            image: p.image || fallback.image,
+            image: gridImg || p.image || fallback.image,
             icon: fallback.icon,
             link: `/category/${p.category_slug || fallback.id}`,
           };
         })
-      : CATEGORIES;
+      : CATEGORIES.map((c) => ({
+          ...c,
+          image: collectionImageMap[c.link.replace('/category/', '')] || c.image,
+        }));
 
   return (
     <section

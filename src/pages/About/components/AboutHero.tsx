@@ -34,7 +34,7 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
     'about',
     'hero',
     'slide3Image',
-    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/about-hero-team-quartet.webp'
+    'https://d1lymt5blgmc4h.cloudfront.net/uploads/about/about-hero-reception-showcase.webp'
   );
   const slide1Image = getSectionText(
     'about',
@@ -367,15 +367,17 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                     </motion.div>
                   </div>
 
-                  {/* DESKTOP VISUAL: Team Apparel Quartet */}
-                  <div className="lg:col-span-6 flex items-end justify-center pointer-events-none">
-                    <img
-                      src={slide3Image}
-                      alt="TeesZone Branded Apparel Collection - Polo, Hoodie, Sports Jersey and Blank Tee"
-                      className="w-full max-w-[600px] xl:max-w-[680px] h-auto max-h-[72svh] xl:max-h-[78svh] object-contain object-bottom rounded-3xl drop-shadow-[0_10px_18px_rgba(70,0,20,0.12)]"
-                      loading="eager"
-                      decoding="async"
-                    />
+                  {/* DESKTOP VISUAL: TeesZone Reception & Branded Apparel Showcase */}
+                  <div className="lg:col-span-6 flex items-center justify-center pointer-events-none">
+                    <div className="relative w-full max-w-[660px] xl:max-w-[740px] aspect-[16/9] rounded-3xl overflow-hidden shadow-[0_16px_40px_rgba(70,0,20,0.14)] border border-burgundy-100/50">
+                      <img
+                        src={slide3Image}
+                        alt="TeesZone Reception and Custom Branded Apparel Showcase"
+                        className="w-full h-full object-cover object-center"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -403,17 +405,17 @@ export const AboutHero: React.FC<AboutHeroProps> = ({ onOpenQuote }) => {
                     </motion.p>
                   </div>
 
-                  {/* Hero Image: Team Apparel Quartet */}
+                  {/* Hero Image: TeesZone Reception & Branded Apparel Showcase */}
                   <motion.div
                     initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.75, delay: 0.28 }}
-                    className="w-full max-w-[400px] sm:max-w-[460px] h-[34svh] min-[375px]:h-[37svh] max-h-[360px] min-h-[200px] shrink-0 flex items-center justify-center"
+                    className="w-full max-w-[420px] sm:max-w-[480px] aspect-[16/9] rounded-2xl overflow-hidden shadow-[0_10px_24px_rgba(70,0,20,0.12)] border border-burgundy-100/50 shrink-0 flex items-center justify-center"
                   >
                     <img
                       src={slide3Image}
-                      alt="TeesZone Branded Apparel Collection - Polo, Hoodie, Sports Jersey and Blank Tee"
-                      className="w-full h-full object-contain object-center rounded-2xl drop-shadow-[0_8px_16px_rgba(70,0,20,0.12)]"
+                      alt="TeesZone Reception and Custom Branded Apparel Showcase"
+                      className="w-full h-full object-cover object-center"
                       loading="eager"
                       decoding="async"
                     />

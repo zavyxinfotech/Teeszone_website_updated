@@ -531,7 +531,7 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   </p>
                   <div className="mt-1 flex items-center gap-1.5">
                     <FiveStarRating />
-                    <span className="text-xs text-[#554D56] font-semibold">5.0 Verified Client Experience</span>
+                    <span className="text-xs text-[#554D56] font-semibold">Verified Client Experience</span>
                   </div>
                 </div>
 
