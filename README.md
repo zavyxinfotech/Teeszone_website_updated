@@ -1,100 +1,120 @@
-# TeesZone — Apparel Manufacturing Website
+# TeesZone — Separated Full-Stack Project
 
-Production-quality apparel manufacturing website for **TeesZone Clothing Private Limited**, based in Tiruppur, Tamil Nadu, India.
+Production apparel manufacturing website, CMS, enquiry management system, and PHP/MySQL/AWS S3 backend for **TeesZone Clothing Private Limited** (Tiruppur, Tamil Nadu, India).
 
-Built with **React**, **Vite**, **TypeScript**, **Tailwind CSS**, **React Router**, **Framer Motion**, and **Lucide React**.
+## Project Structure
 
-## 🎨 Design Direction
-
-- **Palette**: Deep Burgundy (`#800020`), Warm Cream (`#FFF7ED`), White (`#FFFFFF`), and Charcoal (`#0F172A`).
-- **Typography**: Montserrat (Headings) and Inter (Body).
-- **Aesthetic**: Premium industrial apparel aesthetic with organic SVG wave transitions, generous whitespace, and restrained micro-animations.
-
-## 📄 Pages
-
-1. **Home (`/`)**:
-   - High-impact hero preserving the single-lorry factory and diverse workforce concept.
-   - Six apparel categories showcase with smooth horizontal scroll and card navigation.
-   - "More Than Just T-Shirts" factory preview with stats (1000+ happy clients, 100% quality, Pan India delivery).
-   - "From Your Idea to Your T-Shirts" 5-step transparent manufacturing process.
-   - "Why Businesses Choose TeesZone" 5 factory strengths.
-   - "Custom T-Shirts for Every Sector" with 10 interactive sector spotlights.
-   - Bottom branded CTA with custom hanging apparel visual.
-
-2. **About (`/about`)**:
-   - Modern factory interior hero ("Built to Represent Your Brand.", "Wear Your Identity").
-   - Dual Vision & Mission cards.
-   - "From Fabric to Your Brand" 4-part photo composition.
-   - 5-step process and company strengths.
-   - "Meet the People Behind TeesZone" 7 core leadership & team members with authentic portraits.
-   - "Let's Build Your Brand Together" CTA.
-
-3. **Products (`/products`)**:
-   - 6 Core Apparel Categories: Round Neck, Polo, Oversized Streetwear, Sportswear, Corporate Wear, Custom Printed.
-   - Accessible category tab filters and live search.
-   - Product cards with GSM ranges, MOQs, fabric choices, branding methods, and expandable manufacturing specifications.
-   - Direct bulk quote triggers.
-   - Custom fabric weave and tech pack enquiry banner.
-
-4. **Contact (`/contact`)**:
-   - Client consultation hero ("Let's Create Your Custom T-Shirts Together", "We're Here to Help You!").
-   - 4 Direct Contact Cards: Phone (+91 93615 43200), Email (info@teeszone.in), Location (Tiruppur, Tamil Nadu), and instant WhatsApp.
-   - Accessible enquiry form with real-time validation and turnaround feedback.
-   - Stylized Tiruppur interactive map preview with factory photo and Google Maps navigation.
-   - Wholesale & Bulk Orders section with 5 order types.
-   - "Why Contact TeesZone?" 4 direct factory advantages.
-
-## 🚀 Getting Started
-
-```bash
-# Install dependencies
-npm install
-
-# Start local development server
-npm run dev
-
-# Run production build
-npm run build
+```text
+Teeszone_website_updated-main/
+├── frontend/          # Public TeesZone website + shared React/Vite/Tailwind build
+├── backend/           # PHP APIs, MySQL schemas/seeds, local upload fallback, scripts
+├── admin-dashboard/   # Logical Admin Dashboard & CMS layer documentation (hosted in frontend/src/pages/Admin)
+├── docs/              # Architecture notes, deployment guides, and audit/separation reports
+├── .env               # Local environment variables (gitignored)
+├── .env.example       # Placeholder environment template
+└── .gitignore
 ```
 
-## 🔌 Local Full-Stack Setup (React + Vite + PHP + MySQL)
+> **Note on Admin Dashboard architecture:** The Admin Dashboard (`/admin/login`, `/admin/register`, `/admin/dashboard/*`) shares the single React/Vite application in `frontend/` so that routing, Tailwind styles, CMS blueprints, product data, and session handling remain unified without duplicating builds. See [`admin-dashboard/README.md`](./admin-dashboard/README.md).
 
-The PHP backend lives in `public/api/`, so `public/` is the local PHP document root.
+---
 
-### 1. Environment Variables (`.env`)
+## Local Development Instructions
 
-Copy `.env.example` to `.env`:
+### 1. Environment Setup
 
-- `VITE_APP_NAME`, `VITE_COMPANY_PHONE`, `VITE_COMPANY_EMAIL`, `VITE_FACTORY_LOCATION`: Public frontend display values.
-- `API_PROXY_TARGET`: Target used **only** by Vite's dev server proxy for `/api/*` requests (not bundled into client JS).
-  - Local development: `http://127.0.0.1:8000`
-  - Optional remote dev proxy: `https://teeszone.in`
+Copy `.env.example` to `.env` in the repository root if not already present, and configure `backend/api/config/config.local.php` from `backend/api/config/config.example.php`.
 
-Keep database, SMTP, and any AWS/server secrets exclusively in `public/api/config/config.local.php` (gitignored), never in `VITE_*` variables.
+**Never commit `.env`, `backend/api/config/config.local.php`, or real credentials.**
 
-### 2. Local PHP Backend Configuration
+---
 
-1. Copy `public/api/config/config.example.php` to `public/api/config/config.local.php` and set your local MySQL credentials (for WAMP MySQL 8.4 on this machine, `host: 127.0.0.1`, `port: 3308`, `name: teeszone`, `user: root`, `pass: ''`).
-2. Ensure `http://localhost:5173` and `http://127.0.0.1:5173` are included in `security.allowed_origins` in `config.local.php`.
-3. Start the local PHP server from the project root:
+### 2. Frontend (React + Vite + TypeScript)
 
-```bash
-php -S 127.0.0.1:8000 -t public
-```
+- **Required Node.js version:** Node.js `>= 20.x` (with npm `>= 10.x`)
+- **Install dependencies:**
+  ```bash
+  cd frontend
+  npm install
+  ```
+- **Start the Vite frontend only** (proxies `/api` and `/uploads` to `API_PROXY_TARGET` from root `.env`, defaulting to `https://teeszone.in`):
+  ```bash
+  cd frontend
+  npm run dev:vite
+  ```
+- **Start Frontend + Local PHP Backend together** (auto-starts PHP on `127.0.0.1:8000` with docroot `backend/`):
+  ```bash
+  cd frontend
+  npm run dev
+  ```
+- **Local URL:** `http://localhost:5173`
 
-*(On WAMP/Windows, if `php` is not in `PATH`, use `C:\wamp64\bin\php\php8.2.29\php.exe -S 127.0.0.1:8000 -t public`.)*
+---
 
-### 3. Local Vite Frontend
+### 3. PHP Backend
 
-In a second terminal:
+- **Required PHP version:** PHP `>= 8.1` (tested with PHP `8.2.x`)
+- **Required PHP extensions:**
+  - `pdo_mysql` (MySQL connections)
+  - `curl` (AWS S3 Signature V4 requests)
+  - `openssl` (HTTPS/TLS, HMAC-SHA256 signing, SMTP TLS/SSL)
+  - `gd` (WebP conversion and image resizing in `backend/api/lib/imageWebp.php`)
+  - `mbstring` & `json`
+- **Start the PHP server manually:**
+  ```bash
+  php -S 127.0.0.1:8000 -t backend
+  ```
+- **How the API proxy connects:**
+  `frontend/vite.config.ts` reads `API_PROXY_TARGET` from the root `.env` file and proxies `/api/*` and `/uploads/*` requests to `http://127.0.0.1:8000` (when running `npm run dev` or when `API_PROXY_TARGET="http://127.0.0.1:8000"`).
+- **Verify API connectivity:**
+  With the PHP server running, open or curl:
+  - `http://127.0.0.1:8000/api/public/bootstrap.php`
+  - Or via Vite proxy: `http://localhost:5173/api/public/bootstrap.php`
 
-```bash
-npm run dev
-```
+---
 
-Vite serves the frontend at `http://localhost:5173` and proxies `/api/*` requests to `API_PROXY_TARGET` (`http://127.0.0.1:8000`), preserving cookies, sessions, and CSRF headers.
+### 4. Admin Dashboard
 
-### 4. Local vs. Production Switching
+- **Local Admin URLs:**
+  - Login: `http://localhost:5173/admin/login`
+  - Initial setup (only when enabled via `backend/api/config/.allow_initial_setup`): `http://localhost:5173/admin/register`
+  - Dashboard: `http://localhost:5173/admin/dashboard`
+- **Authentication & PHP Sessions:**
+  - Admin authentication uses PHP sessions (`PHPSESSID` cookie) with `credentials: 'include'` and CSRF tokens (`X-CSRF-Token`) issued by `backend/api/admin/login.php` and `backend/api/admin/session.php`.
+  - In local HTTP development, `frontend/vite.config.ts` strips the `; Secure` cookie attribute on proxied responses so session cookies work on `http://localhost:5173`.
+  - Role-based access control (RBAC) is enforced server-side in `backend/api/lib/rbac.php`.
 
-- **Local**: Set `API_PROXY_TARGET="http://127.0.0.1:8000"` in `.env` and run both the PHP server (`port 8000`) and `npm run dev` (`port 5173`).
-- **Production**: Run `npm run build` and deploy `dist/` + `public/api/` (with production `config.local.php` on the server). Production builds do not use Vite's dev proxy; relative `/api/*` requests resolve directly against `https://teeszone.in/api/*`.
+---
+
+### 5. MySQL Databases
+
+TeesZone intentionally maintains **separate databases** (do not merge them):
+
+1. **Website CMS & School Enquiries Database (`db` in `config.local.php`)**
+   - Tables defined in `backend/api/sql/schema.sql` and `backend/api/sql/schema_v2.sql`
+   - Seed data in `backend/database/seeds/production_cms_seed.sql`
+2. **Product Enquiries Database (`product_enquiry_db` in `config.local.php`)**
+   - Tables defined in `backend/api/sql/schema_product_enquiries.sql` (default DB name `teeszone_product_enquiries`)
+3. **Existing E-Commerce Database**
+   - Remains completely separate and untouched.
+
+- **Connecting to Local MySQL (WAMP / XAMPP / Laragon / MySQL 8):**
+  - Create both local databases in phpMyAdmin or MySQL CLI.
+  - Import `backend/api/sql/schema.sql`, `backend/api/sql/schema_v2.sql`, and `backend/database/seeds/production_cms_seed.sql` into the CMS database.
+  - Import `backend/api/sql/schema_product_enquiries.sql` into the Product Enquiries database.
+  - Enter your local MySQL credentials in `backend/api/config/config.local.php` (copied from `config.example.php`).
+- **Connecting to cPanel MySQL safely:**
+  - cPanel MySQL **cannot** be accessed from `localhost` directly unless your local IP address is explicitly whitelisted in **cPanel → Remote MySQL®** and `host` is set to the cPanel server hostname/IP.
+  - For normal local development, prefer a local MySQL instance or use `API_PROXY_TARGET="https://teeszone.in"` in `.env` so `/api` calls hit the live cPanel PHP backend over HTTPS.
+
+---
+
+### 6. AWS S3 & CloudFront Media
+
+- **Backend Upload Flow:**
+  - `backend/api/admin/media.php` converts uploaded images to WebP via `backend/api/lib/imageWebp.php` and uploads them to the private S3 bucket (`teeszone-website-images-2026`, region `ap-southeast-2`) using Signature V4 in `backend/api/lib/s3Client.php`.
+  - When `aws.use_s3` is `false` in `config.local.php`, uploads fall back to local storage under `backend/uploads/media/` (served at `/uploads/media/`).
+- **CloudFront Delivery:**
+  - Uploaded S3 objects are served publicly via CloudFront (`https://d1lymt5blgmc4h.cloudfront.net/uploads/...`).
+- **Security:**
+  - AWS IAM credentials (`key`, `secret`) live **only** in `backend/api/config/config.local.php` (gitignored) or server environment variables (`TEESZONE_AWS_KEY`, `TEESZONE_AWS_SECRET`). Never place AWS keys or DB passwords in `frontend/` or `VITE_*` variables.
