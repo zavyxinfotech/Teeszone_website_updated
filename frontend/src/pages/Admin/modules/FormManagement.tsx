@@ -17,6 +17,7 @@ import {
   fetchFormRevisions,
   saveFormConfig,
 } from '@/services/adminV2Service';
+import { clearCmsCache } from '@/hooks/useCmsContent';
 import { PRODUCT_ENQUIRY_CONFIGS } from '@/data/productEnquiryConfigs';
 import type { FormConfigRecord } from '@/types/adminDashboard';
 
@@ -176,6 +177,13 @@ export const FormManagement: React.FC = () => {
   };
 
   const removeField = (idx: number) => {
+    const target = current.fields[idx];
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Remove field "${target?.label || target?.name || 'this field'}" from ${current.form_name}?`)
+    ) {
+      return;
+    }
     updateCurrent({
       fields: current.fields.filter((_, i) => i !== idx),
     });
@@ -207,6 +215,7 @@ export const FormManagement: React.FC = () => {
       if (res.version) {
         updateCurrent({ version: res.version });
       }
+      clearCmsCache();
       setFeedback(res.message);
     } finally {
       setSaving(false);

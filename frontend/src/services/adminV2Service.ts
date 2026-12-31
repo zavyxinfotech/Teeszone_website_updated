@@ -287,11 +287,41 @@ export async function saveProductCategory(payload: Record<string, unknown>) {
 export async function fetchAdminGallery() {
   return v2Request<
     {
-      categories: { id: number; slug: string; name: string; sort_order: number }[];
+      categories: { id: number; slug: string; name: string; sort_order: number; is_visible?: boolean | number }[];
       items: GalleryItemRecord[];
       reviews: ClientReviewRecord[];
     } & ApiJsonBase
   >('/gallery.php', { method: 'GET' });
+}
+
+export async function saveGalleryCategory(payload: {
+  id?: number;
+  name: string;
+  slug?: string;
+  sortOrder?: number;
+  isVisible?: boolean;
+}) {
+  return v2Request<{ message: string } & ApiJsonBase>('/gallery.php', {
+    method: 'POST',
+    requireCsrf: true,
+    body: JSON.stringify({ action: 'save_category', ...payload }),
+  });
+}
+
+export async function deleteGalleryCategory(id: number) {
+  return v2Request<{ message: string } & ApiJsonBase>('/gallery.php', {
+    method: 'POST',
+    requireCsrf: true,
+    body: JSON.stringify({ action: 'delete_category', id }),
+  });
+}
+
+export async function reorderGalleryItems(orderedIds: number[]) {
+  return v2Request<{ message: string } & ApiJsonBase>('/gallery.php', {
+    method: 'POST',
+    requireCsrf: true,
+    body: JSON.stringify({ action: 'reorder_items', orderedIds }),
+  });
 }
 
 export async function saveGalleryItem(payload: Record<string, unknown>) {

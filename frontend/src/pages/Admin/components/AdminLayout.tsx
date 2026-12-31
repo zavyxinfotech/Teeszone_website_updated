@@ -126,7 +126,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         { id: 'sportswear', label: 'Sportswear & Academics' },
         { id: 'school-uniforms', label: 'School Uniform Landing' },
         { id: 'product-images', label: 'Product Images Management' },
-        { id: 'enquiry-pages', label: 'Enquiry Pages' },
         { id: 'navigation-footer', label: 'Navigation & Footer' },
         { id: 'seo', label: 'SEO Settings' },
       ],

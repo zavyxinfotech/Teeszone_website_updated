@@ -601,6 +601,9 @@ export const BLANK_SLIDES: ShowcaseSlide[] = [
 
 interface ClientUniformShowcaseProps {
   slides?: ShowcaseSlide[];
+  badgeOverride?: string;
+  headingOverride?: string;
+  subtitleOverride?: string;
   category?:
     | 'corporate'
     | 'school'
@@ -612,6 +615,9 @@ interface ClientUniformShowcaseProps {
 
 export const ClientUniformShowcase: React.FC<ClientUniformShowcaseProps> = ({
   slides: propSlides,
+  badgeOverride,
+  headingOverride,
+  subtitleOverride,
   category = 'corporate',
 }) => {
   const isCorporateUniforms = category === 'corporate-uniforms';
@@ -737,7 +743,7 @@ export const ClientUniformShowcase: React.FC<ClientUniformShowcaseProps> = ({
     touchEndX.current = null;
   };
 
-  const badgeText = isBlank
+  const defaultBadgeText = isBlank
     ? 'BLANK APPAREL WHOLESALE SHOWCASE'
     : isSports
       ? 'SPORTSWEAR & TEAMWEAR SHOWCASE'
@@ -748,8 +754,9 @@ export const ClientUniformShowcase: React.FC<ClientUniformShowcaseProps> = ({
           : isCorporateUniforms
             ? 'CUSTOM CORPORATE UNIFORM SHOWCASE'
             : 'CORPORATE POLO T-SHIRT SHOWCASE';
+  const badgeText = badgeOverride?.trim() || defaultBadgeText;
 
-  const headingText = isBlank ? (
+  const defaultHeadingText = isBlank ? (
     <>
       Blank Apparel Wholesale, Ready for{' '}
       <span className="font-heading font-black italic text-[#82132C]">Your Brand</span>
@@ -781,7 +788,9 @@ export const ClientUniformShowcase: React.FC<ClientUniformShowcaseProps> = ({
     </>
   );
 
-  const subtitleText = isBlank
+  const headingText = headingOverride?.trim() ? headingOverride.trim() : defaultHeadingText;
+
+  const defaultSubtitleText = isBlank
     ? 'Explore unbranded wholesale T-shirts, polos and hoodies prepared for custom screen printing, DTF and private-label branding.'
     : isSports
       ? 'Explore team jerseys and athletic apparel featuring breathable performance fabrics, custom crests and player customization.'
@@ -792,6 +801,7 @@ export const ClientUniformShowcase: React.FC<ClientUniformShowcaseProps> = ({
           : isCorporateUniforms
             ? 'Explore coordinated employee uniforms and workwear featuring logo placement, printing and embroidery for workplace teams.'
             : 'Explore custom corporate polo T-shirts featuring collar tipping, placket details and personalized chest or sleeve branding.';
+  const subtitleText = subtitleOverride?.trim() || defaultSubtitleText;
 
   return (
     <section

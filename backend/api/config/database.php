@@ -103,8 +103,8 @@ function getAppConfig(): array
                 'https://www.teeszone.in',
             ],
             'admin_setup_secret' => getenv('TEESZONE_ADMIN_SETUP_SECRET') ?: ($fileConfig['security']['admin_setup_secret'] ?? ''),
-            'session_idle_timeout' => (int) ($fileConfig['security']['session_idle_timeout'] ?? 1800),
-            'session_max_lifetime' => (int) ($fileConfig['security']['session_max_lifetime'] ?? 28800),
+            'session_idle_timeout' => (int) (getenv('TEESZONE_SESSION_IDLE_TIMEOUT') ?: ($fileConfig['security']['session_idle_timeout'] ?? 604800)),
+            'session_max_lifetime' => (int) (getenv('TEESZONE_SESSION_MAX_LIFETIME') ?: ($fileConfig['security']['session_max_lifetime'] ?? 604800)),
         ],
         'aws' => [
             'use_s3' => filter_var(

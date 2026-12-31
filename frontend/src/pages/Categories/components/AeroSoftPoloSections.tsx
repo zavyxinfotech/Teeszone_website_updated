@@ -10,12 +10,14 @@ import { AeroSoftColoursSection } from './AeroSoftColoursSection';
 import { CorporateApplicationsCarousel } from './CorporateApplicationsCarousel';
 import { AEROSOFT_FAQS } from '@/data/aerosoftPolo';
 import { AEROSOFT_BROCHURE_SIZE_CHART } from '@/data/corporateUniforms';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface AeroSoftPoloSectionsProps {
   onQuoteClick: () => void;
 }
 
 export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQuoteClick }) => {
+  const { isSectionEnabled, getSectionText, getSectionList } = useCmsContent();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
 
@@ -23,24 +25,41 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
   };
 
+  const appsEyebrow = getSectionText('corporate-polo', 'applications', 'eyebrow', 'INDUSTRY APPLICATIONS');
+  const appsCtaLabel = getSectionText('corporate-polo', 'applications', 'ctaLabel', 'Request Bulk Quotation');
+  const cmsFaqs = getSectionList<{ question: string; answer: string }>(
+    'corporate-polo',
+    'applications',
+    'faqs',
+    []
+  );
+  const faqList = cmsFaqs.length > 0 ? cmsFaqs : AEROSOFT_FAQS;
+
   return (
     <>
       {/* 2. AEROSOFT FABRIC FEATURES — CINEMATIC 3D SHOWCASE */}
-      <AeroSoftFabricShowcase />
+      {isSectionEnabled('corporate-polo', 'fabric_showcase') && <AeroSoftFabricShowcase />}
 
       {/* 3. PRODUCT SPECIFICATIONS & CUSTOM LOGO INFOGRAPHIC */}
-      <AeroSoftSpecsInfographic onQuoteClick={onQuoteClick} />
+      {isSectionEnabled('corporate-polo', 'specifications_infographic') && (
+        <AeroSoftSpecsInfographic onQuoteClick={onQuoteClick} />
+      )}
 
       {/* 4. CORPORATE POLO T-SHIRTS SPECIFICATIONS (3D Chevron Flow) */}
-      <CorporatePoloSpecsChevron onOpenSizeChart={() => setIsSizeChartOpen(true)} />
+      {isSectionEnabled('corporate-polo', 'specifications_chevron') && (
+        <CorporatePoloSpecsChevron onOpenSizeChart={() => setIsSizeChartOpen(true)} />
+      )}
 
       {/* 5. INDUSTRY APPLICATIONS DIAGRAM */}
-      <WorkplaceEcosystem />
+      {isSectionEnabled('corporate-polo', 'workplace_ecosystem') && <WorkplaceEcosystem />}
 
       {/* 5. EXACT AEROSOFT 20-COLOUR PEACOCK-FAN PALETTE */}
-      <AeroSoftColoursSection onQuoteClick={onQuoteClick} />
+      {isSectionEnabled('corporate-polo', 'colour_palette') && (
+        <AeroSoftColoursSection onQuoteClick={onQuoteClick} />
+      )}
 
       {/* 7. CORPORATE APPLICATIONS */}
+      {isSectionEnabled('corporate-polo', 'applications') && (<>
       <section
         aria-labelledby="aerosoft-applications-heading"
         className="py-10 sm:py-12 lg:py-14 bg-[#FFFDF9]"
@@ -51,7 +70,7 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
             <div className="lg:col-span-5 space-y-3 text-left">
               <span className="text-[11px] sm:text-xs font-heading font-bold uppercase tracking-[0.2em] text-[#80011F] inline-flex items-center gap-2.5">
                 <span className="w-6 h-[1.5px] bg-[#80011F]/40 rounded-full" />
-                <span>INDUSTRY APPLICATIONS</span>
+                <span>{appsEyebrow}</span>
                 <span className="w-6 h-[1.5px] bg-[#80011F]/40 rounded-full" />
               </span>
               <h2
@@ -176,7 +195,7 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
                 onClick={onQuoteClick}
                 className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-heading font-semibold text-sm shadow-soft hover:-translate-y-0.5 transition-all cursor-pointer"
               >
-                <span>Request Bulk Quotation</span>
+                <span>{appsCtaLabel}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
               </button>
               <Link
@@ -189,6 +208,7 @@ export const AeroSoftPoloSections: React.FC<AeroSoftPoloSectionsProps> = ({ onQu
           </ScrollReveal>
         </div>
       </section>
+      </>)}
 
       {isSizeChartOpen && (
         <div

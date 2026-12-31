@@ -49,33 +49,48 @@ const FiveStarRating = () => (
   </div>
 );
 
+interface GalleryReviewDisplayItem extends ClientReviewItem {
+  reviewText?: string;
+}
+
 export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () => {
   const { getSectionText, reviews: cmsReviews, gallery: cmsGallery } = useCmsContent();
   const eyebrow = getSectionText('gallery', 'reviews_section', 'eyebrow', 'VERIFIED CLIENT EXPERIENCES');
-  const [selectedReview, setSelectedReview] = useState<ClientReviewItem | null>(null);
+  const [selectedReview, setSelectedReview] = useState<GalleryReviewDisplayItem | null>(null);
   const [showAllReviews, setShowAllReviews] = useState<boolean>(false);
 
-  const dynamicGalleryReviews: ClientReviewItem[] = [
-    ...cmsGallery.map((g, i) => ({
-      id: 10000 + g.id,
-      clientName: g.title,
-      category: g.category_slug || 'Apparel Showcase',
-      image: g.image_url,
-      imagePng: g.image_url,
-      rating: 5,
-      featured: i === 0,
-    })),
-    ...cmsReviews.map((r, i) => ({
-      id: 20000 + r.id,
-      clientName: r.client_name,
-      category: r.organization || 'Verified Client',
-      image: r.avatar_url || CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.image || '/assets/images/logo/teeszone-logo.webp',
-      imagePng: r.avatar_url || CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.imagePng || '/assets/images/logo/teeszone-logo.webp',
-      rating: r.rating || 5,
-    })),
-  ];
+  // Prioritize enabled/published MySQL records (reviews + gallery items); fall back to static dataset only when DB has none
+  const dbReviews: GalleryReviewDisplayItem[] = cmsReviews.map((r, i) => ({
+    id: 20000 + r.id,
+    clientName: r.client_name,
+    category: r.organization || 'Verified Client',
+    image:
+      r.avatar_url ||
+      CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.image ||
+      '/assets/logo/teeszone-logo.webp',
+    imagePng:
+      r.avatar_url ||
+      CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.imagePng ||
+      '/assets/logo/teeszone-logo.webp',
+    rating: r.rating || 5,
+    reviewText: r.review_text || '',
+    featured: i === 0,
+  }));
 
-  const reviewsList = dynamicGalleryReviews.length > 0 ? [...dynamicGalleryReviews, ...CLIENT_REVIEWS_DATA] : CLIENT_REVIEWS_DATA;
+  const dbGallery: GalleryReviewDisplayItem[] = cmsGallery.map((g, i) => ({
+    id: 10000 + g.id,
+    clientName: g.title,
+    category: g.category_slug || 'Apparel Showcase',
+    image: g.image_url,
+    imagePng: g.image_url,
+    rating: 5,
+    reviewText: g.description || '',
+    featured: i === 0,
+  }));
+
+  const dynamicGalleryReviews: GalleryReviewDisplayItem[] = [...dbReviews, ...dbGallery];
+  const reviewsList: GalleryReviewDisplayItem[] =
+    dynamicGalleryReviews.length > 0 ? dynamicGalleryReviews : CLIENT_REVIEWS_DATA;
 
   return (
     <section
@@ -140,14 +155,14 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
           </div>
 
           {/* Cell 2: Image 1 (Top Middle Landscape) */}
-          {CLIENT_REVIEWS_DATA[0] && (
+          {reviewsList[0] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[0])}
+              onClick={() => setSelectedReview(reviewsList[0])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[0].image}
-                alt={CLIENT_REVIEWS_DATA[0].clientName}
+                src={reviewsList[0].image}
+                alt={reviewsList[0].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -157,24 +172,24 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[0].clientName}
+                  {reviewsList[0].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[0].category}
+                  {reviewsList[0].category}
                 </p>
               </div>
             </div>
           )}
 
           {/* Cell 3: Image 2 (Top Right Tall Portrait - Spans 2 Rows on Desktop) */}
-          {CLIENT_REVIEWS_DATA[1] && (
+          {reviewsList[1] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[1])}
+              onClick={() => setSelectedReview(reviewsList[1])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10 md:row-span-2 row-span-1"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[1].image}
-                alt={CLIENT_REVIEWS_DATA[1].clientName}
+                src={reviewsList[1].image}
+                alt={reviewsList[1].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -184,24 +199,24 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[1].clientName}
+                  {reviewsList[1].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[1].category}
+                  {reviewsList[1].category}
                 </p>
               </div>
             </div>
           )}
 
           {/* Cell 4: Image 3 (Row 2 Left Landscape) */}
-          {CLIENT_REVIEWS_DATA[2] && (
+          {reviewsList[2] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[2])}
+              onClick={() => setSelectedReview(reviewsList[2])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[2].image}
-                alt={CLIENT_REVIEWS_DATA[2].clientName}
+                src={reviewsList[2].image}
+                alt={reviewsList[2].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -211,24 +226,24 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[2].clientName}
+                  {reviewsList[2].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[2].category}
+                  {reviewsList[2].category}
                 </p>
               </div>
             </div>
           )}
 
           {/* Cell 5: Image 4 (Row 2 Middle Portrait - Spans Rows 2 & 3 on Desktop) */}
-          {CLIENT_REVIEWS_DATA[3] && (
+          {reviewsList[3] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[3])}
+              onClick={() => setSelectedReview(reviewsList[3])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10 md:row-span-2 row-span-1"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[3].image}
-                alt={CLIENT_REVIEWS_DATA[3].clientName}
+                src={reviewsList[3].image}
+                alt={reviewsList[3].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -238,24 +253,24 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[3].clientName}
+                  {reviewsList[3].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[3].category}
+                  {reviewsList[3].category}
                 </p>
               </div>
             </div>
           )}
 
           {/* Cell 6: Image 5 (Row 3 Left Landscape) */}
-          {CLIENT_REVIEWS_DATA[4] && (
+          {reviewsList[4] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[4])}
+              onClick={() => setSelectedReview(reviewsList[4])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[4].image}
-                alt={CLIENT_REVIEWS_DATA[4].clientName}
+                src={reviewsList[4].image}
+                alt={reviewsList[4].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -265,10 +280,10 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[4].clientName}
+                  {reviewsList[4].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[4].category}
+                  {reviewsList[4].category}
                 </p>
               </div>
             </div>
@@ -288,14 +303,14 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
           </div>
 
           {/* Cell 8: Image 6 (Row 4 Wide Panoramic - Spans 2 Columns on Desktop) */}
-          {CLIENT_REVIEWS_DATA[5] && (
+          {reviewsList[5] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[5])}
+              onClick={() => setSelectedReview(reviewsList[5])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10 md:col-span-2 col-span-1"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[5].image}
-                alt={CLIENT_REVIEWS_DATA[5].clientName}
+                src={reviewsList[5].image}
+                alt={reviewsList[5].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -305,24 +320,24 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[5].clientName}
+                  {reviewsList[5].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[5].category}
+                  {reviewsList[5].category}
                 </p>
               </div>
             </div>
           )}
 
           {/* Cell 9: Image 7 (Row 4 Right Landscape) */}
-          {CLIENT_REVIEWS_DATA[6] && (
+          {reviewsList[6] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[6])}
+              onClick={() => setSelectedReview(reviewsList[6])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[6].image}
-                alt={CLIENT_REVIEWS_DATA[6].clientName}
+                src={reviewsList[6].image}
+                alt={reviewsList[6].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -332,10 +347,10 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[6].clientName}
+                  {reviewsList[6].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[6].category}
+                  {reviewsList[6].category}
                 </p>
               </div>
             </div>
@@ -355,14 +370,14 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
           </div>
 
           {/* Cell 11: Image 8 (Row 5 Middle Landscape) */}
-          {CLIENT_REVIEWS_DATA[7] && (
+          {reviewsList[7] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[7])}
+              onClick={() => setSelectedReview(reviewsList[7])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[7].image}
-                alt={CLIENT_REVIEWS_DATA[7].clientName}
+                src={reviewsList[7].image}
+                alt={reviewsList[7].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -372,24 +387,24 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[7].clientName}
+                  {reviewsList[7].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[7].category}
+                  {reviewsList[7].category}
                 </p>
               </div>
             </div>
           )}
 
           {/* Cell 12: Image 9 (Row 5 Right Landscape) */}
-          {CLIENT_REVIEWS_DATA[8] && (
+          {reviewsList[8] && (
             <div
-              onClick={() => setSelectedReview(CLIENT_REVIEWS_DATA[8])}
+              onClick={() => setSelectedReview(reviewsList[8])}
               className="relative group overflow-hidden bg-black shadow-soft cursor-pointer transition-all duration-300 rounded-none border border-black/10"
             >
               <img
-                src={CLIENT_REVIEWS_DATA[8].image}
-                alt={CLIENT_REVIEWS_DATA[8].clientName}
+                src={reviewsList[8].image}
+                alt={reviewsList[8].clientName}
                 className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500"
                 loading="lazy"
               />
@@ -399,10 +414,10 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </div>
                 <p className="text-xs sm:text-sm font-heading font-black text-white uppercase tracking-widest drop-shadow-md max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[8].clientName}
+                  {reviewsList[8].clientName}
                 </p>
                 <p className="text-[10px] sm:text-[11px] text-[#F7E7CE] font-semibold tracking-wider uppercase mt-0.5 max-w-[90%] truncate">
-                  {CLIENT_REVIEWS_DATA[8].category}
+                  {reviewsList[8].category}
                 </p>
               </div>
             </div>
@@ -412,7 +427,7 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
         {/* Second Bento Section / Extended Reviews when expanded */}
         {showAllReviews && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 auto-rows-[200px] sm:auto-rows-[220px] md:auto-rows-[230px] lg:auto-rows-[250px] mt-3.5 sm:mt-4 lg:mt-5">
-            {CLIENT_REVIEWS_DATA.slice(9).map((review, idx) => {
+            {reviewsList.slice(9).map((review, idx) => {
               // Asymmetric layout logic for seamless repeating pattern
               const isPanoramic = idx % 8 === 2;
               const isTall = idx % 8 === 4;
@@ -453,14 +468,14 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
         )}
 
         {/* Toggle to view additional client experiences when present */}
-        {CLIENT_REVIEWS_DATA.length > 9 && (
+        {reviewsList.length > 9 && (
           <div className="text-center mt-8">
             <button
               type="button"
               onClick={() => setShowAllReviews(!showAllReviews)}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/80 hover:bg-white text-burgundy-700 hover:text-burgundy-800 font-heading font-bold text-xs sm:text-sm border border-burgundy-200/80 shadow-xs hover:shadow-soft transition-all cursor-pointer"
             >
-              <span>{showAllReviews ? 'Show Less Reviews' : `View All ${CLIENT_REVIEWS_DATA.length} Client Experiences`}</span>
+              <span>{showAllReviews ? 'Show Less Reviews' : `View All ${reviewsList.length} Client Experiences`}</span>
               <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAllReviews ? 'rotate-180' : ''}`} />
             </button>
           </div>
@@ -533,6 +548,11 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
                     <FiveStarRating />
                     <span className="text-xs text-[#554D56] font-semibold">Verified Client Experience</span>
                   </div>
+                  {selectedReview.reviewText && (
+                    <p className="mt-2 text-xs sm:text-sm text-[#3F3840] leading-relaxed">
+                      &ldquo;{selectedReview.reviewText}&rdquo;
+                    </p>
+                  )}
                 </div>
 
                 <a

@@ -71,6 +71,9 @@ try {
         $slug = cleanText($input['slug'] ?? '', 80) ?: strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $name) ?? '', '-'));
         $sortOrder = (int) ($input['sortOrder'] ?? 0);
         $isVisible = isset($input['isVisible']) ? ($input['isVisible'] ? 1 : 0) : 1;
+        if ($name === '' || $slug === '') {
+            sendJson(422, ['success' => false, 'message' => 'Category name and slug are required.']);
+        }
         if ($id > 0) {
             $pdo->prepare('UPDATE gallery_categories SET slug=:s, name=:n, sort_order=:so, is_visible=:v WHERE id=:id')
                 ->execute([':s' => $slug, ':n' => $name, ':so' => $sortOrder, ':v' => $isVisible, ':id' => $id]);
@@ -78,7 +81,28 @@ try {
             $pdo->prepare('INSERT INTO gallery_categories (slug, name, sort_order, is_visible) VALUES (:s, :n, :so, :v)')
                 ->execute([':s' => $slug, ':n' => $name, ':so' => $sortOrder, ':v' => $isVisible]);
         }
+        logAdminAction($pdo, $admin, 'gallery_save_category', 'gallery_category', (string) $id, ['slug' => $slug]);
         sendJson(200, ['success' => true, 'message' => 'Gallery category saved.']);
+    }
+
+    if ($action === 'delete_category') {
+        $id = (int) ($input['id'] ?? 0);
+        if ($id <= 0) {
+            sendJson(422, ['success' => false, 'message' => 'Valid category ID is required.']);
+        }
+        $pdo->prepare('DELETE FROM gallery_categories WHERE id = :id')->execute([':id' => $id]);
+        logAdminAction($pdo, $admin, 'gallery_delete_category', 'gallery_category', (string) $id);
+        sendJson(200, ['success' => true, 'message' => 'Gallery category deleted.']);
+    }
+
+    if ($action === 'reorder_items') {
+        $orderedIds = array_values(array_filter(array_map('intval', (array) ($input['orderedIds'] ?? [])), static fn($v) => $v > 0));
+        $stmt = $pdo->prepare('UPDATE gallery_items SET sort_order = :so WHERE id = :id');
+        foreach ($orderedIds as $idx => $itemId) {
+            $stmt->execute([':so' => $idx + 1, ':id' => $itemId]);
+        }
+        logAdminAction($pdo, $admin, 'gallery_reorder_items', 'gallery_item', implode(',', $orderedIds));
+        sendJson(200, ['success' => true, 'message' => 'Gallery order updated.']);
     }
 
     if ($action === 'save_review') {

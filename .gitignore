@@ -16,6 +16,7 @@ dist-ssr
 *.local.php
 backend/api/config/config.local.php
 backend/api/config/.allow_initial_setup
+backend/database/backups/
 .env
 .env*.local
 

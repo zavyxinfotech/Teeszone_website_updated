@@ -103,16 +103,74 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
     'sports-academics': 'sportswear',
   };
   const cmsPageKey = cmsKeyMap[slug];
-  const { getSection } = useCmsContent();
-  const cmsHero = getSection<Record<string, string>>(cmsPageKey, 'hero');
+  const { getSection, getSectionList, isSectionEnabled } = useCmsContent();
+  const cmsHero = getSection<Record<string, unknown>>(cmsPageKey, 'hero');
+  const cmsHeroMetrics = getSectionList<{ label: string; value: string; icon?: string }>(
+    cmsPageKey,
+    'hero',
+    'heroMetrics',
+    []
+  );
+  const cmsShowcase = getSection<Record<string, string>>(cmsPageKey, 'client_showcase');
+  const cmsSpecCarousel = getSection<Record<string, unknown>>(cmsPageKey, 'specifications_carousel');
+  const cmsSpecTechniques = getSectionList<{ name?: string; title?: string; description: string }>(
+    cmsPageKey,
+    'specifications_carousel',
+    'techniques',
+    []
+  );
+  const cmsCatDetails = getSection<Record<string, unknown>>(cmsPageKey, 'category_details');
+  const cmsSpecsList = getSectionList<{ label: string; value: string }>(
+    cmsPageKey,
+    'category_details',
+    'specs',
+    []
+  );
+  const cmsFaqsSec = getSection<Record<string, unknown>>(cmsPageKey, 'faqs');
+  const cmsFaqItems = getSectionList<{ question: string; answer: string }>(
+    cmsPageKey,
+    'faqs',
+    'items',
+    []
+  );
+  const cmsBottomCta = getSection<Record<string, string>>(cmsPageKey, 'bottom_cta');
+
+  const str = (v: unknown, fallback = ''): string => (typeof v === 'string' && v.trim() ? v : fallback);
+
   const category: CategoryDetail = {
     ...baseCategory,
-    badge: cmsHero.eyebrow || baseCategory.badge,
-    h1: cmsHero.heading || baseCategory.h1,
-    tagline: cmsHero.description || baseCategory.tagline,
-    primaryCtaText: cmsHero.ctaLabel || baseCategory.primaryCtaText,
-    heroImage: cmsHero.heroImage || baseCategory.heroImage,
+    badge: str(cmsHero.eyebrow, baseCategory.badge),
+    h1: str(cmsHero.heading, baseCategory.h1),
+    tagline: str(cmsHero.description, baseCategory.tagline),
+    overview: str(cmsHero.overview, baseCategory.overview),
+    primaryCtaText: str(cmsHero.ctaLabel, baseCategory.primaryCtaText),
+    secondaryCtaText: str(cmsHero.secondaryCtaLabel, baseCategory.secondaryCtaText),
+    heroImage: str(cmsHero.heroImage, baseCategory.heroImage),
+    heroMetrics:
+      cmsHeroMetrics.length > 0
+        ? cmsHeroMetrics.map((m) => ({
+            label: m.label,
+            value: m.value,
+            icon: (m.icon || 'sparkles') as CategoryDetail['heroMetrics'][number]['icon'],
+          }))
+        : baseCategory.heroMetrics,
+    detailsBadge: str(cmsSpecCarousel.badge, baseCategory.detailsBadge),
+    detailsHeading: str(cmsSpecCarousel.heading, baseCategory.detailsHeading),
+    detailsSubtitle: str(cmsSpecCarousel.subtitle, baseCategory.detailsSubtitle),
+    brandingTechniques:
+      cmsSpecTechniques.length > 0
+        ? cmsSpecTechniques.map((t) => ({ name: t.name || t.title || '', description: t.description }))
+        : baseCategory.brandingTechniques,
+    specsHeading: str(cmsCatDetails.heading, baseCategory.specsHeading),
+    specsCtaText: str(cmsCatDetails.ctaLabel, baseCategory.specsCtaText),
+    specs: cmsSpecsList.length > 0 ? cmsSpecsList : baseCategory.specs,
+    faqBadge: str(cmsFaqsSec.badge, baseCategory.faqBadge),
+    faqHeading: str(cmsFaqsSec.heading, baseCategory.faqHeading),
+    faqs: cmsFaqItems.length > 0 ? cmsFaqItems : baseCategory.faqs,
   };
+  const cmsHeroImage = str(cmsHero.heroImage);
+  const cmsMobileHeroImage = str(cmsHero.mobileHeroImage);
+  const cmsFaqImage = str(cmsFaqsSec.image, '/assets/images/faq-3d-illustration.webp');
 
   const categorySeoMap: Record<ProductCategory, { title: string; description: string }> = {
     corporate: {
@@ -236,16 +294,16 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
       <section className="relative w-full min-h-[100svh] flex flex-col justify-start sm:justify-center pt-[68px] pb-[54vw] sm:pt-24 sm:pb-14 lg:pt-24 lg:pb-14 overflow-hidden bg-[#FAF6F4] select-none">
         {/* Full-width Category Hero Background */}
         <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
-          {cmsHero.heroImage ? (
+          {cmsHeroImage ? (
             <picture className="block w-full h-full">
-              {cmsHero.mobileHeroImage && (
-                <source media="(max-width: 639px)" srcSet={cmsHero.mobileHeroImage} />
+              {cmsMobileHeroImage && (
+                <source media="(max-width: 639px)" srcSet={cmsMobileHeroImage} />
               )}
               <img
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
-                src={cmsHero.heroImage}
+                src={cmsHeroImage}
                 width={1672}
                 height={941}
                 alt={`${category.title} Hero Background`}
@@ -494,11 +552,19 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
       </section>
 
       {/* 2. CLIENT UNIFORM SHOWCASE (All 6 Product Categories) */}
-      {(slug === 'corporate' ||
-        slug === 'school' ||
-        slug === 'promotional-events' ||
-        slug === 'sports-academics' ||
-        slug === 'blank') && <ClientUniformShowcase category={slug} />}
+      {isSectionEnabled(cmsPageKey, 'client_showcase') &&
+        (slug === 'corporate' ||
+          slug === 'school' ||
+          slug === 'promotional-events' ||
+          slug === 'sports-academics' ||
+          slug === 'blank') && (
+          <ClientUniformShowcase
+            category={slug}
+            badgeOverride={cmsShowcase.eyebrow}
+            headingOverride={cmsShowcase.heading}
+            subtitleOverride={cmsShowcase.description}
+          />
+        )}
 
       {slug === 'corporate' ? (
         <AeroSoftPoloSections onQuoteClick={handleQuoteClick} />
@@ -507,109 +573,120 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
       ) : (
         <>
           {/* 4. 3D SPECIFICATIONS CAROUSEL */}
-          <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-t border-burgundy-100/60">
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-              {slug === 'sports-academics' ? (
-                <SportswearRotating3DShowcase
-                  badge={category.detailsBadge}
-                  heading={category.detailsHeading}
-                  subtitle={category.detailsSubtitle}
-                  techniques={category.brandingTechniques}
-                />
-              ) : slug === 'promotional-events' ? (
-                <EventFloatingDepthShowcase
-                  badge={category.detailsBadge}
-                  heading={category.detailsHeading}
-                  subtitle={category.detailsSubtitle}
-                  techniques={category.brandingTechniques}
-                />
-              ) : (
-                <SpecCardCarousel3D
-                  slug={slug}
-                  badge={category.detailsBadge}
-                  heading={category.detailsHeading}
-                  subtitle={category.detailsSubtitle}
-                  techniques={category.brandingTechniques}
-                />
-              )}
-            </div>
-          </section>
+          {isSectionEnabled(cmsPageKey, 'specifications_carousel') && (
+            <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-t border-burgundy-100/60">
+              <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+                {slug === 'sports-academics' ? (
+                  <SportswearRotating3DShowcase
+                    badge={category.detailsBadge}
+                    heading={category.detailsHeading}
+                    subtitle={category.detailsSubtitle}
+                    techniques={category.brandingTechniques}
+                  />
+                ) : slug === 'promotional-events' ? (
+                  <EventFloatingDepthShowcase
+                    badge={category.detailsBadge}
+                    heading={category.detailsHeading}
+                    subtitle={category.detailsSubtitle}
+                    techniques={category.brandingTechniques}
+                  />
+                ) : (
+                  <SpecCardCarousel3D
+                    slug={slug}
+                    badge={category.detailsBadge}
+                    heading={category.detailsHeading}
+                    subtitle={category.detailsSubtitle}
+                    techniques={category.brandingTechniques}
+                  />
+                )}
+              </div>
+            </section>
+          )}
 
           {/* 5. CINEMATIC 3D CATEGORY DETAILS */}
-          <section className="w-full bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-y border-burgundy-100/60">
-            <CategoryDetails3DSection
-              slug={slug}
-              heading={category.specsHeading}
-              specs={category.specs}
-              ctaText={category.specsCtaText}
-              onCtaClick={handleQuoteClick}
-            />
-          </section>
+          {isSectionEnabled(cmsPageKey, 'category_details') && (
+            <section className="w-full bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-y border-burgundy-100/60">
+              <CategoryDetails3DSection
+                slug={slug}
+                heading={category.specsHeading}
+                specs={category.specs}
+                ctaText={category.specsCtaText}
+                onCtaClick={handleQuoteClick}
+              />
+            </section>
+          )}
 
           {/* 6. FREQUENTLY ASKED QUESTIONS */}
-          <section className="py-14 sm:py-18 bg-[#FAF7F2] lg:border-t lg:border-burgundy-100/60">
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-center">
-                {/* Left: 3D FAQ Illustration */}
-                <ScrollReveal direction="scale" duration={0.65} className="lg:col-span-5 flex justify-center items-center">
-                  <img loading="lazy" decoding="async" src="/assets/images/faq-3d-illustration.webp"
-                    alt="Frequently Asked Questions Illustration"
-                    className="w-full max-w-[420px] sm:max-w-[480px] lg:max-w-full h-auto object-contain drop-shadow-md select-none transition-transform duration-500 hover:scale-[1.03]"
-                  />
-                </ScrollReveal>
+          {isSectionEnabled(cmsPageKey, 'faqs') && (
+            <section className="py-14 sm:py-18 bg-[#FAF7F2] lg:border-t lg:border-burgundy-100/60">
+              <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-center">
+                  {/* Left: 3D FAQ Illustration */}
+                  <ScrollReveal direction="scale" duration={0.65} className="lg:col-span-5 flex justify-center items-center">
+                    <img loading="lazy" decoding="async" src={cmsFaqImage}
+                      alt="Frequently Asked Questions Illustration"
+                      className="w-full max-w-[420px] sm:max-w-[480px] lg:max-w-full h-auto object-contain drop-shadow-md select-none transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </ScrollReveal>
 
-                {/* Right: FAQ Content & Accordion */}
-                <ScrollReveal direction="up" distance={20} delay={0.1} className="lg:col-span-7 space-y-6">
-                  <div>
-                    <span className="text-xs font-heading font-bold uppercase tracking-wider text-burgundy-700 bg-burgundy-50 px-3.5 py-1 rounded-full inline-block">
-                      {category.faqBadge}
-                    </span>
-                    <h2 className="text-2xl sm:text-3xl font-heading font-bold text-charcoal-900 mt-2">
-                      {category.faqHeading}
-                    </h2>
-                  </div>
+                  {/* Right: FAQ Content & Accordion */}
+                  <ScrollReveal direction="up" distance={20} delay={0.1} className="lg:col-span-7 space-y-6">
+                    <div>
+                      <span className="text-xs font-heading font-bold uppercase tracking-wider text-burgundy-700 bg-burgundy-50 px-3.5 py-1 rounded-full inline-block">
+                        {category.faqBadge}
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-heading font-bold text-charcoal-900 mt-2">
+                        {category.faqHeading}
+                      </h2>
+                    </div>
 
-                  <div className="space-y-3.5">
-                    {category.faqs.map((faq, idx) => {
-                      const isOpen = openFaqIndex === idx;
-                      return (
-                        <div
-                          key={idx}
-                          className="bg-white rounded-2xl border border-burgundy-100/80 hover:border-burgundy-300/80 overflow-hidden shadow-2xs transition-colors"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => toggleFaq(idx)}
-                            className="w-full flex items-center justify-between p-5 text-left font-heading font-bold text-sm sm:text-base text-charcoal-900 hover:text-burgundy-700 transition-colors cursor-pointer"
+                    <div className="space-y-3.5">
+                      {category.faqs.map((faq, idx) => {
+                        const isOpen = openFaqIndex === idx;
+                        return (
+                          <div
+                            key={idx}
+                            className="bg-white rounded-2xl border border-burgundy-100/80 hover:border-burgundy-300/80 overflow-hidden shadow-2xs transition-colors"
                           >
-                            <span>{faq.question}</span>
-                            <ChevronDown
-                              className={`w-5 h-5 text-burgundy-700 transition-transform duration-200 shrink-0 ml-4 ${isOpen ? 'rotate-180' : ''
-                                }`}
-                            />
-                          </button>
-                          {isOpen && (
-                            <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-charcoal-600 leading-relaxed border-t border-burgundy-50">
-                              {faq.answer}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </ScrollReveal>
+                            <button
+                              type="button"
+                              onClick={() => toggleFaq(idx)}
+                              className="w-full flex items-center justify-between p-5 text-left font-heading font-bold text-sm sm:text-base text-charcoal-900 hover:text-burgundy-700 transition-colors cursor-pointer"
+                            >
+                              <span>{faq.question}</span>
+                              <ChevronDown
+                                className={`w-5 h-5 text-burgundy-700 transition-transform duration-200 shrink-0 ml-4 ${isOpen ? 'rotate-180' : ''
+                                  }`}
+                              />
+                            </button>
+                            {isOpen && (
+                              <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-charcoal-600 leading-relaxed border-t border-burgundy-50">
+                                {faq.answer}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </ScrollReveal>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
         </>
       )}
 
       {/* 7. BOTTOM QUOTE CTA */}
-      <QuoteCTA
-        title={`Ready to Order ${category.title}?`}
-        subtitle="Submit your requirements to receive free 3D digital mockups, physical fabric swatches, and direct Tiruppur factory pricing within 24 hours."
-        onOpenQuote={handleQuoteClick}
-      />
+      {isSectionEnabled(cmsPageKey, 'bottom_cta') && (
+        <QuoteCTA
+          title={cmsBottomCta.heading || `Ready to Order ${category.title}?`}
+          subtitle={
+            cmsBottomCta.description ||
+            'Submit your requirements to receive free 3D digital mockups, physical fabric swatches, and direct Tiruppur factory pricing within 24 hours.'
+          }
+          onOpenQuote={handleQuoteClick}
+        />
+      )}
     </div>
   );
 };

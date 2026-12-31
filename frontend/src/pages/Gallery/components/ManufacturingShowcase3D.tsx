@@ -122,7 +122,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
     'Depending on the product and specifications, our customisation solutions include:'
   );
   const cmsCtaLabel = getSectionText('gallery', 'capabilities', 'ctaLabel', 'Request a Quote');
-  const cmsOptions = getSectionList<{ title: string; description: string }>(
+  const cmsOptions = getSectionList<{ title: string; description: string; image?: string }>(
     'gallery',
     'capabilities',
     'options',
@@ -133,6 +133,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
     name: cmsOptions[idx]?.title || st.name,
     title: cmsOptions[idx]?.title || st.title,
     description: cmsOptions[idx]?.description || st.description,
+    image: cmsOptions[idx]?.image || st.image,
   }));
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -195,6 +196,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
 
   return (
     <div
+      id="capabilities-section"
       ref={containerRef}
       className="relative w-full h-[460vh] sm:h-[500vh] bg-[#F7E7CE] text-[#211D20] select-none z-20 rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] shadow-2xl -mt-8 sm:-mt-12"
       aria-label="TeesZone Customisation Capabilities"
@@ -271,7 +273,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
         {/* 2. CARDS SECTION: Original Desktop 3-Card Expanding Carousel & Mobile Vertical Flow */}
         <div className="relative z-10 w-full max-w-7xl mx-auto flex-1 flex items-center justify-center my-auto py-2">
           {/* DESKTOP / TABLET EXPANDING CAROUSEL (3 visible cards at a time, scrolling through all 7) */}
-          <div className="hidden md:flex w-full h-[42vh] sm:h-[46vh] max-h-[410px] min-h-[300px] items-stretch gap-4 lg:gap-6">
+          <div className="hidden md:flex w-full h-[380px] lg:h-[400px] items-stretch gap-4 lg:gap-6">
             {visibleDesktopStages.map((item) => {
               const globalIndex = stages.findIndex((s) => s.id === item.id);
               const isActive = activeStage === globalIndex;
@@ -285,10 +287,10 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
                   transition={{
                     layout: { duration: 0.55, ease: [0.25, 1, 0.5, 1] },
                   }}
-                  className={`relative rounded-[28px] lg:rounded-[36px] overflow-hidden cursor-pointer transition-all duration-300 ${
+                  className={`relative rounded-[28px] lg:rounded-[36px] overflow-hidden cursor-pointer transition-all duration-300 h-full ${
                     isActive
-                      ? 'flex-[2.6] lg:flex-[3] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-[#80011F]/15 p-6 lg:p-8 flex items-center'
-                      : 'flex-1 bg-[#EFE3CF]/90 hover:bg-[#EFE3CF] border border-[#80011F]/10 p-6 lg:p-7 flex flex-col justify-between hover:shadow-md'
+                      ? 'flex-[2.4] lg:flex-[2.8] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-[#80011F]/15 p-6 lg:p-8 flex items-center'
+                      : 'flex-1 min-w-[200px] bg-[#EFE3CF]/90 hover:bg-[#EFE3CF] border border-[#80011F]/10 p-6 lg:p-7 flex flex-col justify-between hover:shadow-md'
                   }`}
                 >
                   {/* Decorative Watermark for Inactive Cards */}
@@ -298,20 +300,21 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
 
                   {isActive ? (
                     /* ACTIVE EXPANDED CARD (2 Columns: Left Text + Icon, Right Fluid Blob Image) */
-                    <div className="w-full h-full grid grid-cols-12 gap-6 items-center">
-                      <div className="col-span-6 flex flex-col justify-between h-full py-1">
+                    <div className="w-full h-full grid grid-cols-12 gap-5 lg:gap-6 items-center">
+                      <div className="col-span-6 flex flex-col justify-between h-full py-1 min-w-0">
                         <div className="space-y-3">
                           <Icon className="w-8 h-8 lg:w-9 lg:h-9 text-[#80011F] stroke-[1.5]" />
                           <h3 className="text-xl sm:text-2xl lg:text-[26px] font-heading font-bold text-charcoal-900 leading-tight">
                             {item.title}
                           </h3>
-                          <p className="text-sm sm:text-base text-charcoal-600 leading-relaxed font-normal">
+                          <p className="text-sm sm:text-base text-charcoal-600 leading-relaxed font-normal line-clamp-4">
                             {item.description}
                           </p>
                         </div>
 
                         <div className="pt-4 flex items-center gap-3">
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleCtaClick();
@@ -329,47 +332,37 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
                       </div>
 
                       {/* Right Column: Fluid Organic Blob Frame */}
-                      <div className="col-span-6 h-full flex items-center justify-center p-1 sm:p-2">
-                        <div className="w-full h-full max-h-[320px] animate-fluid-blob overflow-hidden bg-neutral-200 shadow-[0_15px_35px_rgba(0,0,0,0.14)] border-2 border-white/80 transition-transform duration-700 hover:scale-[1.03]">
+                      <div className="col-span-6 h-full flex items-center justify-center p-1 sm:p-2 min-w-0">
+                        <div className="w-full max-w-[300px] aspect-square max-h-[310px] animate-fluid-blob overflow-hidden bg-neutral-200 shadow-[0_15px_35px_rgba(0,0,0,0.14)] border-2 border-white/80 transition-transform duration-700 hover:scale-[1.03]">
                           <img
                             src={item.image}
                             alt={item.alt}
-                            className="w-full h-full object-cover object-center pointer-events-none select-none scale-105"
+                            className="w-full h-full object-cover object-center pointer-events-none select-none"
                             loading="eager"
                           />
                         </div>
                       </div>
                     </div>
                   ) : (
-                    /* INACTIVE CARD: Clean Heading + Icon at Top + Scooped Cutout Notch at Bottom-Right */
+                    /* INACTIVE CARD: Clean Heading + Icon at Top + Aligned Footer */
                     <div className="w-full h-full flex flex-col justify-between relative">
-                      <div className="pr-2 space-y-3">
+                      <div className="space-y-3">
                         <Icon className="w-8 h-8 lg:w-9 lg:h-9 text-[#80011F] stroke-[1.5]" />
                         <h3 className="text-lg lg:text-xl font-heading font-bold text-charcoal-900 leading-snug">
                           {item.title}
                         </h3>
+                        <p className="text-xs text-charcoal-600 leading-relaxed line-clamp-3">
+                          {item.description}
+                        </p>
                       </div>
 
-                      {/* Bottom-Right Curved Cutout Notch with Floating Arrow */}
-                      <div className="absolute -bottom-6 -right-6 lg:-bottom-7 lg:-right-7 z-20">
-                        <div className="absolute -top-3.5 right-0 w-3.5 h-3.5 overflow-hidden pointer-events-none">
-                          <div className="w-7 h-7 rounded-full border-[3.5px] border-[#F7E7CE] absolute -bottom-3.5 -right-3.5" />
-                        </div>
-                        <div className="absolute bottom-0 -left-3.5 w-3.5 h-3.5 overflow-hidden pointer-events-none">
-                          <div className="w-7 h-7 rounded-full border-[3.5px] border-[#F7E7CE] absolute -bottom-3.5 -right-3.5" />
-                        </div>
-
-                        <div className="bg-[#F7E7CE] p-2 pl-3 pt-3 rounded-tl-[24px]">
-                          <div className="w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#E5D2BA] border border-[#80011F]/15 flex items-center justify-center text-[#80011F] shadow-sm hover:scale-105 transition-transform">
-                            <ArrowUpRight className="w-5 h-5 font-bold" />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="pt-4">
+                      <div className="pt-4 flex items-center justify-between gap-2">
                         <span className="text-xs font-heading font-bold text-[#554D56]">
                           Read More
                         </span>
+                        <div className="w-10 h-10 rounded-full bg-[#E5D2BA] border border-[#80011F]/15 flex items-center justify-center text-[#80011F] shadow-xs group-hover:scale-105 transition-transform shrink-0">
+                          <ArrowUpRight className="w-4 h-4 font-bold" />
+                        </div>
                       </div>
                     </div>
                   )}

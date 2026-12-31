@@ -58,6 +58,7 @@ try {
     session_regenerate_id(true);
 
     $now = time();
+    $maxLifetime = max(60, (int) ($config['security']['session_max_lifetime'] ?? ADMIN_SESSION_TTL_SECONDS));
     $role = (string) ($user['role'] ?? 'super_admin');
     $permissions = json_decode((string) ($user['permissions'] ?? '[]'), true);
     if (!is_array($permissions)) {
@@ -71,6 +72,7 @@ try {
     $_SESSION['admin_permissions'] = $permissions;
     $_SESSION['last_activity'] = $now;
     $_SESSION['session_created_at'] = $now;
+    $_SESSION['session_expires_at'] = $now + $maxLifetime;
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
     $adminSummary = [

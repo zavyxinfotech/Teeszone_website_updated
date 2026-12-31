@@ -96,12 +96,17 @@ try {
         $settings[$sr['setting_key']] = $sr['setting_value'];
     }
 
-    $formsRows = $pdo->query('SELECT form_key, form_name, page_path, description, confirmation_message, fields_json, version, is_active FROM form_configs WHERE is_active = 1')->fetchAll();
+    $formsRows = $pdo->query('SELECT form_key, form_name, page_path, description, confirmation_message, fields_json, draft_fields_json, version, is_active FROM form_configs')->fetchAll();
     $forms = [];
     foreach ($formsRows as $fr) {
         $fr['version'] = (int) ($fr['version'] ?? 1);
-        $fr['fields'] = json_decode((string) $fr['fields_json'], true) ?: [];
-        unset($fr['fields_json']);
+        $fr['is_active'] = (bool) $fr['is_active'];
+        if ($isPreview && !empty($fr['draft_fields_json'])) {
+            $fr['fields'] = json_decode((string) $fr['draft_fields_json'], true) ?: [];
+        } else {
+            $fr['fields'] = json_decode((string) $fr['fields_json'], true) ?: [];
+        }
+        unset($fr['fields_json'], $fr['draft_fields_json']);
         $forms[$fr['form_key']] = $fr;
     }
 

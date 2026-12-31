@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useCmsContent } from '@/hooks/useCmsContent';
@@ -42,7 +43,7 @@ export const GalleryHeroCinematic: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="sticky top-0 h-screen w-full overflow-hidden bg-[#FAF6F4] text-charcoal-900 flex flex-col justify-between pt-24 xs:pt-28 sm:pt-32 lg:pt-36 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 select-none z-10"
+      className="sticky top-0 min-h-[580px] h-screen w-full overflow-hidden bg-[#FAF6F4] text-charcoal-900 flex flex-col justify-between pt-20 xs:pt-24 sm:pt-28 lg:pt-32 pb-6 sm:pb-10 px-4 sm:px-6 lg:px-8 select-none z-10"
       aria-label="Cinematic Gallery Hero"
     >
       {/* =========================================================================
@@ -94,6 +95,7 @@ export const GalleryHeroCinematic: React.FC = () => {
               decoding="async"
             />
           </picture>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF6F4]/65 via-[#FAF6F4]/55 to-[#FAF6F4]/70" />
         </motion.div>
 
         {/* Decorative Royal Burgundy Satin Fabric Wave at Top Right Corner (Desktop ONLY - Hidden on Mobile) */}
@@ -154,18 +156,41 @@ export const GalleryHeroCinematic: React.FC = () => {
           {description}
         </p>
 
-        {/* Quick Capabilities Bar - Refined Glassmorphism */}
+        {/* Quick Capabilities Bar - Aligned Category Navigation */}
         <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 max-w-3xl mx-auto">
-          {['Corporate Polos', 'Uniforms', 'Bulk Orders', 'Quality Checks'].map((label) => (
-            <div
-              key={label}
-              className="bg-white/45 backdrop-blur-md rounded-2xl px-3.5 py-3.5 sm:px-4 sm:py-4 text-center border border-white/60 transition-colors duration-200 hover:bg-white/60"
-            >
-              <span className="block text-sm sm:text-base font-heading font-medium text-burgundy-700">
-                {label}
-              </span>
-            </div>
-          ))}
+          {[
+            { label: 'Corporate Polos', to: '/category/corporate' },
+            { label: 'Uniforms', to: '/products' },
+            { label: 'Bulk Orders', to: '/category/blank' },
+            { label: 'Quality Checks', to: '#capabilities' },
+          ].map((item) =>
+            item.to.startsWith('#') ? (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  const target = document.getElementById('capabilities-section');
+                  if (target) target.scrollIntoView({ behavior: 'smooth' });
+                  else window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' });
+                }}
+                className="flex items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-center border border-burgundy-700/15 shadow-xs transition-all duration-200 hover:bg-white hover:border-burgundy-700/35 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <span className="block text-xs sm:text-sm font-heading font-semibold text-burgundy-700">
+                  {item.label}
+                </span>
+              </button>
+            ) : (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="flex items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-center border border-burgundy-700/15 shadow-xs transition-all duration-200 hover:bg-white hover:border-burgundy-700/35 hover:-translate-y-0.5"
+              >
+                <span className="block text-xs sm:text-sm font-heading font-semibold text-burgundy-700">
+                  {item.label}
+                </span>
+              </Link>
+            )
+          )}
         </div>
       </motion.div>
 

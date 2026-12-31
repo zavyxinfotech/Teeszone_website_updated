@@ -122,7 +122,8 @@ export const UserManagement: React.FC = () => {
 
           {/* Users Table */}
           <div className="overflow-hidden rounded-2xl border border-[#E8DCD0] bg-white">
-            <table className="w-full text-left text-[13px]">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[13px]">
               <thead className="border-b border-[#E8DCD0] bg-[#FDF9F3] text-[11.5px] font-semibold uppercase text-[#59061A]">
                 <tr>
                   <th className="px-4 py-3">Admin User</th>
@@ -174,7 +175,8 @@ export const UserManagement: React.FC = () => {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
 
           {/* Activity Audit Logs */}

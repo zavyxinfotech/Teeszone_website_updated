@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/common/Button';
 import { BlankApparelShowcase3D } from './BlankApparelShowcase3D';
 import { BLANK_APPAREL_FAQS } from '@/data/blankApparelCatalog';
+import { useCmsContent } from '@/hooks/useCmsContent';
 
 interface BlankApparelSectionsProps {
   onQuoteClick: () => void;
@@ -114,6 +115,7 @@ const BlankCinematicCard: React.FC<{
 };
 
 export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQuoteClick }) => {
+  const { isSectionEnabled, getSectionText, getSectionList } = useCmsContent();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const shouldReduceMotion = Boolean(useReducedMotion());
 
@@ -121,10 +123,24 @@ export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQu
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
   };
 
+  const specsHeading = getSectionText(
+    'blank',
+    'specifications',
+    'heading',
+    'Frequently Asked Questions About Blank Apparel Wholesale'
+  );
+  const cmsBlankFaqs = getSectionList<{ question: string; answer: string }>(
+    'blank',
+    'specifications',
+    'faqs',
+    []
+  );
+  const faqList = cmsBlankFaqs.length > 0 ? cmsBlankFaqs : BLANK_APPAREL_FAQS;
+
   return (
     <>
       {/* B, C, D & PART 5 — CINEMATIC 3D BLANK APPAREL CATALOGUE */}
-      <BlankApparelShowcase3D />
+      {isSectionEnabled('blank', 'wholesale_showcase') && <BlankApparelShowcase3D />}
 
       {/* PART 6 — BLANK APPAREL – WHOLESALE CINEMATIC SHOWCASE */}
       <section
@@ -179,6 +195,7 @@ export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQu
       </section>
 
       {/* FAQS */}
+      {isSectionEnabled('blank', 'specifications') && (
       <section
         aria-labelledby="blank-faq-heading"
         className="py-14 sm:py-18 bg-[#FAF7F2]"
@@ -204,12 +221,12 @@ export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQu
                   id="blank-faq-heading"
                   className="text-2xl sm:text-3xl font-heading font-bold text-charcoal-900 mt-2"
                 >
-                  Frequently Asked Questions About Blank Apparel Wholesale
+                  {specsHeading}
                 </h2>
               </div>
 
               <div className="space-y-3.5">
-                {BLANK_APPAREL_FAQS.map((faq, idx) => {
+                {faqList.map((faq, idx) => {
                   const isOpen = openFaqIndex === idx;
                   return (
                     <div
@@ -242,6 +259,7 @@ export const BlankApparelSections: React.FC<BlankApparelSectionsProps> = ({ onQu
           </div>
         </div>
       </section>
+      )}
 
       {/* PART 7 — BLANK APPAREL WHOLESALE CTA */}
       <section
