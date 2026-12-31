@@ -55,42 +55,26 @@ interface GalleryReviewDisplayItem extends ClientReviewItem {
 
 export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () => {
   const { getSectionText, reviews: cmsReviews, gallery: cmsGallery } = useCmsContent();
-  const eyebrow = getSectionText('gallery', 'reviews_section', 'eyebrow', 'VERIFIED CLIENT EXPERIENCES');
+  const eyebrow = getSectionText('gallery', 'reviews_section', 'eyebrow', 'CLIENT REVIEWS');
   const [selectedReview, setSelectedReview] = useState<GalleryReviewDisplayItem | null>(null);
   const [showAllReviews, setShowAllReviews] = useState<boolean>(false);
 
-  // Prioritize enabled/published MySQL records (reviews + gallery items); fall back to static dataset only when DB has none
-  const dbReviews: GalleryReviewDisplayItem[] = cmsReviews.map((r, i) => ({
-    id: 20000 + r.id,
-    clientName: r.client_name,
-    category: r.organization || 'Verified Client',
-    image:
-      r.avatar_url ||
-      CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.image ||
-      '/assets/logo/teeszone-logo.webp',
-    imagePng:
-      r.avatar_url ||
-      CLIENT_REVIEWS_DATA[i % CLIENT_REVIEWS_DATA.length]?.imagePng ||
-      '/assets/logo/teeszone-logo.webp',
-    rating: r.rating || 5,
-    reviewText: r.review_text || '',
-    featured: i === 0,
-  }));
+  // Use enabled MySQL `gallery_items` (prioritizing `client-showcase` items matching the Bento grid)
+  const showcaseGalleryItems = cmsGallery.filter((g) => g.category_slug === 'client-showcase');
+  const activeGallerySource = showcaseGalleryItems.length > 0 ? showcaseGalleryItems : cmsGallery;
 
-  const dbGallery: GalleryReviewDisplayItem[] = cmsGallery.map((g, i) => ({
+  const dbGallery: GalleryReviewDisplayItem[] = activeGallerySource.map((g, i) => ({
     id: 10000 + g.id,
     clientName: g.title,
-    category: g.category_slug || 'Apparel Showcase',
+    category: g.description || g.category_slug || 'Apparel Showcase',
     image: g.image_url,
     imagePng: g.image_url,
     rating: 5,
-    reviewText: g.description || '',
     featured: i === 0,
   }));
 
-  const dynamicGalleryReviews: GalleryReviewDisplayItem[] = [...dbReviews, ...dbGallery];
   const reviewsList: GalleryReviewDisplayItem[] =
-    dynamicGalleryReviews.length > 0 ? dynamicGalleryReviews : CLIENT_REVIEWS_DATA;
+    dbGallery.length > 0 ? dbGallery : CLIENT_REVIEWS_DATA;
 
   return (
     <section
@@ -478,6 +462,49 @@ export const ClientReviews3DGallery: React.FC<ClientReviews3DGalleryProps> = () 
               <span>{showAllReviews ? 'Show Less Reviews' : `View All ${reviewsList.length} Client Experiences`}</span>
               <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAllReviews ? 'rotate-180' : ''}`} />
             </button>
+          </div>
+        )}
+
+        {/* Verified MySQL Client Reviews Strip (clean circular avatars, equal card heights) */}
+        {cmsReviews.length > 0 && (
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {cmsReviews.map((rev) => (
+              <div
+                key={`db-review-${rev.id}`}
+                className="flex flex-col justify-between bg-white/85 backdrop-blur-xs border border-[#80011F]/15 p-5 shadow-2xs text-left"
+              >
+                <div>
+                  <div className="flex items-center gap-1 text-[#FBBC04] mb-2.5">
+                    {Array.from({ length: Math.min(5, Math.max(1, rev.rating || 5)) }).map((_, i) => (
+                      <svg key={i} className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <p className="text-xs sm:text-sm text-charcoal-700 leading-relaxed line-clamp-4">
+                    &ldquo;{rev.review_text}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#80011F]/10 flex items-center gap-3">
+                  {rev.avatar_url && (
+                    <img
+                      src={rev.avatar_url}
+                      alt={rev.client_name}
+                      loading="lazy"
+                      className="w-10 h-10 rounded-full object-cover object-center border border-[#80011F]/20 shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-heading font-bold text-charcoal-900 truncate">
+                      {rev.client_name}
+                    </div>
+                    <div className="text-[11px] text-[#80011F] font-medium truncate">
+                      {rev.organization || 'Verified Client'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

@@ -116,16 +116,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       subItems: [
         { id: 'home', label: 'Homepage' },
         { id: 'about', label: 'About Us' },
-        { id: 'products', label: 'Products' },
+        { id: 'products', label: 'Products Page' },
         { id: 'gallery', label: 'Gallery' },
         { id: 'contact', label: 'Contact' },
-        { id: 'corporate-polo', label: 'Corporate Polo (AeroSoft)' },
-        { id: 'blank', label: 'Blank Apparel Wholesale' },
-        { id: 'school', label: 'School / Institutional' },
-        { id: 'promotional', label: 'Promotional & Events' },
-        { id: 'sportswear', label: 'Sportswear & Academics' },
-        { id: 'school-uniforms', label: 'School Uniform Landing' },
-        { id: 'product-images', label: 'Product Images Management' },
         { id: 'navigation-footer', label: 'Navigation & Footer' },
         { id: 'seo', label: 'SEO Settings' },
       ],
@@ -209,10 +202,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               {hasSubs && isExpanded && item.subItems && (
                 <div className="mt-1 space-y-0.5 pl-9 pr-2">
                   {item.subItems.map((sub) => {
+                    const isProductContentPage = [
+                      'products',
+                      'corporate-polo',
+                      'blank',
+                      'school',
+                      'promotional',
+                      'sportswear',
+                      'school-uniforms',
+                      'product-images',
+                    ].includes(activeContentPage);
                     const subActive =
                       isActive &&
                       ((item.key === 'enquiries' && activeEnquiryCategory === sub.id) ||
-                        (item.key === 'content' && activeContentPage === sub.id));
+                        (item.key === 'content' &&
+                          (activeContentPage === sub.id || (sub.id === 'products' && isProductContentPage))));
                     return (
                       <button
                         key={sub.id}

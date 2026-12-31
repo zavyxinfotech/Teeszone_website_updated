@@ -13,7 +13,7 @@ export interface CmsBlueprintSection {
 export const CMS_PAGES: CmsPageDefinition[] = [
   { key: 'home', label: 'Homepage', previewPath: '/' },
   { key: 'about', label: 'About Us', previewPath: '/about' },
-  { key: 'products', label: 'Products', previewPath: '/products' },
+  { key: 'products', label: 'Products Page', previewPath: '/products' },
   { key: 'gallery', label: 'Gallery', previewPath: '/gallery' },
   { key: 'contact', label: 'Contact', previewPath: '/contact' },
   { key: 'corporate-polo', label: 'Corporate Polo (AeroSoft)', previewPath: '/category/corporate' },
@@ -22,8 +22,6 @@ export const CMS_PAGES: CmsPageDefinition[] = [
   { key: 'promotional', label: 'Promotional & Events', previewPath: '/category/promotional-events' },
   { key: 'sportswear', label: 'Sportswear & Academics', previewPath: '/category/sports-academics' },
   { key: 'school-uniforms', label: 'School Uniform Landing', previewPath: '/school-uniforms' },
-  { key: 'product-images', label: 'Product Images Management', previewPath: '/products' },
-  { key: 'enquiry-pages', label: 'Enquiry Pages', previewPath: '/school-uniform-enquiry' },
   { key: 'navigation-footer', label: 'Navigation & Footer', previewPath: '/' },
   { key: 'seo', label: 'SEO Settings', previewPath: '/' },
 ];

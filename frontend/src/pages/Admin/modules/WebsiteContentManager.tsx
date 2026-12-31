@@ -82,11 +82,26 @@ function getFieldHelper(key: string): string {
   return 'Displayed directly in this section on the live website.';
 }
 
+const PRODUCT_PAGE_KEYS = [
+  'products',
+  'corporate-polo',
+  'blank',
+  'school',
+  'promotional',
+  'sportswear',
+  'school-uniforms',
+];
+
 export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
   activePage,
+  onSelectPage,
   activeSection,
   onSelectSection,
 }) => {
+  const isProductsArea = PRODUCT_PAGE_KEYS.includes(activePage) || activePage === 'product-images';
+  const [productsTab, setProductsTab] = useState<'content' | 'media'>(
+    activePage === 'product-images' ? 'media' : 'content'
+  );
   const [sections, setSections] = useState<CmsSectionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedKey, setSelectedKey] = useState<string>('');
@@ -196,6 +211,14 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
   };
 
   useEffect(() => {
+    if (activePage === 'product-images') {
+      setProductsTab('media');
+      setLoading(false);
+      return;
+    }
+    if (PRODUCT_PAGE_KEYS.includes(activePage)) {
+      setProductsTab('content');
+    }
     void loadPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage]);
@@ -668,26 +691,77 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Page Header (no repeated page dropdown) */}
+      {/* Top Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-xl font-semibold text-[#0F172A]">
-            {pageMeta.label} — Content Editor
+            {isProductsArea ? 'Products Page' : pageMeta.label} — Content &amp; Media Manager
           </h1>
           <p className="text-[13px] text-slate-500">
-            Choose a section below to update headings, copy, images, videos, and SEO.
+            {isProductsArea
+              ? 'Manage all six product pages, section content, product catalog, and AWS S3 product images in one place.'
+              : 'Choose a section below to update headings, copy, images, videos, and SEO.'}
           </p>
         </div>
-        <a
-          href={`${pageMeta.previewPath}?cms_preview=1`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8DCD0] bg-white px-4 py-2 text-[13px] font-medium text-[#59061A] hover:bg-[#FDF9F3]"
-        >
-          <Eye className="h-4 w-4" />
-          Preview Draft
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {isProductsArea && (
+            <div className="flex gap-1 rounded-xl border border-[#E8DCD0] bg-white p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setProductsTab('content');
+                  if (activePage === 'product-images') onSelectPage('products');
+                }}
+                className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                  productsTab === 'content' ? 'bg-[#800020] text-white' : 'text-slate-600 hover:bg-[#FDF9F3]'
+                }`}
+              >
+                Page Content
+              </button>
+              <button
+                type="button"
+                onClick={() => setProductsTab('media')}
+                className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                  productsTab === 'media' ? 'bg-[#800020] text-white' : 'text-slate-600 hover:bg-[#FDF9F3]'
+                }`}
+              >
+                Images &amp; Media
+              </button>
+            </div>
+          )}
+          <a
+            href={`${pageMeta.previewPath}?cms_preview=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8DCD0] bg-white px-4 py-2 text-[13px] font-medium text-[#59061A] hover:bg-[#FDF9F3]"
+          >
+            <Eye className="h-4 w-4" />
+            Preview Draft
+          </a>
+        </div>
       </div>
+
+      {isProductsArea && productsTab === 'content' && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E8DCD0] bg-white p-3">
+          <span className="px-1 text-[11.5px] font-semibold uppercase tracking-wider text-[#800020]">
+            Product Page:
+          </span>
+          {CMS_PAGES.filter((p) => PRODUCT_PAGE_KEYS.includes(p.key)).map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => onSelectPage(p.key)}
+              className={`rounded-xl px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                activePage === p.key
+                  ? 'bg-[#800020] text-white'
+                  : 'bg-[#FAF4EC] text-[#59061A] hover:bg-[#F3E5D5]'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {feedback && (
         <div
@@ -702,7 +776,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         </div>
       )}
 
-      {activePage === 'product-images' ? (
+      {(isProductsArea && productsTab === 'media') || activePage === 'product-images' ? (
         <ProductImagesManager />
       ) : loading ? (
         <div className="flex justify-center py-16">
