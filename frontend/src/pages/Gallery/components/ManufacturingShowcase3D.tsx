@@ -198,7 +198,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
     <div
       id="capabilities-section"
       ref={containerRef}
-      className="relative w-full h-[460vh] sm:h-[500vh] bg-[#F7E7CE] text-[#211D20] select-none z-20 rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] shadow-2xl -mt-8 sm:-mt-12"
+      className="relative w-full h-[460vh] sm:h-[500vh] bg-[#F7E7CE] text-[#211D20] select-none z-20 rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] shadow-2xl"
       aria-label="TeesZone Customisation Capabilities"
     >
       {/* Dynamic Fluid Blob Keyframes Injection */}
@@ -280,14 +280,10 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
               const Icon = item.icon;
 
               return (
-                <motion.div
+                <div
                   key={item.id}
                   onClick={() => handleStageSelect(globalIndex)}
-                  layout
-                  transition={{
-                    layout: { duration: 0.55, ease: [0.25, 1, 0.5, 1] },
-                  }}
-                  className={`relative rounded-[28px] lg:rounded-[36px] overflow-hidden cursor-pointer transition-all duration-300 h-full ${
+                  className={`relative rounded-[28px] lg:rounded-[36px] overflow-hidden cursor-pointer transition-[flex-grow,background-color,box-shadow] duration-500 ease-out h-full ${
                     isActive
                       ? 'flex-[2.4] lg:flex-[2.8] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-[#80011F]/15 p-6 lg:p-8 flex items-center'
                       : 'flex-1 min-w-[200px] bg-[#EFE3CF]/90 hover:bg-[#EFE3CF] border border-[#80011F]/10 p-6 lg:p-7 flex flex-col justify-between hover:shadow-md'
@@ -366,7 +362,7 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
                       </div>
                     </div>
                   )}
-                </motion.div>
+                </div>
               );
             })}
           </div>

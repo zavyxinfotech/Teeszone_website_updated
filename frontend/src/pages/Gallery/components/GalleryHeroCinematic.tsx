@@ -34,11 +34,9 @@ export const GalleryHeroCinematic: React.FC = () => {
     offset: ['start start', 'end start'],
   });
 
-  // Background subtle parallax scale and shift
-  const bgScale = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.12]);
-  const bgY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? ['0%', '0%'] : ['0%', '15%']);
-  const contentY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? ['0%', '0%'] : ['0%', '-12%']);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.2]);
+  // Background subtle parallax scale and shift (keep hero text vertically fixed to prevent scroll-direction shift)
+  const bgScale = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.08]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
 
   return (
     <section
@@ -80,7 +78,7 @@ export const GalleryHeroCinematic: React.FC = () => {
 
         {/* Responsive Facility Photograph Layer */}
         <motion.div
-          style={{ scale: bgScale, y: bgY }}
+          style={{ scale: bgScale }}
           className="absolute inset-0 w-full h-full pointer-events-none will-change-transform z-0 opacity-25"
         >
           <picture className="block w-full h-full">
@@ -128,7 +126,7 @@ export const GalleryHeroCinematic: React.FC = () => {
 
       {/* Central Hero Content matching Home Page Typography */}
       <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
+        style={{ opacity: contentOpacity }}
         initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: 'easeOut' }}

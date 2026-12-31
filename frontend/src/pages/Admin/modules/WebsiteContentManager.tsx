@@ -29,7 +29,7 @@ import {
 } from '@/services/adminV2Service';
 import { clearCmsCache } from '@/hooks/useCmsContent';
 import { CMS_PAGES, DEFAULT_BLUEPRINTS } from '@/data/cmsBlueprints';
-import { ProductImagesManager } from './ProductImagesManager';
+import { ProductManagement } from './ProductManagement';
 import type { CmsRevisionRecord, CmsSectionRecord } from '@/types/adminDashboard';
 
 interface WebsiteContentManagerProps {
@@ -99,9 +99,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
   onSelectSection,
 }) => {
   const isProductsArea = PRODUCT_PAGE_KEYS.includes(activePage) || activePage === 'product-images';
-  const [productsTab, setProductsTab] = useState<'content' | 'media'>(
-    activePage === 'product-images' ? 'media' : 'content'
-  );
+  const [showCatalogManager, setShowCatalogManager] = useState(false);
   const [sections, setSections] = useState<CmsSectionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedKey, setSelectedKey] = useState<string>('');
@@ -212,12 +210,8 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
 
   useEffect(() => {
     if (activePage === 'product-images') {
-      setProductsTab('media');
-      setLoading(false);
+      onSelectPage('products');
       return;
-    }
-    if (PRODUCT_PAGE_KEYS.includes(activePage)) {
-      setProductsTab('content');
     }
     void loadPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -699,36 +693,11 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
           </h1>
           <p className="text-[13px] text-slate-500">
             {isProductsArea
-              ? 'Manage all six product pages, section content, product catalog, and AWS S3 product images in one place.'
+              ? 'Select a product page below to manage its sections, copy, images, videos, and specifications together.'
               : 'Choose a section below to update headings, copy, images, videos, and SEO.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isProductsArea && (
-            <div className="flex gap-1 rounded-xl border border-[#E8DCD0] bg-white p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setProductsTab('content');
-                  if (activePage === 'product-images') onSelectPage('products');
-                }}
-                className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
-                  productsTab === 'content' ? 'bg-[#800020] text-white' : 'text-slate-600 hover:bg-[#FDF9F3]'
-                }`}
-              >
-                Page Content
-              </button>
-              <button
-                type="button"
-                onClick={() => setProductsTab('media')}
-                className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
-                  productsTab === 'media' ? 'bg-[#800020] text-white' : 'text-slate-600 hover:bg-[#FDF9F3]'
-                }`}
-              >
-                Images &amp; Media
-              </button>
-            </div>
-          )}
           <a
             href={`${pageMeta.previewPath}?cms_preview=1`}
             target="_blank"
@@ -741,7 +710,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         </div>
       </div>
 
-      {isProductsArea && productsTab === 'content' && (
+      {isProductsArea && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E8DCD0] bg-white p-3">
           <span className="px-1 text-[11.5px] font-semibold uppercase tracking-wider text-[#800020]">
             Product Page:
@@ -776,9 +745,7 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
         </div>
       )}
 
-      {(isProductsArea && productsTab === 'media') || activePage === 'product-images' ? (
-        <ProductImagesManager />
-      ) : loading ? (
+      {loading ? (
         <div className="flex justify-center py-16">
           <Loader2 className="h-7 w-7 animate-spin text-[#800020]" />
         </div>
@@ -1151,6 +1118,33 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
               <p className="py-12 text-center text-[13px] text-slate-400">Select a section to edit.</p>
             )}
           </div>
+        </div>
+      )}
+
+      {isProductsArea && (
+        <div className="rounded-2xl border border-[#E8DCD0] bg-white p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[#0F172A]">
+                Product Catalog &amp; Specifications (All Categories)
+              </h2>
+              <p className="text-[12px] text-slate-500">
+                Manage product cards, fabrics, GSM ranges, MOQs, and catalog images stored in MySQL &amp; AWS S3.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCatalogManager((v) => !v)}
+              className="rounded-xl border border-[#E8DCD0] bg-[#FAF4EC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#59061A] hover:bg-[#F3E5D5]"
+            >
+              {showCatalogManager ? 'Hide Catalog' : 'Manage Catalog & Specs'}
+            </button>
+          </div>
+          {showCatalogManager && (
+            <div className="mt-4 border-t border-[#F1E7DC] pt-4">
+              <ProductManagement />
+            </div>
+          )}
         </div>
       )}
     </div>
