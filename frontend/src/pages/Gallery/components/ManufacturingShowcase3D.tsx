@@ -107,23 +107,23 @@ export const ManufacturingShowcase3D: React.FC<ManufacturingShowcase3DProps> = (
   onOpenQuote,
 }) => {
   const { getSectionText, getSectionList } = useCmsContent();
-  const cmsEyebrow = getSectionText('gallery', 'capabilities', 'eyebrow', 'OUR CAPABILITIES');
-  const cmsHeading = getSectionText('gallery', 'capabilities', 'heading', '');
+  const cmsEyebrow = getSectionText('about', 'capabilities', 'eyebrow', 'OUR CAPABILITIES');
+  const cmsHeading = getSectionText('about', 'capabilities', 'heading', '');
   const cmsDesc = getSectionText(
-    'gallery',
+    'about',
     'capabilities',
     'description',
     "We understand that apparel is more than a garment. It is an extension of an organisation's identity."
   );
   const cmsSupporting = getSectionText(
-    'gallery',
+    'about',
     'capabilities',
     'supportingDescription',
     'Depending on the product and specifications, our customisation solutions include:'
   );
-  const cmsCtaLabel = getSectionText('gallery', 'capabilities', 'ctaLabel', 'Request a Quote');
+  const cmsCtaLabel = getSectionText('about', 'capabilities', 'ctaLabel', 'Request a Quote');
   const cmsOptions = getSectionList<{ title: string; description: string; image?: string }>(
-    'gallery',
+    'about',
     'capabilities',
     'options',
     []

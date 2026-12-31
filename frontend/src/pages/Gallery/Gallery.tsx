@@ -1,18 +1,21 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { usePageSEO } from '@/hooks/usePageSEO';
 import { useCmsContent } from '@/hooks/useCmsContent';
 import { GalleryHeroCinematic } from './components/GalleryHeroCinematic';
-import { ManufacturingShowcase3D } from './components/ManufacturingShowcase3D';
 import { ClientReviews3DGallery } from './components/ClientReviews3DGallery';
 
 interface GalleryProps {
   onOpenQuote?: () => void;
 }
 
-const DEFAULT_GALLERY_ORDER = ['gallery_hero', 'capabilities', 'reviews_section'];
+const DEFAULT_GALLERY_ORDER = ['gallery_hero', 'reviews_section'];
 
 export const Gallery: React.FC<GalleryProps> = ({ onOpenQuote }) => {
   const { isSectionEnabled, getSectionOrder } = useCmsContent();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
 
   usePageSEO({
     pageKey: 'gallery',
@@ -37,7 +40,6 @@ export const Gallery: React.FC<GalleryProps> = ({ onOpenQuote }) => {
       {ordered.map((key) => {
         if (!isSectionEnabled('gallery', key)) return null;
         if (key === 'gallery_hero') return <GalleryHeroCinematic key={key} />;
-        if (key === 'capabilities') return <ManufacturingShowcase3D key={key} onOpenQuote={onOpenQuote} />;
         if (key === 'reviews_section') return <ClientReviews3DGallery key={key} onOpenQuote={onOpenQuote} />;
         return null;
       })}

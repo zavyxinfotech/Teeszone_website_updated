@@ -6,6 +6,7 @@ import { VisionMission } from './components/VisionMission';
 import { AboutVideoSection } from './components/AboutVideoSection';
 import { AboutStatsSection } from './components/AboutStatsSection';
 import { OurStory } from './components/OurStory';
+import { ManufacturingShowcase3D } from '@/pages/Gallery/components/ManufacturingShowcase3D';
 import { ExpansionJourney } from '@/components/sections/ExpansionJourney';
 import { TeamSection } from './components/TeamSection';
 import { OurClients } from '@/components/sections/OurClients';
@@ -22,6 +23,7 @@ const DEFAULT_ABOUT_ORDER = [
   'video_section',
   'stats',
   'our_story',
+  'capabilities',
   'locations',
   'team',
   'clients',
@@ -73,6 +75,8 @@ export const About: React.FC<AboutProps> = ({ onOpenQuote }) => {
         );
       case 'our_story':
         return <OurStory key={key} />;
+      case 'capabilities':
+        return <ManufacturingShowcase3D key={key} onOpenQuote={onOpenQuote} />;
       case 'locations':
         return (
           <RevealAnimation key={key} direction="up" duration={0.55}>

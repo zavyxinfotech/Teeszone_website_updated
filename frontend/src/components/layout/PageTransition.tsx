@@ -74,6 +74,12 @@ export const PageTransition: React.FC<PageTransitionProps> = ({ children }) => {
 
   // Restore scroll position on POP (browser back/forward) or scroll to top on PUSH/REPLACE
   useLayoutEffect(() => {
+    // Always open Gallery at the Hero Section unless a specific anchor hash is requested
+    if (pathname === '/gallery' && !hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
     if (navigationType === 'POP') {
       const savedY = getSavedScroll(key);
       if (savedY === null) return;

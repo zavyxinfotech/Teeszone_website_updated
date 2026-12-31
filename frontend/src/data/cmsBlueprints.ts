@@ -246,6 +246,27 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
       },
     },
     {
+      sectionKey: 'capabilities',
+      title: 'Our Customisation Capabilities (7 Options)',
+      fields: {
+        eyebrow: 'OUR CAPABILITIES',
+        heading: 'CUSTOMISATION CAPABILITIES FOR EVERY APPAREL REQUIREMENT',
+        description: 'We understand that apparel is more than a garment. It is an extension of an organisation’s identity.',
+        supportingDescription: 'Depending on the product and specifications, our customisation solutions include:',
+        ctaLabel: 'Request a Quote',
+        ctaLink: '/contact?mode=quote',
+        options: JSON.stringify([
+          { title: 'Custom Garment Colours', description: 'Select garment colours to complement your organisation’s brand identity.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/products/corporate-polo/aerosoft-wave-fabric.webp' },
+          { title: 'Logo Printing', description: 'Custom logo printing to showcase your brand across apparel.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-screen-printing.webp' },
+          { title: 'Embroidery', description: 'Detailed embroidered branding for a refined and professional finish.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-stitching.webp' },
+          { title: 'Front & Back Branding', description: 'Customised branding placements on the front and back of garments.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-dtp-printing.webp' },
+          { title: 'Customised Garment Designs', description: 'Apparel designs tailored to your requirements and preferences.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-dtp-printing.webp' },
+          { title: 'Fabric & GSM Selection', description: 'Choose suitable fabric options and GSM specifications based on product requirements.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/products/corporate-polo/aerosoft-wave-fabric.webp' },
+          { title: 'Size & Colour Combinations', description: 'Coordinate garment sizes and colours to accommodate different team requirements.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-stitching.webp' },
+        ]),
+      },
+    },
+    {
       sectionKey: 'locations',
       title: 'Expansion Journey Locations',
       fields: {
@@ -373,27 +394,6 @@ export const DEFAULT_BLUEPRINTS: Record<string, CmsBlueprintSection[]> = {
           'Explore our customised corporate polo T-shirts, corporate uniforms, branding techniques and bulk apparel projects.',
         heroImage: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/gallery-hero-desktop.webp',
         mobileHeroImage: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/gallery-hero-mobile.webp',
-      },
-    },
-    {
-      sectionKey: 'capabilities',
-      title: 'Our Customisation Capabilities (7 Options)',
-      fields: {
-        eyebrow: 'OUR CAPABILITIES',
-        heading: 'CUSTOMISATION CAPABILITIES FOR EVERY APPAREL REQUIREMENT',
-        description: 'We understand that apparel is more than a garment. It is an extension of an organisation’s identity.',
-        supportingDescription: 'Depending on the product and specifications, our customisation solutions include:',
-        ctaLabel: 'Request a Quote',
-        ctaLink: '/contact?mode=quote',
-        options: JSON.stringify([
-          { title: 'Custom Garment Colours', description: 'Select garment colours to complement your organisation’s brand identity.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/products/corporate-polo/aerosoft-wave-fabric.webp' },
-          { title: 'Logo Printing', description: 'Custom logo printing to showcase your brand across apparel.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-screen-printing.webp' },
-          { title: 'Embroidery', description: 'Detailed embroidered branding for a refined and professional finish.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-stitching.webp' },
-          { title: 'Front & Back Branding', description: 'Customised branding placements on the front and back of garments.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-dtp-printing.webp' },
-          { title: 'Customised Garment Designs', description: 'Apparel designs tailored to your requirements and preferences.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-dtp-printing.webp' },
-          { title: 'Fabric & GSM Selection', description: 'Choose suitable fabric options and GSM specifications based on product requirements.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/products/corporate-polo/aerosoft-wave-fabric.webp' },
-          { title: 'Size & Colour Combinations', description: 'Coordinate garment sizes and colours to accommodate different team requirements.', image: 'https://d1lymt5blgmc4h.cloudfront.net/uploads/gallery/manufacturing-stitching.webp' },
-        ]),
       },
     },
     {
