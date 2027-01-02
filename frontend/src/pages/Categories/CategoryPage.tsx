@@ -574,7 +574,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug, onOpenQu
         <>
           {/* 4. 3D SPECIFICATIONS CAROUSEL */}
           {isSectionEnabled(cmsPageKey, 'specifications_carousel') && (
-            <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-t border-burgundy-100/60">
+            <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FAF7F2] via-[#FDF9F6] to-[#FAF7F2] border-t border-burgundy-100/60 overflow-x-clip">
               <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
                 {slug === 'sports-academics' ? (
                   <SportswearRotating3DShowcase
