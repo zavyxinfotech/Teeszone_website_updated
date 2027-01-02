@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { AdminUser } from '@/types/adminEnquiry';
 import type { AdminModuleKey, EnquiryCategory } from '@/types/adminDashboard';
+import '@/styles/adminForms.css';
 
 interface AdminLayoutProps {
   adminUser: AdminUser;
@@ -257,7 +258,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#FFFDF9] text-[#0F172A]">
+    <div className="tz-admin-minimal-forms flex min-h-screen bg-[#FFFDF9] text-[#0F172A]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 lg:block">{renderSidebarContent()}</aside>
 
@@ -307,7 +308,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setProfileOpen((v) => !v)}
-                className="flex items-center gap-2.5 rounded-xl border border-[#E8DCD0] bg-[#FFFDF9] px-3 py-1.5 text-left hover:bg-[#FDF9F3]"
+                className="flex items-center gap-2.5 px-1.5 py-1 text-left transition-opacity hover:opacity-80"
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#800020] text-xs font-semibold text-white">
                   {adminUser.name.charAt(0).toUpperCase()}

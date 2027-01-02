@@ -195,10 +195,22 @@ export function useCmsContent() {
 
     if (orderMap.size === 0) return defaultOrder;
 
+    // Keep unseeded sections in their default relative position instead of pushing them to the end
+    const effectiveOrder = new Map<string, number>();
+    let lastWeight = 0;
+    defaultOrder.forEach((key, idx) => {
+      const dbWeight = orderMap.get(key);
+      if (dbWeight !== undefined) {
+        effectiveOrder.set(key, dbWeight * 100);
+        lastWeight = dbWeight * 100;
+      } else {
+        lastWeight = lastWeight > 0 ? lastWeight + 1 : (idx + 1) * 100;
+        effectiveOrder.set(key, lastWeight);
+      }
+    });
+
     return [...defaultOrder].sort((a, b) => {
-      const oa = orderMap.get(a) ?? (defaultOrder.indexOf(a) + 1) * 100;
-      const ob = orderMap.get(b) ?? (defaultOrder.indexOf(b) + 1) * 100;
-      return oa - ob;
+      return (effectiveOrder.get(a) ?? 0) - (effectiveOrder.get(b) ?? 0);
     });
   };
 

@@ -5,7 +5,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const rootEnvDir = path.resolve(__dirname, '..');
+  const rootEnvDir = path.resolve(import.meta.dirname, '..');
   const env = loadEnv(mode, rootEnvDir, '');
   const apiProxyTarget = process.env.API_PROXY_TARGET || env.API_PROXY_TARGET || 'https://teeszone.in';
   const isHttpsTarget = apiProxyTarget.startsWith('https://');

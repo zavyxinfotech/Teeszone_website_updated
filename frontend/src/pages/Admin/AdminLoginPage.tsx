@@ -28,7 +28,11 @@ export function AdminLoginPage() {
       try {
         const session = await getAdminSession();
         if (!active) return;
-        if (session.authenticated) {
+        if (session.setupRequired) {
+          navigate('/admin/register', { replace: true });
+          return;
+        }
+        if (session.authenticated && session.user) {
           navigate('/admin/dashboard', { replace: true });
           return;
         }

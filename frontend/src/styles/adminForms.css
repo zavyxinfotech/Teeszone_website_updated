@@ -1,0 +1,60 @@
+/* Global minimal bottom-border form styling scoped strictly to the Admin Dashboard */
+
+.tz-admin-minimal-forms
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='range']):not([type='submit']):not([type='button']):not([type='reset']),
+.tz-admin-minimal-forms textarea,
+.tz-admin-minimal-forms select {
+  background-color: transparent !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1.5px solid #D9C7B8 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #0F172A;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.tz-admin-minimal-forms
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='range']):not([type='submit']):not([type='button']):not([type='reset'])::placeholder,
+.tz-admin-minimal-forms textarea::placeholder {
+  color: #94A3B8;
+}
+
+.tz-admin-minimal-forms
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='range']):not([type='submit']):not([type='button']):not([type='reset']):hover:not(:disabled),
+.tz-admin-minimal-forms textarea:hover:not(:disabled),
+.tz-admin-minimal-forms select:hover:not(:disabled) {
+  border-bottom-color: #A67C85 !important;
+}
+
+.tz-admin-minimal-forms
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='range']):not([type='submit']):not([type='button']):not([type='reset']):focus,
+.tz-admin-minimal-forms textarea:focus,
+.tz-admin-minimal-forms select:focus {
+  outline: none !important;
+  border-bottom-color: #800020 !important;
+  box-shadow: 0 1px 0 0 #800020 !important;
+}
+
+.tz-admin-minimal-forms input[aria-invalid='true'],
+.tz-admin-minimal-forms textarea[aria-invalid='true'],
+.tz-admin-minimal-forms select[aria-invalid='true'],
+.tz-admin-minimal-forms input.border-red-500,
+.tz-admin-minimal-forms textarea.border-red-500,
+.tz-admin-minimal-forms select.border-red-500,
+.tz-admin-minimal-forms input.border-red-400,
+.tz-admin-minimal-forms textarea.border-red-400,
+.tz-admin-minimal-forms select.border-red-400 {
+  border-bottom-color: #DC2626 !important;
+}
+
+.tz-admin-minimal-forms
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='range']):not([type='submit']):not([type='button']):not([type='reset']):disabled,
+.tz-admin-minimal-forms textarea:disabled,
+.tz-admin-minimal-forms select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-bottom-style: dashed !important;
+  border-bottom-color: #CBD5E1 !important;
+}

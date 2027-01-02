@@ -13,7 +13,34 @@ requireMethod(['GET']);
 try {
     $pdo = getDbConnection();
     $setupRequired = !hasAnyAdmin($pdo);
-    $admin = getAuthenticatedAdmin();
+    $admin = $setupRequired ? null : getAuthenticatedAdmin();
+
+    // Verify the session's admin user still exists and is active in MySQL
+    if ($admin !== null) {
+        $stmt = $pdo->prepare('SELECT id, name, email, role, permissions, is_active FROM admin_users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => (int) $admin['id']]);
+        $dbAdmin = $stmt->fetch();
+        if (!$dbAdmin || (int) $dbAdmin['is_active'] !== 1) {
+            destroyAdminSession();
+            $admin = null;
+        } else {
+            $perms = json_decode((string) ($dbAdmin['permissions'] ?? '[]'), true);
+            $admin = [
+                'id' => (int) $dbAdmin['id'],
+                'name' => (string) $dbAdmin['name'],
+                'email' => (string) $dbAdmin['email'],
+                'role' => (string) ($dbAdmin['role'] ?? 'super_admin'),
+                'permissions' => is_array($perms) ? $perms : [],
+            ];
+            $_SESSION['admin_name'] = $admin['name'];
+            $_SESSION['admin_email'] = $admin['email'];
+            $_SESSION['admin_role'] = $admin['role'];
+            $_SESSION['admin_permissions'] = $admin['permissions'];
+        }
+    } elseif ($setupRequired && session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['admin_id'])) {
+        destroyAdminSession();
+    }
+
     $csrfToken = $admin !== null ? getCsrfToken() : '';
 
     sendJson(200, [

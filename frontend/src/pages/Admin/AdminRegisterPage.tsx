@@ -33,11 +33,15 @@ export function AdminRegisterPage() {
       try {
         const session = await getAdminSession();
         if (!active) return;
-        if (session.authenticated) {
+        if (session.setupRequired) {
+          setSetupRequired(true);
+          return;
+        }
+        if (session.authenticated && session.user) {
           navigate('/admin/dashboard', { replace: true });
           return;
         }
-        setSetupRequired(session.setupRequired);
+        setSetupRequired(false);
       } catch (err) {
         if (!active) return;
         setCheckError(

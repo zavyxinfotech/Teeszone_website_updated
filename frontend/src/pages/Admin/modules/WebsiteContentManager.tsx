@@ -1122,20 +1122,23 @@ export const WebsiteContentManager: React.FC<WebsiteContentManagerProps> = ({
       )}
 
       {isProductsArea && (
-        <div className="rounded-2xl border border-[#E8DCD0] bg-white p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-[14px] font-semibold text-[#0F172A]">
-                Product Catalog &amp; Specifications (All Categories)
+        <div className="rounded-2xl border border-[#E8DCD0] bg-white p-4 sm:p-5 md:p-4">
+          <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between md:gap-4">
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold leading-snug text-[#0F172A] md:text-[14px]">
+                Product Catalog &amp; Specifications
+                <span className="mt-1 block text-[12px] font-medium text-[#800020] md:mt-0 md:ml-1 md:inline md:text-[14px] md:font-semibold md:text-[#0F172A]">
+                  (All Categories)
+                </span>
               </h2>
-              <p className="text-[12px] text-slate-500">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 md:mt-0.5 md:text-[12px] md:leading-normal md:text-slate-500">
                 Manage product cards, fabrics, GSM ranges, MOQs, and catalog images stored in MySQL &amp; AWS S3.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowCatalogManager((v) => !v)}
-              className="rounded-xl border border-[#E8DCD0] bg-[#FAF4EC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#59061A] hover:bg-[#F3E5D5]"
+              className="w-full shrink-0 rounded-xl border border-[#E8DCD0] bg-[#FAF4EC] px-4 py-2.5 text-center text-[13px] font-medium text-[#59061A] transition-colors hover:bg-[#F3E5D5] active:bg-[#EBD7C2] md:w-auto md:px-3.5 md:py-1.5 md:text-[12.5px]"
             >
               {showCatalogManager ? 'Hide Catalog' : 'Manage Catalog & Specs'}
             </button>

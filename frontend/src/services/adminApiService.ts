@@ -48,14 +48,25 @@ async function apiRequest<T extends ApiJsonBase>(
   );
 }
 
+let inflightSessionPromise: Promise<AdminSessionState> | null = null;
+
 export async function getAdminSession(): Promise<AdminSessionState> {
-  const res = await apiRequest<AdminSessionState & ApiJsonBase>('/admin/session.php', {
-    method: 'GET',
-  });
-  if (res.csrfToken) {
-    cachedCsrfToken = res.csrfToken;
+  if (inflightSessionPromise) {
+    return inflightSessionPromise;
   }
-  return res;
+  inflightSessionPromise = apiRequest<AdminSessionState & ApiJsonBase>('/admin/session.php', {
+    method: 'GET',
+  })
+    .then((res) => {
+      if (res.csrfToken) {
+        cachedCsrfToken = res.csrfToken;
+      }
+      return res;
+    })
+    .finally(() => {
+      inflightSessionPromise = null;
+    });
+  return inflightSessionPromise;
 }
 
 export async function initialAdminSetup(payload: {
